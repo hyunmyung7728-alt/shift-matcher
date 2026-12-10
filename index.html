@@ -846,16 +846,17 @@
   <div class="modal-sheet guide-sheet">
     <div class="sheet-grab"></div>
     <div class="card-head">
-      <h2>45초 초간단 사용설명서</h2>
+      <h2>48초 초간단 사용설명서</h2>
       <button class="pill-btn sm" id="btnCloseGuide" type="button">닫기</button>
     </div>
     <div class="guide-video-wrap">
       <video id="guideVideo" src="guide.mp4" poster="guide-poster.jpg" controls playsinline preload="metadata"></video>
     </div>
     <ol class="guide-steps">
-      <li><b>1단계</b> 회사·조를 고르고 첫 휴무일·톡톡으로 내 근무 맞추기</li>
-      <li><b>2단계</b> 내 링크 복사 → 카톡으로 보내고, 받은 링크는 그룹 링크 탭에 붙여넣기</li>
-      <li><b>3단계</b> 그룹표·여행 추천으로 같이 쉬는 날과 여행 날짜 찾기</li>
+      <li><b>1단계 · 내 근무</b> 회사·조를 고르면 조 버튼으로 바로 세팅, 회사를 모르면 첫 휴무일 하나로 맞추기 (연차·대타는 톡톡)</li>
+      <li><b>2단계 · 그룹 링크</b> 내 링크 복사 → 카톡으로 보내고, 받은 링크는 친구 카드에 붙여넣고 적용</li>
+      <li><b>3단계 · 그룹표</b> 주 단위 배지로 모두의 근무를 비교, 전원 휴무는 자동 강조</li>
+      <li><b>4단계 · 여행 추천</b> 같이 쉬는 날 달력과 날짜 설정(1년치·이번 달·특정 날짜)으로 연휴 찾기</li>
     </ol>
   </div>
 </div>
@@ -2069,8 +2070,8 @@ document.getElementById("rngEnd").onchange = computeYearStats;
 const _guideModal = document.getElementById("guideModal");
 const _guideVideo = document.getElementById("guideVideo");
 
-const GUIDE_SCENES = [0.0, 4.096, 8.104, 12.304, 16.696, 20.056, 23.464, 27.064, 30.904, 32.104, 35.752, 38.848, 43.288];
-const GUIDE_TOTAL = 48.672;
+const GUIDE_SCENES = [0.0, 3.496, 6.784, 10.168, 13.912, 19.048, 21.928, 25.144, 28.84, 32.56, 36.112, 39.256, 43.024];
+const GUIDE_TOTAL = 48.264;
 let _guideMode = null;   // "video" | "slide"
 let _gf = null;
 
