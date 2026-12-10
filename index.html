@@ -1136,16 +1136,16 @@ const COMPANY_DB = [
   { cat: "기본 패턴", id: "basic_4_2_even", name: "기본 4조 2교대 (주주휴휴야야휴휴)", desc: "8일 순환 · 주간 먼저 2일", pat: "주,주,휴,휴,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
   { cat: "기본 패턴", id: "basic_4_2_4day", name: "기본 4조 2교대 (주야비휴)", desc: "4일 순환 · 12시간 (공공·시설 대표)", pat: "주,야,비,휴", teams: ["A조","B조","C조","D조"], offsets: [0,1,2,3] },
   { cat: "기본 패턴", id: "basic_4_2_12", name: "기본 4조 2교대 (12일 · 3근3휴)", desc: "12일 순환 · 주3·휴3·야3·휴3", pat: "주,주,주,휴,휴,휴,야,야,야,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,3,6,9] },
-  { cat: "기본 패턴", id: "basic_4_3_6", name: "기본 4조 3교대 (6근2휴)", desc: "24일 순환 · 주·오후·야 3교대", pat: "주,주,주,주,주,주,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야,야,야,야,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,6,12,18] },
-  { cat: "기본 패턴", id: "basic_4_3_20", name: "기본 4조 3교대 (5근2휴 · 20일)", desc: "D5·휴2·S5·휴1·G5·휴2 (20일 순환)", pat: "D,D,D,D,D,휴,휴,S,S,S,S,S,휴,G,G,G,G,G,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,5,10,15] },
-  { cat: "기본 패턴", id: "basic_4_3_16", name: "기본 4조 3교대 (16일 · 4-1/4-1/4-2)", desc: "16일 순환 · 주4·휴1·오후4·휴1·야4·휴2", pat: "주,주,주,주,휴,오후,오후,오후,오후,휴,야,야,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,4,8,12] },
-  { cat: "기본 패턴", id: "basic_4_3_8", name: "기본 4조 3교대 (8일 · 주2·오2·야2·휴2)", desc: "8일 순환 · 주2·오후2·야2·휴2", pat: "주,주,오후,오후,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
+  { cat: "기본 패턴", id: "basic_4_3_6", name: "기본 4조 3교대 (6근2휴)", desc: "24일 순환 · 오전·오후·야간 3교대", pat: "오전,오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야간,야간,야간,야간,야간,야간,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,6,12,18] },
+  { cat: "기본 패턴", id: "basic_4_3_20", name: "기본 4조 3교대 (5근2휴 · 20일)", desc: "오전5·휴2·오후5·휴1·야간5·휴2 (20일 순환)", pat: "오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,휴,야간,야간,야간,야간,야간,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,5,10,15] },
+  { cat: "기본 패턴", id: "basic_4_3_16", name: "기본 4조 3교대 (16일 · 4-1/4-1/4-2)", desc: "16일 순환 · 오전4·휴1·오후4·휴1·야간4·휴2", pat: "오전,오전,오전,오전,휴,오후,오후,오후,오후,휴,야간,야간,야간,야간,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,4,8,12] },
+  { cat: "기본 패턴", id: "basic_4_3_8", name: "기본 4조 3교대 (8일 · 오전2·오후2·야간2·휴2)", desc: "8일 순환 · 오전2·오후2·야간2·휴2", pat: "오전,오전,오후,오후,야간,야간,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
   { cat: "기본 패턴", id: "basic_3_2", name: "기본 3조 2교대 (주야비)", desc: "3일 순환 · 2개 조 근무 1개 조 휴무", pat: "주,야,비", teams: ["1조","2조","3조"], offsets: [0,1,2] },
   { cat: "기본 패턴", id: "basic_3_1", name: "기본 3조 1교대 (당비비)", desc: "24시간 당직 후 2일 휴무", pat: "당,비,비", teams: ["1조","2조","3조"], offsets: [0,1,2] },
-  { cat: "기본 패턴", id: "basic_5_3", name: "기본 5조 3교대 (주·오후·야·비·휴)", desc: "5일 순환 · 휴무 많음 (발전·가스 대표)", pat: "주,오후,야,비,휴", teams: ["A조","B조","C조","D조","E조"], offsets: [0,1,2,3,4] },
+  { cat: "기본 패턴", id: "basic_5_3", name: "기본 5조 3교대 (오전·오후·야간·비·휴)", desc: "5일 순환 · 오전·오후·야간·비·휴", pat: "오전,오후,야간,비,휴", teams: ["A조","B조","C조","D조","E조"], offsets: [0,1,2,3,4] },
   { cat: "기본 패턴", id: "basic_2_2", name: "기본 2조 2교대 (격주 주·야)", desc: "1주 주간·1주 야간 (14일 순환)", pat: "주,주,주,주,주,휴,휴,야,야,야,야,야,휴,휴", teams: ["1조","2조"], baseDate: "2026-12-07", offsets: [0,7] },
   { cat: "기본 패턴", id: "basic_alternate", name: "기본 격일제 (근·휴)", desc: "하루 근무·하루 휴무", pat: "근,휴", teams: ["홀수조","짝수조"], offsets: [0,1] },
-  { cat: "기본 패턴", id: "basic_4_3_20_rev", name: "기본 4조 3교대 (역순 20일 · 야5·오5·주5)", desc: "야5·휴2·오5·휴1·주5·휴2 (20일 순환)", pat: "야,야,야,야,야,휴,휴,오후,오후,오후,오후,오후,휴,주,주,주,주,주,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,5,10,15] },
+  { cat: "기본 패턴", id: "basic_4_3_20_rev", name: "기본 4조 3교대 (역순 20일 · 야간5·오후5·오전5)", desc: "야간5·휴2·오후5·휴1·오전5·휴2 (20일 순환)", pat: "야간,야간,야간,야간,야간,휴,휴,오후,오후,오후,오후,오후,휴,오전,오전,오전,오전,오전,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,5,10,15] },
   { cat: "기본 패턴", id: "basic_6_2_12", name: "기본 6조 2교대 (12일 · 주2·야2·비1·휴3·교2·휴2)", desc: "12일 순환 · 교=교육/예비", pat: "주,주,야,야,비,휴,휴,휴,교,교,휴,휴", teams: ["1조","2조","3조","4조","5조","6조"], offsets: [0,2,4,6,8,10] }
 ];
 
@@ -1160,12 +1160,33 @@ const ICON = {
 };
 
 const DEFAULT_MEMBERS = [
-  { id: "m1", name: "나 (예시)", companyId: "basic_4_3_20", companyName: "기본 4조 3교대 (5근2휴 · 20일)", team: "A조", start: "2026-12-12", pat: "D,D,D,D,D,휴,휴,S,S,S,S,S,휴,G,G,G,G,G,휴,휴" },
+  { id: "m1", name: "나 (예시)", companyId: "basic_4_3_20", companyName: "기본 4조 3교대 (5근2휴 · 20일)", team: "A조", start: "2026-12-12", pat: "오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,휴,야간,야간,야간,야간,야간,휴,휴" },
   { id: "m2", name: "가족/친구 A", companyId: "basic_4_2", companyName: "기본 4조 2교대 (주주야야휴휴휴휴)", team: "A조", start: "2026-12-02", pat: "주,주,야,야,휴,휴,휴,휴" },
   { id: "m3", name: "배우자/친구 B", companyId: "basic_5d", companyName: "일반 직장인 (주5일 · 월~금)", team: "기본", start: "2026-12-07", pat: "근,근,근,근,근,휴,휴" }
 ];
 
-/* '나'를 포함해 최대 10명까지 함께 볼 수 있다 */
+/** 옛 표기(주·야, D·S·G)로 저장된 3교대 패턴을 오전·오후·야간으로 옮긴다 */
+const LEGACY_PAT_MAP = {
+  "주,주,주,주,주,주,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야,야,야,야,야,야,휴,휴": "오전,오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야간,야간,야간,야간,야간,야간,휴,휴",
+  "D,D,D,D,D,휴,휴,S,S,S,S,S,휴,G,G,G,G,G,휴,휴": "오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,휴,야간,야간,야간,야간,야간,휴,휴",
+  "주,주,주,주,휴,오후,오후,오후,오후,휴,야,야,야,야,휴,휴": "오전,오전,오전,오전,휴,오후,오후,오후,오후,휴,야간,야간,야간,야간,휴,휴",
+  "주,주,오후,오후,야,야,휴,휴": "오전,오전,오후,오후,야간,야간,휴,휴",
+  "주,오후,야,비,휴": "오전,오후,야간,비,휴",
+  "야,야,야,야,야,휴,휴,오후,오후,오후,오후,오후,휴,주,주,주,주,주,휴,휴": "야간,야간,야간,야간,야간,휴,휴,오후,오후,오후,오후,오후,휴,오전,오전,오전,오전,오전,휴,휴"
+};
+const LEGACY_NAME_MAP = {
+  "기본 4조 3교대 (8일 · 주2·오2·야2·휴2)": "기본 4조 3교대 (8일 · 오전2·오후2·야간2·휴2)",
+  "기본 5조 3교대 (주·오후·야·비·휴)": "기본 5조 3교대 (오전·오후·야간·비·휴)",
+  "기본 4조 3교대 (역순 20일 · 야5·오5·주5)": "기본 4조 3교대 (역순 20일 · 야간5·오후5·오전5)"
+};
+function migrateLegacyMember(m) {
+  let changed = false;
+  if (m && typeof m.pat === "string" && LEGACY_PAT_MAP[m.pat]) { m.pat = LEGACY_PAT_MAP[m.pat]; changed = true; }
+  if (m && LEGACY_NAME_MAP[m.companyName]) { m.companyName = LEGACY_NAME_MAP[m.companyName]; changed = true; }
+  return changed;
+}
+
+/** '나'를 포함해 최대 10명까지 함께 볼 수 있다 */
 const MAX_MEMBERS = 10;
 const STORE_KEY = "shift_matcher_members_v1";
 let members = loadMembers();
@@ -1179,7 +1200,12 @@ function loadMembers() {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length) return parsed;
+      if (Array.isArray(parsed) && parsed.length) {
+        let migrated = false;
+        parsed.forEach(m => { if (migrateLegacyMember(m)) migrated = true; });
+        if (migrated) { try { localStorage.setItem(STORE_KEY, JSON.stringify(parsed)); } catch (e) {} }
+        return parsed;
+      }
     }
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
@@ -1247,11 +1273,11 @@ function getShiftTypeMeta(code) {
   if (code === "당") return { code: "당", color: "#eab308", off: false };
   if (code === "근") return { code: "근", color: "#2563eb", off: false };
   if (code === "휴무") return { code: "휴무", color: "#e11d48", off: true };
-  if (code === "오전") return { code: "오전", color: "#0ea5e9", off: false };
-  if (code === "오후") return { code: "오후", color: "#6366f1", off: false };
+  if (code === "오전") return { code: "오전", color: "#16a34a", off: false };
+  if (code === "오후") return { code: "오후", color: "#0891b2", off: false };
   /* 6조 2교대의 교(교육/예비) — 회색 대신 인디고로 */
   if (code === "교") return { code: "교", color: "#4f46e5", off: false };
-  if (code === "야간") return { code: "야간", color: "#b45309", off: false };
+  if (code === "야간") return { code: "야간", color: "#92400e", off: false };
   if (code === "주간") return { code: "주간", color: "#10b981", off: false };
   if (code === "DAY") return { code: "DAY", color: "#16a34a", off: false };
   if (code === "SW") return { code: "SW", color: "#0891b2", off: false };
