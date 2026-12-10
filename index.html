@@ -129,6 +129,7 @@
   .nav-btn svg { width: 18px; height: 18px; }
   .nav-btn:active { background: var(--surface-2); }
   .cal-month { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .card-head .cal-month { font-size: 13.5px; }
   .cal-side { font-size: 10.5px; color: var(--text-3); text-align: right; line-height: 1.3; flex: 0 0 auto; }
   .dow {
     display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
@@ -152,7 +153,10 @@
   }
   .day.sun .dnum { color: #EF4444; }
   .day.sat .dnum { color: #3B82F6; }
-  .day.cursor .dnum, .day.selected .dnum { background: #111827; color: #fff; }
+  .day.cursor .dnum { background: #111827; color: #fff; }
+  /* 여행 추천 탭의 매칭 달력은 날짜를 눌러도 상세가 없으므로 손가락 표시를 끈다 */
+  #calGrid .day { cursor: default; }
+  #calGrid .day:active { background: transparent; }
   .day.all-off { background: var(--accent-soft); }
   .day.near-off { background: var(--gold-soft); }
   .day-pill {
@@ -173,7 +177,7 @@
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
   .sw { width: 9px; height: 9px; border-radius: 3px; display: inline-block; flex: 0 0 auto; }
 
-  /* ── 통계 요약 바 (합동 매칭 · 여행 추천 상단) ───────────────── */
+  /* ── 통계 요약 바 (여행 추천 상단) ──────────────────────── */
   .statbar {
     display: flex; align-items: center;
     background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
@@ -699,16 +703,15 @@
     </div>
   </section>
 
-  <section id="view-cal" class="hide">
-    <div id="statSlot-cal">
-      <div class="statbar" id="statBar">
-        <div class="stat"><div class="num" id="stAllOff">0</div><div class="lbl">전원 휴무</div></div>
-        <div class="stat"><div class="num" id="stTrips">0</div><div class="lbl">2일+ 여행</div></div>
-        <div class="stat gold"><div class="num" id="stLeaveTrips">0</div><div class="lbl">1명 연차</div></div>
-      </div>
+  <section id="view-trips" class="hide">
+    <div class="statbar" id="statBar">
+      <div class="stat"><div class="num" id="stAllOff">0</div><div class="lbl">전원 휴무</div></div>
+      <div class="stat"><div class="num" id="stTrips">0</div><div class="lbl">2일+ 여행</div></div>
+      <div class="stat gold"><div class="num" id="stLeaveTrips">0</div><div class="lbl">1명 연차</div></div>
     </div>
     <div class="card">
-      <div class="cal-head">
+      <div class="card-head">
+        <h2>같이 쉬는 날</h2>
         <div class="cal-nav">
           <button class="nav-btn" id="prevM" type="button" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg></button>
           <div class="cal-month" id="calTitle">2026년 12월</div>
@@ -726,14 +729,6 @@
         <span><i class="dot"></i> 근무</span>
       </div>
     </div>
-    <div class="card" id="dayDetailCard">
-      <div class="card-head"><h2 id="detailTitle">날짜를 눌러 보세요</h2></div>
-      <div id="detailBody"></div>
-    </div>
-  </section>
-
-  <section id="view-trips" class="hide">
-    <div id="statSlot-trips"></div>
     <div class="card">
       <div class="card-head"><h2>기간 · 요일 조율</h2></div>
       <div class="presets" id="rangePresets">
@@ -851,7 +846,7 @@
     <ol class="guide-steps">
       <li><b>1단계</b> 회사·조를 고르고 첫 휴무일·톡톡으로 내 근무 맞추기</li>
       <li><b>2단계</b> 내 링크 복사 → 카톡으로 보내고, 받은 링크는 그룹 링크 탭에 붙여넣기</li>
-      <li><b>3단계</b> 그룹표·합동 매칭·여행 추천으로 같이 쉬는 날 찾기</li>
+      <li><b>3단계</b> 그룹표·여행 추천으로 같이 쉬는 날과 여행 날짜 찾기</li>
     </ol>
   </div>
 </div>
@@ -863,7 +858,6 @@
     <button class="tab active" data-tab="mycal" type="button" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/><path d="M8 3v3.5M16 3v3.5M3.5 10h17"/></svg><span>내 근무</span></button>
     <button class="tab" data-tab="members" type="button" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 14.4a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14.4 9.6a4 4 0 0 0-5.7 0l-2.3 2.3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg><span>그룹 링크</span></button>
     <button class="tab" data-tab="group" type="button" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17"/><path d="M9.5 9.5v10"/></svg><span>그룹표</span></button>
-    <button class="tab" data-tab="cal" type="button" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 3.3 3.3"/></svg><span>합동 매칭</span></button>
     <button class="tab" data-tab="trips" type="button" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2.1 4.9-4.9 2.1 2.1-4.9 4.9-2.1Z"/></svg><span>여행 추천</span></button>
   </div>
 </nav>
@@ -975,7 +969,6 @@ const DEFAULT_MEMBERS = [
 const STORE_KEY = "shift_matcher_members_v1";
 let members = loadMembers();
 let curYear = 2026, curMonth = 11;
-let selectedDateStr = "2026-12-09";
 let filterRange = "365";
 let filterDow = "all";
 let pickingMemberIdx = null;
@@ -1114,7 +1107,7 @@ function applyFirstOff(memberIdx, dateStr) {
   const dt = parseYMD(dateStr);
   const wd = ["일","월","화","수","목","금","토"][dt.getDay()];
   myYear = dt.getFullYear(); myMonth = dt.getMonth(); myCursorYMD = dateStr;
-  curYear = dt.getFullYear(); curMonth = dt.getMonth(); selectedDateStr = dateStr;
+  curYear = dt.getFullYear(); curMonth = dt.getMonth();
   renderMembers(); refreshAll();
   showToast(`${dateStr}(${wd}) ${arr[offIdx]}으로 맞췄어요 · ${arr.length}일 순환`);
 }
@@ -1252,9 +1245,11 @@ function computeYearStats() {
     el.onclick = () => {
       const ymd = el.dataset.jump;
       const dt = parseYMD(ymd);
-      curYear = dt.getFullYear(); curMonth = dt.getMonth(); selectedDateStr = ymd;
-      switchTab("cal");
-      renderCalendar(); renderDetail();
+      curYear = dt.getFullYear(); curMonth = dt.getMonth();
+      switchTab("trips");
+      renderCalendar();
+      const calCard = document.getElementById("calGrid").closest(".card");
+      if (calCard && calCard.scrollIntoView) calCard.scrollIntoView({ behavior: "smooth", block: "start" });
     };
   });
 }
@@ -1280,40 +1275,12 @@ function renderCalendar() {
     if (dow === 6) cell.classList.add("sat");
     if (workCount === 0) cell.classList.add("all-off");
     else if (workCount === 1 && members.length >= 2) cell.classList.add("near-off");
-    if (ymd === selectedDateStr) cell.classList.add("selected");
     const dots = statuses.map(s => `<i class="dot ${s.off ? "off" : ""}"></i>`).join("");
     const badge = workCount === 0 ? `<span class="badge-mini">전원휴</span>`
       : (workCount === 1 && members.length >= 2 ? `<span class="badge-mini">연차1</span>` : "");
     cell.innerHTML = `<span class="dnum">${d}</span><div class="dots">${dots}</div>${badge}`;
-    cell.onclick = () => { selectedDateStr = ymd; renderCalendar(); renderDetail(); };
     grid.appendChild(cell);
   }
-}
-
-function renderDetail() {
-  const dt = parseYMD(selectedDateStr);
-  const wdays = ["일","월","화","수","목","금","토"];
-  document.getElementById("detailTitle").textContent = `${selectedDateStr} (${wdays[dt.getDay()]}) 근무 현황`;
-  document.getElementById("detailBody").innerHTML = members.map((m, idx) => {
-    const s = getShiftFor(m, dt);
-    return `<div class="detail-row">
-      <div><strong>${esc(m.name)}</strong> <span style="font-size:11px;color:var(--text-2)">${esc(m.companyName || "")} ${s.manual ? "· 수동" : ""}</span></div>
-      <div style="display:flex;gap:6px;align-items:center">
-        <span class="tag ${s.off ? "off" : "work"}">${esc(s.code)} ${s.off ? "· 휴무" : "· 근무"}</span>
-        <button class="pre" data-toggle-day="${idx}">${s.off ? "근무로" : "휴무로"}</button>
-      </div>
-    </div>`;
-  }).join("");
-  document.querySelectorAll("[data-toggle-day]").forEach(btn => {
-    btn.onclick = () => {
-      const i = Number(btn.dataset.toggleDay);
-      if (!members[i].overrides) members[i].overrides = {};
-      const cur = getShiftFor(members[i], dt);
-      members[i].overrides[selectedDateStr] = cur.off ? "근" : "휴";
-      saveMembers(); refreshAll();
-      showToast(`${members[i].name} ${selectedDateStr} 변경!`);
-    };
-  });
 }
 
 function runLenPattern(pat) {
@@ -1625,16 +1592,16 @@ function switchTab(name) {
     x.classList.toggle("active", on);
     x.setAttribute("aria-selected", on ? "true" : "false");
   });
-  ["mycal","group","cal","trips","members"].forEach(v => {
+  ["mycal","group","trips","members"].forEach(v => {
     document.getElementById(`view-${v}`).classList.toggle("hide", v !== name);
   });
   const acts = document.getElementById("appbarActions");
   if (acts) acts.classList.toggle("hide", name !== "mycal");
-  const bar = document.getElementById("statBar");
-  if (bar) {
-    if (name === "cal") document.getElementById("statSlot-cal").appendChild(bar);
-    else if (name === "trips") document.getElementById("statSlot-trips").appendChild(bar);
-  }
+  const headTitle = { mycal: "나의 근무", members: "그룹 링크", group: "그룹표", trips: "여행 추천" };
+  const headSub = { members: "가족·동료 근무표를 링크로 받아요", group: "모두의 근무를 한눈에", trips: "같이 쉬는 날과 여행 날짜" };
+  if (headTitle[name]) document.getElementById("myCalHeaderTitle").textContent = headTitle[name];
+  if (headSub[name]) document.getElementById("myCalSub").textContent = headSub[name];
+  if (name === "trips") renderCalendar();
   if (name === "mycal") renderMyCalendar();
   if (name === "group") renderGroupCalendar();
 }
@@ -1647,7 +1614,7 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove("show"), 1800);
 }
 function refreshAll() {
-  computeYearStats(); renderCalendar(); renderDetail(); renderMyCalendar(); renderGroupCalendar();
+  computeYearStats(); renderCalendar(); renderMyCalendar(); renderGroupCalendar();
 }
 
 let myYear = 2026, myMonth = 11;
