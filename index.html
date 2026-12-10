@@ -1127,10 +1127,112 @@
 </nav>
 
 <script>
+/* @samsung:data:begin */
+/* ── 삼성전자 4조 3교대 — 실제 근무표 (2026-12-01 ~ 2027-12-31) ──────────────
+   사용자가 보낸 사내 근무표 캡처(A·B·C·D조 각 13장)를 날짜별로 그대로 옮겼다.
+   월 문자열은 1일부터 말일까지 하루 한 글자: D=오전, S=오후, G=야간, 휴=휴무.
+   하루에 네 조가 오전·오후·야간·휴무를 하나씩 맡는지 396일 전수 대조했다.
+*/
+const SAMSUNG_4_3_EXACT = {
+  "A조": {
+    "2026-12": "GGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD",
+    "2027-01": "휴휴SSSSS휴GGGGG휴휴DDDD휴SSSS휴GGGG휴휴",
+    "2027-02": "DDDDD휴휴휴SSSSSS휴GGGGGG휴휴DDDDD",
+    "2027-03": "D휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GG",
+    "2027-04": "GGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD",
+    "2027-05": "휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GGG",
+    "2027-06": "GG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD휴",
+    "2027-07": "휴SSSSS휴GGGGGG휴휴DDDDDD휴휴휴SSSSSS휴",
+    "2027-08": "GGGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDD",
+    "2027-09": "휴SSSS휴GGGGG휴휴DDDDDD휴휴휴SSSSSS휴G",
+    "2027-10": "GGGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDD",
+    "2027-11": "D휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSSSS휴G",
+    "2027-12": "GGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD"
+  },
+  "B조": {
+    "2026-12": "휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSS",
+    "2027-01": "SS휴GGGGG휴휴DDDDD휴SSSS휴GGGG휴휴DDDD",
+    "2027-02": "휴휴SSSSSS휴GGGGGG휴휴DDDDDD휴휴휴SS",
+    "2027-03": "SSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴",
+    "2027-04": "DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSS",
+    "2027-05": "SS휴GGGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴D",
+    "2027-06": "DDDD휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSSS",
+    "2027-07": "S휴GGGGG휴휴DDDDDD휴휴휴SSSSSS휴GGGGGG",
+    "2027-08": "휴휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD휴SSS",
+    "2027-09": "S휴GGGG휴휴DDDDD휴휴휴SSSSSS휴GGGGGG휴",
+    "2027-10": "휴DDDDDD휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SS",
+    "2027-11": "SSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴",
+    "2027-12": "휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSS"
+  },
+  "C조": {
+    "2026-12": "D휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GG",
+    "2027-01": "GGG휴휴DDDDD휴휴SSSS휴GGGG휴휴DDDD휴SSS",
+    "2027-02": "SS휴GGGGGG휴휴DDDDDD휴휴휴SSSSSS휴G",
+    "2027-03": "GGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD",
+    "2027-04": "휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GG",
+    "2027-05": "GGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD휴",
+    "2027-06": "휴SSSSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GGG",
+    "2027-07": "GG휴휴DDDDD휴휴휴SSSSSS휴GGGGGG휴휴DDDD",
+    "2027-08": "DD휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSSS휴GG",
+    "2027-09": "GG휴휴DDDD휴휴SSSSSS휴GGGGGG휴휴DDDDD",
+    "2027-10": "D휴휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSSSS휴G",
+    "2027-11": "GGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDD",
+    "2027-12": "D휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GG"
+  },
+  "D조": {
+    "2026-12": "SSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴",
+    "2027-01": "DDDDD휴휴SSSSS휴GGGG휴휴DDDD휴SSSS휴GG",
+    "2027-02": "GGG휴휴DDDDDD휴휴휴SSSSSS휴GGGGGG휴",
+    "2027-03": "휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSS",
+    "2027-04": "SS휴GGGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴",
+    "2027-05": "DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SSSS",
+    "2027-06": "S휴GGGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴D",
+    "2027-07": "DDDD휴휴SSSSSS휴GGGGGG휴휴DDDDDD휴휴휴S",
+    "2027-08": "SSSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GGGG휴휴",
+    "2027-09": "DDDD휴SSSSS휴GGGGGG휴휴DDDDDD휴휴휴SS",
+    "2027-10": "SSSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴",
+    "2027-11": "휴DDDDD휴휴SSSSS휴GGGGG휴휴DDDDD휴휴SS",
+    "2027-12": "SSS휴GGGGG휴휴DDDDD휴휴SSSSS휴GGGGG휴휴"
+  }
+};
+const SAMSUNG_4_3_WINDOW = ["2026-12-01", "2027-12-31"];
+/* 실제 근무표가 끝난 뒤(2028년~)는 2027년 12월 말 흐름에 이어 20일 순환으로 계산한다 */
+const SAMSUNG_4_3_START_BASE = "2027-12-27";
+const SAMSUNG_4_3_PAT = "오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,휴,야간,야간,야간,야간,야간,휴,휴";
+const SAMSUNG_4_3_MAP = (() => {
+  const LETTER = { D: "오전", S: "오후", G: "야간", "휴": "휴" };
+  const out = {};
+  for (const team in SAMSUNG_4_3_EXACT) {
+    const byDate = {};
+    for (const ym in SAMSUNG_4_3_EXACT[team]) {
+      const s = SAMSUNG_4_3_EXACT[team][ym];
+      for (let i = 0; i < s.length; i++) {
+        byDate[`${ym}-${String(i + 1).padStart(2, "0")}`] = LETTER[s[i]] || s[i];
+      }
+    }
+    out[team] = byDate;
+  }
+  return out;
+})();
+/* 그 조의 실제 근무표에 있는 날짜면 그 값을, 없으면 null(20일 순환 계산으로 넘김) */
+function samsungShiftFor(member, ymd) {
+  if (!member || member.companyId !== "samsung_elec_4_3") return null;
+  const map = SAMSUNG_4_3_MAP[member.team];
+  if (!map || ymd < SAMSUNG_4_3_WINDOW[0] || ymd > SAMSUNG_4_3_WINDOW[1]) return null;
+  const code = map[ymd];
+  return code ? { code, off: isOffCode(code), manual: false } : null;
+}
+/* @samsung:data:end */
+
 const COMPANY_DB = [
+  /* 기업 전용 — 사내 실제 근무표를 그대로 옮긴 항목 (조를 고르면 날짜별 근무가 확정된다) */
+  { cat: "기업 전용", id: "samsung_elec_4_3", name: "삼성전자 (4조 3교대 · 26.12~27.12)",
+    desc: "실제 근무표 기준 · 2026.12~2027.12", pat: SAMSUNG_4_3_PAT,
+    teams: ["A조","B조","C조","D조"], baseDate: SAMSUNG_4_3_START_BASE, offsets: [0, 15, 10, 5] },
+
   /* ── 기본 패턴 ─────────────────────────────────────────────────
-     회사·기관별 근무표는 사내 자료라 실제와 어긋나기 쉬워 넣지 않는다.
-     패턴만 고르고, 아는 '첫 휴무일' 하나로 내 근무표에 맞춘다. */
+     위 '기업 전용'은 사용자가 직접 보낸 사내 근무표를 옮긴 것이고,
+     여기부터는 회사명 없이 패턴만 고른 뒤 아는 '첫 휴무일' 하나로 맞춘다. */
   { cat: "기본 패턴", id: "basic_5d", name: "일반 직장인 (주5일 · 월~금)", desc: "토·일 고정 휴무", pat: "근,근,근,근,근,휴,휴", teams: ["기본"], baseDate: "2026-12-07", offsets: [0] },
   { cat: "기본 패턴", id: "basic_4_2", name: "기본 4조 2교대 (주주야야휴휴휴휴)", desc: "8일 순환 · 12시간 (철강·화학 대표)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
   { cat: "기본 패턴", id: "basic_4_2_even", name: "기본 4조 2교대 (주주휴휴야야휴휴)", desc: "8일 순환 · 주간 먼저 2일", pat: "주,주,휴,휴,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
@@ -1378,6 +1480,9 @@ function getShiftFor(member, date) {
     const code = member.overrides[ymd];
     return { code, off: isOffCode(code), manual: true };
   }
+  /* 삼성전자 4조 3교대 — 캡처한 실제 근무표가 있으면 그 날짜는 그대로 쓴다 */
+  const exact = samsungShiftFor(member, ymd);
+  if (exact) return exact;
   if (member.companyId === "basic_5d" || member.companyId === "hyundai_kia") {
     const dow = date.getDay();
     const off = dow === 0 || dow === 6;
