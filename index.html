@@ -1707,9 +1707,10 @@ function renderMyCalendar() {
   const myTP = document.getElementById("myTeamPills");
   const showTeams = !!myComp && !!myComp.teams && !isBasicShift && !isWeekdayShift;
   myTP.classList.toggle("hide", !showTeams);
+  /* 첫 휴무일 설정은 '기본 패턴' 교대(주5일 제외)에서만 — 특정 회사는 조 선택으로, 주5일은 토·일 고정이라 숨긴다 */
   const foBtn = document.getElementById("btnToggleFirstOff");
-  if (foBtn) foBtn.classList.toggle("hide", isWeekdayShift);
-  if (isWeekdayShift) setMyFirstOffPanel(false);
+  if (foBtn) foBtn.classList.toggle("hide", !isBasicShift);
+  if (!isBasicShift) setMyFirstOffPanel(false);
   if (showTeams) {
     myTP.innerHTML = myComp.teams.map((t, ti) =>
       `<button class="t-pill ${me.team === t ? "on" : ""}" data-my-ti="${ti}">${esc(t)}</button>`
