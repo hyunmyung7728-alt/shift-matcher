@@ -2281,6 +2281,7 @@ function applyMemberLink(idx, rawInput, silentOnEmpty) {
         pat: inc.pat || members[idx].pat,
         overrides: inc.overrides || {}
       };
+      migrateLegacyMember(members[idx]);  /* 옛 표기(주·야, D·S·G) 링크는 오전·오후·야간으로 */
       delete members[idx].pendingLink;   /* 링크가 들어왔으니 이제 회사·조 등 전체 옵션을 연다 */
       saveMembers(); renderMembers(); refreshAll();
       showToast(`'${members[idx].name}' 님의 근무가 바로 적용됐어요!`);
