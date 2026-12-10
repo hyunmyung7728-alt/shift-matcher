@@ -838,7 +838,7 @@
   <header class="appbar" id="appbar">
     <div class="appbar-main">
       <h1 id="myCalHeaderTitle">나의 근무</h1>
-      <p id="myCalSub">회사·조를 선택해 주세요</p>
+      <p id="myCalSub">근무 패턴을 선택해 주세요</p>
     </div>
     <div class="appbar-side">
       <button class="guide-btn" id="btnGuide" type="button" aria-label="초간단 사용설명서 영상 보기">
@@ -847,7 +847,7 @@
       </button>
       <div class="appbar-actions" id="appbarActions">
       <button class="act-btn" id="btnMyResetOverrides" type="button" aria-label="내 근무 초기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5a7.5 7.5 0 1 1 1.9 6.6"/><path d="M4 5.2v5.3h5.3"/></svg><span>초기화</span></button>
-      <button class="act-btn" id="btnMyPickComp" type="button" aria-label="회사·조 선택"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20.5h15"/><path d="M6.5 20.5V5A1.5 1.5 0 0 1 8 3.5h5A1.5 1.5 0 0 1 14.5 5v15.5"/><path d="M14.5 10.5h3A1.5 1.5 0 0 1 19 12v8.5"/><path d="M9.5 7.5h2M9.5 11h2M9.5 14.5h2"/></svg><span>회사·조</span></button>
+      <button class="act-btn" id="btnMyPickComp" type="button" aria-label="근무 패턴 선택"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20.5h15"/><path d="M6.5 20.5V5A1.5 1.5 0 0 1 8 3.5h5A1.5 1.5 0 0 1 14.5 5v15.5"/><path d="M14.5 10.5h3A1.5 1.5 0 0 1 19 12v8.5"/><path d="M9.5 7.5h2M9.5 11h2M9.5 14.5h2"/></svg><span>근무 패턴</span></button>
       <button class="act-btn" id="btnShare" type="button" aria-label="내 링크 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 14.4a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14.4 9.6a4 4 0 0 0-5.7 0l-2.3 2.3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg><span>내 링크 복사</span></button>
       </div>
     </div>
@@ -1029,10 +1029,10 @@
     <div class="sheet-grab"></div>
     <div id="compStep1">
       <div class="card-head">
-        <h2>회사 · 업종</h2>
+        <h2>근무 패턴</h2>
         <button class="pill-btn sm" id="btnCloseModal" type="button">닫기</button>
       </div>
-      <input type="text" class="search-inp" id="compSearch" placeholder="삼성, 하이닉스, LG, 경찰, 소방, 병원, 공항..." />
+      <input type="text" class="search-inp" id="compSearch" placeholder="4조 2교대, 4조 3교대, 5조 3교대, 주5일..." />
       <div id="compList"></div>
     </div>
     <div id="compStep2" class="hide">
@@ -1107,7 +1107,7 @@
       <video id="guideVideo" src="guide.mp4" poster="guide-poster.jpg" controls playsinline preload="metadata"></video>
     </div>
     <ol class="guide-steps">
-      <li><b>1단계 · 내 근무</b> 회사·조를 고르면 조 버튼으로 바로 세팅, 회사를 모르면 첫 휴무일 하나로 맞추기 (연차·대타는 톡톡)</li>
+      <li><b>1단계 · 내 근무</b> 근무 패턴을 고르고, 아는 첫 휴무일 하나로 내 근무표에 맞추기 (연차·대타는 톡톡)</li>
       <li><b>2단계 · 그룹 링크</b> 내 링크 복사 → 카톡으로 보내고, 받은 링크는 친구 카드에 붙여넣고 적용</li>
       <li><b>3단계 · 그룹표</b> 주 단위 배지로 모두의 근무를 비교, 전원 휴무는 자동 강조</li>
       <li><b>4단계 · 여행 추천</b> 같이 쉬는 날 달력과 날짜 설정(1년치·이번 달·특정 날짜)으로 연휴 찾기</li>
@@ -1128,87 +1128,20 @@
 
 <script>
 const COMPANY_DB = [
-  /* ── 1. 반도체·디스플레이·배터리·전자 ───────────────────────────── */
-  { cat: "반도체·디스플레이·배터리·전자", id: "samsung_semi", name: "삼성반도체 (기흥·화성·평택)", desc: "4조 3교대 · D5·휴2·S5·휴1·G5·휴2 (20일 순환)", pat: "D,D,D,D,D,휴,휴,S,S,S,S,S,휴,G,G,G,G,G,휴,휴", teams: ["A조","B조","C조","D조"], baseDate: "2026-12-07", offsets: [0,5,10,15] },
-  { cat: "반도체·디스플레이·배터리·전자", id: "samsung_display", name: "삼성디스플레이 (아산·천안)", desc: "4조 3교대 · 5근2휴 (D 06-14·S 14-22·G 22-06)", pat: "D,D,D,D,D,휴,휴,S,S,S,S,S,휴,G,G,G,G,G,휴,휴", teams: ["A조","B조","C조","D조"], baseDate: "2026-12-07", offsets: [0,5,10,15] },
-  { cat: "반도체·디스플레이·배터리·전자", id: "samsung_sdi", name: "삼성SDI (천안·울산)", desc: "4조 3교대 · 6근2휴 (주·오후·야 24일 순환)", pat: "주,주,주,주,주,주,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야,야,야,야,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,6,12,18] },
-  { cat: "반도체·디스플레이·배터리·전자", id: "samsung_electro", name: "삼성전기 (수원·세종·부산)", desc: "4조 3교대 · 6근2휴 (주·오후·야 24일 순환)", pat: "주,주,주,주,주,주,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야,야,야,야,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,6,12,18] },
-  { cat: "반도체·디스플레이·배터리·전자", id: "sk_hynix", name: "SK하이닉스 (이천·청주)", desc: "4조 3교대 · 6근2휴 (주·오후·야 24일 순환 / 4조2교대 전환 논의)", pat: "주,주,주,주,주,주,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야,야,야,야,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,6,12,18] },
-  { cat: "반도체·디스플레이·배터리·전자", id: "lg_display", name: "LG디스플레이 (파주·구미)", desc: "4조 2교대 · 3근3휴 (일부 라인은 5조3교대)", pat: "주,주,주,휴,휴,휴,야,야,야,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,3,6,9] },
-  { cat: "반도체·디스플레이·배터리·전자", id: "lg_ensol", name: "LG에너지솔루션 (오창·김천·화성)", desc: "4조 3교대 · 6근2휴 (주 07-14·오후 14-22·야 22-06)", pat: "주,주,주,주,주,주,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야,야,야,야,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,6,12,18] },
-  { cat: "반도체·디스플레이·배터리·전자", id: "lg_innotek", name: "LG이노텍 (구미·파주·광주)", desc: "4조 2교대 (사업장·라인별 상이 · 대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "반도체·디스플레이·배터리·전자", id: "db_hitek", name: "DB하이텍 (부천·음성)", desc: "4조 3교대 · 6근2휴 (주·오후·야 24일 순환)", pat: "주,주,주,주,주,주,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야,야,야,야,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,6,12,18] },
-  { cat: "반도체·디스플레이·배터리·전자", id: "hana_micron", name: "하나마이크론 (아산·청주)", desc: "4조 2교대 (사업장별 상이 · 대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "반도체·디스플레이·배터리·전자", id: "amkor", name: "앰코테크놀로지코리아 (송도·광주)", desc: "4조 2교대 · 12시간 (라인별 상이 · 대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "반도체·디스플레이·배터리·전자", id: "sk_siltron", name: "SK실트론 (구미·대전)", desc: "4조 2교대 (2021년 도입 · 대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-
-  /* ── 2. 정유·석유화학·철강·중공업 ──────────────────────────────── */
-  { cat: "정유·석유화학·철강·중공업", id: "posco", name: "포스코 (포항·광양)", desc: "4조 2교대 · 주2·야2·휴4 (8일 주기, 주 07-19)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "정유·석유화학·철강·중공업", id: "hyundai_steel", name: "현대제철 (당진·포항·인천)", desc: "4조 2교대 (2023년 도입 · 주2·야2·휴4)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "정유·석유화학·철강·중공업", id: "sk_innovation", name: "SK이노베이션·SK에너지 (울산)", desc: "4조 2교대 · 주2·야2·휴4 (대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "정유·석유화학·철강·중공업", id: "gs_caltex", name: "GS칼텍스 (여수)", desc: "4조 2교대 · 주2·야2·휴4 (대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "정유·석유화학·철강·중공업", id: "s_oil", name: "S-OIL (온산)", desc: "4조 2교대 · 주2·휴2·야2·휴2 (2222형)", pat: "주,주,휴,휴,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "정유·석유화학·철강·중공업", id: "hyundai_oilbank", name: "HD현대오일뱅크 (대산)", desc: "4조 2교대 · 주2·야2·휴4 (대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "정유·석유화학·철강·중공업", id: "lg_chem", name: "LG화학 (여수·대산·오창)", desc: "4조 2교대 (사업장별 상이 · 대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "정유·석유화학·철강·중공업", id: "lotte_chem", name: "롯데케미칼 (여수·대산·울산)", desc: "4조 2교대 (사업장별 상이 · 대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "정유·석유화학·철강·중공업", id: "hanwha_sol", name: "한화솔루션·한화토탈 (여수·울산)", desc: "4조 2교대 (사업장별 상이 · 대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "정유·석유화학·철강·중공업", id: "hd_hyundai_hi", name: "HD현대중공업 (울산)", desc: "4조 3교대 · 6근2휴 (주·오후·야 24일 순환)", pat: "주,주,주,주,주,주,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야,야,야,야,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,6,12,18] },
-  { cat: "정유·석유화학·철강·중공업", id: "hanwha_ocean", name: "한화오션 (거제)", desc: "주 5일 주간 08-17 (부서별 2조2교대·당직)", pat: "근,근,근,근,근,휴,휴", teams: ["기본"], baseDate: "2026-12-07", offsets: [0] },
-  { cat: "정유·석유화학·철강·중공업", id: "dongkuk_steel", name: "동국제강 (포항·인천)", desc: "4조 2교대 (사업장별 상이 · 대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "정유·석유화학·철강·중공업", id: "doosan_enerbility", name: "두산에너빌리티 (창원)", desc: "4조 2교대 · 3근3휴 (대표 패턴)", pat: "주,주,주,휴,휴,휴,야,야,야,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,3,6,9] },
-
-  /* ── 3. 발전·에너지·공기업·철도 ────────────────────────────────── */
-  { cat: "발전·에너지·공기업·철도", id: "khnp", name: "한국수력원자력 (고리·월성·한빛·한울)", desc: "4조 3교대 · 6근2휴 (08-16·16-24·00-08 24일 순환)", pat: "주,주,주,주,주,주,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야,야,야,야,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,6,12,18] },
-  { cat: "발전·에너지·공기업·철도", id: "kospo", name: "한전 발전5사 (남동·중부·서부·남부·동서)", desc: "5조 3교대 · 주·오후·야·비·휴 (5일 순환)", pat: "주,오후,야,비,휴", teams: ["A조","B조","C조","D조","E조"], offsets: [0,1,2,3,4] },
-  { cat: "발전·에너지·공기업·철도", id: "kogas", name: "한국가스공사 (평택·인천·통영)", desc: "5조 3교대 · 주·오후·야·비·휴 (일부 사업소 4조3교대)", pat: "주,오후,야,비,휴", teams: ["A조","B조","C조","D조","E조"], offsets: [0,1,2,3,4] },
-  { cat: "발전·에너지·공기업·철도", id: "seoul_metro", name: "서울교통공사 (1~8호선)", desc: "4조 2교대 · 주야비휴 (주 09:10-18:00 / 야 18:00-09:10)", pat: "주,야,비,휴", teams: ["1조","2조","3조","4조"], offsets: [0,1,2,3] },
-  { cat: "발전·에너지·공기업·철도", id: "korail", name: "한국철도공사 (코레일)", desc: "4조 2교대 주야비휴 (승무원은 교번 주주야비휴휴)", pat: "주,야,비,휴", teams: ["1조","2조","3조","4조"], offsets: [0,1,2,3] },
-  { cat: "발전·에너지·공기업·철도", id: "busan_transport", name: "부산교통공사", desc: "4조 2교대 · 주야비휴 (2020년 도입)", pat: "주,야,비,휴", teams: ["1조","2조","3조","4조"], offsets: [0,1,2,3] },
-  { cat: "발전·에너지·공기업·철도", id: "daegu_metro", name: "대구교통공사", desc: "4조 2교대 · 주야비휴 (대표 패턴)", pat: "주,야,비,휴", teams: ["1조","2조","3조","4조"], offsets: [0,1,2,3] },
-  { cat: "발전·에너지·공기업·철도", id: "incheon_transit", name: "인천교통공사", desc: "4조 2교대 · 주야비휴 (대표 패턴)", pat: "주,야,비,휴", teams: ["1조","2조","3조","4조"], offsets: [0,1,2,3] },
-  { cat: "발전·에너지·공기업·철도", id: "cctv_center", name: "CCTV 관제센터 (시청·군청)", desc: "4조 2교대 주야비휴 (지자체별 상이)", pat: "주,야,비,휴", teams: ["A조","B조","C조","D조"], offsets: [0,1,2,3] },
-  { cat: "발전·에너지·공기업·철도", id: "airport_kac", name: "한국공항공사 (김포·김해·제주)", desc: "4조 2교대 · 주야비휴 (대표 패턴)", pat: "주,야,비,휴", teams: ["A조","B조","C조","D조"], offsets: [0,1,2,3] },
-
-  /* ── 4. 자동차·모빌리티·물류 ──────────────────────────────────── */
-  { cat: "자동차·모빌리티·물류", id: "hyundai_kia", name: "현대차·기아 (주간연속 2교대)", desc: "1조 06:45-15:30 / 2조 15:30-00:30 · 토·일 휴무", pat: "근,근,근,근,근,휴,휴", teams: ["1조","2조"], baseDate: "2026-12-07", offsets: [0,0] },
-  { cat: "자동차·모빌리티·물류", id: "hyundai_mobis", name: "현대모비스 (울산·창원·평택)", desc: "4조 2교대 (사업장별 상이 · 대표 패턴)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "자동차·모빌리티·물류", id: "hankook_tire", name: "한국타이어 (대전·금산)", desc: "4조 3교대 · 6근2휴 야간→오후→주간 역순환 (24일 주기)", pat: "야,야,야,야,야,야,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,주,주,주,주,주,주,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,6,12,18] },
-  { cat: "자동차·모빌리티·물류", id: "kumho_tire", name: "금호타이어 (평택·곡성)", desc: "4조 3교대 · 5근2휴·5근2휴·5근1휴 (20일, 오전 06-14·오후 14-22·야간 22-06)", pat: "오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,휴,휴,야간,야간,야간,야간,야간,휴", teams: ["A조","B조","C조","D조"], offsets: [0,5,10,15] },
-  { cat: "자동차·모빌리티·물류", id: "coupang", name: "쿠팡 풀필먼트 (물류센터)", desc: "주 5일 스케줄 근무 · 기본 월~금(토·일 휴무) 표기 (개인 휴무일은 첫 휴무일·톡톡으로 조정)", pat: "근,근,근,근,근,휴,휴", teams: ["주간조","야간조"], baseDate: "2026-12-07", offsets: [0,0] },
-  { cat: "자동차·모빌리티·물류", id: "cj_logistics", name: "CJ대한통운 (택배기사)", desc: "주 6일 순환근무 (주5일제 확대 중 · 지역별 상이)", pat: "근,근,근,근,근,근,휴", teams: ["기본"], baseDate: "2026-12-07", offsets: [0] },
-  { cat: "자동차·모빌리티·물류", id: "hanjin_logistics", name: "한진·롯데글로벌로지스 (물류센터)", desc: "3조 2교대 · 주·야·비 (사업장별 상이 · 대표)", pat: "주,주,야,야,비,휴", teams: ["A조","B조","C조"], offsets: [0,2,4] },
-  { cat: "자동차·모빌리티·물류", id: "post_office", name: "우체국 집배원", desc: "주 5일 (월~금 · 지역별 화~토 운영)", pat: "근,근,근,근,근,휴,휴", teams: ["기본"], baseDate: "2026-12-07", offsets: [0] },
-  { cat: "자동차·모빌리티·물류", id: "bus_city", name: "시내버스 (1일 2교대)", desc: "1주 오전 · 1주 오후 격주 교대 (14일 순환)", pat: "오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,휴,휴", teams: ["오전 시작조","오후 시작조"], baseDate: "2026-12-07", offsets: [0,7] },
-  { cat: "자동차·모빌리티·물류", id: "bus_alternate", name: "시내버스 (격일제)", desc: "하루 근무·하루 휴무 (1일 2교대로 전환 중)", pat: "근,휴", teams: ["홀수조","짝수조"], offsets: [0,1] },
-  { cat: "자동차·모빌리티·물류", id: "bus_double", name: "시내버스·화물 (복격일제)", desc: "2일 근무·1일 휴무", pat: "근,근,휴", teams: ["A조","B조","C조"], offsets: [0,1,2] },
-  { cat: "자동차·모빌리티·물류", id: "taxi", name: "택시 (개인·법인 격일제)", desc: "격일제 · 하루 근무 하루 휴무 (1일 2교대 회사도 있음)", pat: "근,휴", teams: ["홀수조","짝수조"], offsets: [0,1] },
-
-  /* ── 5. 공공·안전·보안·항공 ──────────────────────────────────── */
-  { cat: "공공·안전·보안·항공", id: "police_4_2", name: "경찰 (지구대·파출소 4조 2교대)", desc: "주·야·비·휴 (4일 순환) · 주 07-19 / 야 19-07", pat: "주,야,비,휴", teams: ["1팀","2팀","3팀","4팀"], offsets: [0,1,2,3] },
-  { cat: "공공·안전·보안·항공", id: "police_3_2", name: "경찰 (소규모 파출소 3조 2교대)", desc: "주3·(야·비)×3 (9일 순환)", pat: "주,주,주,야,비,야,비,야,비", teams: ["1팀","2팀","3팀"], offsets: [0,3,6] },
-  { cat: "공공·안전·보안·항공", id: "fire_3_1", name: "소방 (3조 1교대 · 당비비)", desc: "24시간 당직 후 2일 휴무 (당·비·비) · 관서별 상이", pat: "당,비,비", teams: ["1팀","2팀","3팀"], offsets: [0,1,2] },
-  { cat: "공공·안전·보안·항공", id: "fire_3_2", name: "소방 (3조 2교대 · 21주기)", desc: "주 1주 + 야·비 격일 2주 (21일 순환)", pat: "주,주,주,주,주,휴,휴,야,비,야,비,야,비,휴,비,야,비,야,비,야,휴", teams: ["1팀","2팀","3팀"], baseDate: "2026-12-07", offsets: [0,7,14] },
-  { cat: "공공·안전·보안·항공", id: "fire_4_2", name: "소방 (4조 2교대 · 2당 4비)", desc: "주2·야2·비4 (8일 순환)", pat: "주,주,야,야,비,비,비,비", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "공공·안전·보안·항공", id: "corrections", name: "교정직 (교도관 · 4부제)", desc: "주·야·비·휴 (주 09-18 / 야 17:30-익일 09) · 인력 부족 시 윤번", pat: "주,야,비,휴", teams: ["A조","B조","C조","D조"], offsets: [0,1,2,3] },
-  { cat: "공공·안전·보안·항공", id: "airport_corp", name: "인천공항공사 (직원)", desc: "4조 2교대 · 주야비휴 (대표 패턴)", pat: "주,야,비,휴", teams: ["A조","B조","C조","D조"], offsets: [0,1,2,3] },
-  { cat: "공공·안전·보안·항공", id: "airport_security", name: "인천공항보안 (특수경비)", desc: "3조 2교대 · 주주야야비비 (4조2교대 전환 추진)", pat: "주,주,야,야,비,휴", teams: ["A조","B조","C조"], offsets: [0,2,4] },
-  { cat: "공공·안전·보안·항공", id: "s1", name: "에스원 (출동·출입보안)", desc: "3조 2교대 · 주주야야휴휴 (주 06:30-18:00 / 야 18:00-06:30)", pat: "주,주,야,야,휴,휴", teams: ["A조","B조","C조"], offsets: [0,2,4] },
-  { cat: "공공·안전·보안·항공", id: "adt", name: "ADT캡스 (출동대원)", desc: "3조 2교대 · 주·야 교대 (지사별 상이 · 대표)", pat: "주,주,야,야,휴,휴", teams: ["A조","B조","C조"], offsets: [0,2,4] },
-
-  /* ── 6. 병원·의료·운수·기타 ──────────────────────────────────── */
-  { cat: "병원·의료·운수·기타", id: "hospital", name: "병원 간호사 (3교대)", desc: "D 07-15 · E 15-23 · N 23-07 (병동별 4주 스케줄)", pat: "D,D,E,E,N,N,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-  { cat: "병원·의료·운수·기타", id: "hospital_facility", name: "병원 시설·보안팀", desc: "4조 2교대 · 주·야·비·휴 (대표 패턴)", pat: "주,야,비,휴", teams: ["A조","B조","C조","D조"], offsets: [0,1,2,3] },
-  { cat: "병원·의료·운수·기타", id: "hotel", name: "호텔 프런트·객실 (3교대)", desc: "주·오후·야간 3교대 (호텔별 상이 · 대표)", pat: "주,주,오후,오후,야간,야간,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
-
-  /* ── 7. 기본 패턴 ────────────────────────────────────────────── */
+  /* ── 기본 패턴 ─────────────────────────────────────────────────
+     회사·기관별 근무표는 사내 자료라 실제와 어긋나기 쉬워 넣지 않는다.
+     패턴만 고르고, 아는 '첫 휴무일' 하나로 내 근무표에 맞춘다. */
   { cat: "기본 패턴", id: "basic_5d", name: "일반 직장인 (주5일 · 월~금)", desc: "토·일 고정 휴무", pat: "근,근,근,근,근,휴,휴", teams: ["기본"], baseDate: "2026-12-07", offsets: [0] },
   { cat: "기본 패턴", id: "basic_4_2", name: "기본 4조 2교대 (주주야야휴휴휴휴)", desc: "8일 순환 · 12시간 (철강·화학 대표)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
   { cat: "기본 패턴", id: "basic_4_2_even", name: "기본 4조 2교대 (주주휴휴야야휴휴)", desc: "8일 순환 · 주간 먼저 2일", pat: "주,주,휴,휴,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
   { cat: "기본 패턴", id: "basic_4_2_4day", name: "기본 4조 2교대 (주야비휴)", desc: "4일 순환 · 12시간 (공공·시설 대표)", pat: "주,야,비,휴", teams: ["A조","B조","C조","D조"], offsets: [0,1,2,3] },
+  { cat: "기본 패턴", id: "basic_4_2_12", name: "기본 4조 2교대 (12일 · 3근3휴)", desc: "12일 순환 · 주3·휴3·야3·휴3", pat: "주,주,주,휴,휴,휴,야,야,야,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,3,6,9] },
   { cat: "기본 패턴", id: "basic_4_3_6", name: "기본 4조 3교대 (6근2휴)", desc: "24일 순환 · 주·오후·야 3교대", pat: "주,주,주,주,주,주,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야,야,야,야,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,6,12,18] },
-  { cat: "기본 패턴", id: "basic_4_3_20", name: "기본 4조 3교대 (5근2휴 · 20일)", desc: "D5·휴2·S5·휴1·G5·휴2 (반도체 대표)", pat: "D,D,D,D,D,휴,휴,S,S,S,S,S,휴,G,G,G,G,G,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,5,10,15] },
+  { cat: "기본 패턴", id: "basic_4_3_20", name: "기본 4조 3교대 (5근2휴 · 20일)", desc: "D5·휴2·S5·휴1·G5·휴2 (20일 순환)", pat: "D,D,D,D,D,휴,휴,S,S,S,S,S,휴,G,G,G,G,G,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,5,10,15] },
+  { cat: "기본 패턴", id: "basic_4_3_16", name: "기본 4조 3교대 (16일 · 4-1/4-1/4-2)", desc: "16일 순환 · 주4·휴1·오후4·휴1·야4·휴2", pat: "주,주,주,주,휴,오후,오후,오후,오후,휴,야,야,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,4,8,12] },
+  { cat: "기본 패턴", id: "basic_4_3_8", name: "기본 4조 3교대 (8일 · 주2·오2·야2·휴2)", desc: "8일 순환 · 주2·오후2·야2·휴2", pat: "주,주,오후,오후,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
   { cat: "기본 패턴", id: "basic_3_2", name: "기본 3조 2교대 (주야비)", desc: "3일 순환 · 2개 조 근무 1개 조 휴무", pat: "주,야,비", teams: ["1조","2조","3조"], offsets: [0,1,2] },
-  { cat: "기본 패턴", id: "basic_3_1", name: "기본 3조 1교대 (당비비)", desc: "24시간 당직 후 2일 휴무 (소방 대표)", pat: "당,비,비", teams: ["1조","2조","3조"], offsets: [0,1,2] },
+  { cat: "기본 패턴", id: "basic_3_1", name: "기본 3조 1교대 (당비비)", desc: "24시간 당직 후 2일 휴무", pat: "당,비,비", teams: ["1조","2조","3조"], offsets: [0,1,2] },
   { cat: "기본 패턴", id: "basic_5_3", name: "기본 5조 3교대 (주·오후·야·비·휴)", desc: "5일 순환 · 휴무 많음 (발전·가스 대표)", pat: "주,오후,야,비,휴", teams: ["A조","B조","C조","D조","E조"], offsets: [0,1,2,3,4] },
   { cat: "기본 패턴", id: "basic_2_2", name: "기본 2조 2교대 (격주 주·야)", desc: "1주 주간·1주 야간 (14일 순환)", pat: "주,주,주,주,주,휴,휴,야,야,야,야,야,휴,휴", teams: ["1조","2조"], baseDate: "2026-12-07", offsets: [0,7] },
   { cat: "기본 패턴", id: "basic_alternate", name: "기본 격일제 (근·휴)", desc: "하루 근무·하루 휴무", pat: "근,휴", teams: ["홀수조","짝수조"], offsets: [0,1] }
@@ -1225,8 +1158,8 @@ const ICON = {
 };
 
 const DEFAULT_MEMBERS = [
-  { id: "m1", name: "나 (예시)", companyId: "samsung_semi", companyName: "삼성반도체 (기흥·화성·평택)", team: "C조", start: "2026-12-17", pat: "D,D,D,D,D,휴,휴,S,S,S,S,S,휴,G,G,G,G,G,휴,휴" },
-  { id: "m2", name: "가족/친구 A", companyId: "police_4_2", companyName: "경찰 (지구대·파출소 4조 2교대)", team: "2팀", start: "2026-12-02", pat: "주,야,비,휴" },
+  { id: "m1", name: "나 (예시)", companyId: "basic_4_3_20", companyName: "기본 4조 3교대 (5근2휴 · 20일)", team: "A조", start: "2026-12-12", pat: "D,D,D,D,D,휴,휴,S,S,S,S,S,휴,G,G,G,G,G,휴,휴" },
+  { id: "m2", name: "가족/친구 A", companyId: "basic_4_2", companyName: "기본 4조 2교대 (주주야야휴휴휴휴)", team: "A조", start: "2026-12-02", pat: "주,주,야,야,휴,휴,휴,휴" },
   { id: "m3", name: "배우자/친구 B", companyId: "basic_5d", companyName: "일반 직장인 (주5일 · 월~금)", team: "기본", start: "2026-12-07", pat: "근,근,근,근,근,휴,휴" }
 ];
 
@@ -1797,7 +1730,7 @@ function renderMembers() {
         <div class="company-info">
           ${memberSubHtml(m)}
         </div>
-        <button class="pill-btn sm" data-pick-comp="${idx}">회사·조</button>
+        <button class="pill-btn sm" data-pick-comp="${idx}">근무 패턴</button>
       </div>
       ${foHtml}${teamsHtml ? `<div class="team-pills">${teamsHtml}</div>` : ""}
       <div class="link-row">
@@ -1989,7 +1922,7 @@ function renderCompanyList(q) {
           <div class="comp-item" data-cid="${c.id}">
             <div class="comp-main">
               <strong>${esc(c.name)}</strong>
-              <span>${esc(c.desc)} · ${c.teams.join("/")}</span>
+              <span>${esc(c.desc)}${c.cat === "기본 패턴" ? "" : " · " + c.teams.join("/")}</span>
             </div>
             <svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
           </div>`).join("")}
