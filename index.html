@@ -1428,6 +1428,7 @@ let leaveMonthSig = "";
 function jumpToYMD(ymd) {
   const dt = parseYMD(ymd);
   curYear = dt.getFullYear(); curMonth = dt.getMonth();
+  calDayYMD = ymd;   /* 목록에서 고른 날짜도 달력에서 선택해 그날 구성원 근무를 보여 준다 */
   switchTab("trips");
   renderCalendar();
   const calCard = document.getElementById("calGrid").closest(".card");
