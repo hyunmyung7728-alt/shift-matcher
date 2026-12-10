@@ -214,6 +214,15 @@
   .row-btn.open { color: var(--accent-text); }
   .row-btn.open .ico, .row-btn.open .chev { color: var(--accent); }
   .row-btn.open .chev { transform: rotate(180deg); }
+  /* 앞 줄이 숨겨졌을 때(주5일제) 위쪽 테두리 중복 제거 */
+  .row-btn.hide + .row-btn { border-top: 0; }
+  /* 첫 휴무일 설정을 바로 하도록 강조 */
+  .firstoff-cue {
+    margin: 0 0 10px; padding: 7px 10px; border-radius: 9px;
+    background: var(--accent-soft); color: var(--accent-text);
+    font-size: 11.5px; font-weight: 700; line-height: 1.35;
+  }
+  .input.cue { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .panel { padding: 0 14px 14px; border-top: 1px solid var(--border); }
   .panel-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; margin: 12px 0 4px; }
   .panel-desc { font-size: 11px; color: var(--text-2); line-height: 1.45; margin: 0 0 10px; }
@@ -643,6 +652,7 @@
       <div class="panel hide" id="myFirstOffWrap">
         <div class="panel-label"><span>첫 휴무일 맞춤</span></div>
         <p class="panel-desc">회사 근무표를 몰라도 돼요. 내가 아는 <b>첫 휴무 날짜</b> 하나만 고르면 뒤 일정이 자동으로 맞춰져요.</p>
+        <p class="firstoff-cue hide" id="myFirstOffCue">첫 휴무일을 눌러 맞춰보세요</p>
         <div class="field-row">
           <input class="input" type="date" id="myFirstOffDate" value="2026-12-10" />
           <button class="pill-btn primary" id="btnMyFirstOff" type="button">맞추기</button>
@@ -1075,6 +1085,22 @@ function offAnchorIdx(patStr) {
 function isWeekdayFixed(member) {
   return !!member && (member.companyId === "basic_5d" || member.companyId === "hyundai_kia");
 }
+/* 화면 부제 — '기본 패턴' 교대는 조 대신 첫 휴무일 기준, 주5일제는 토·일 휴무
+   short=true 는 상단 좁은 줄에 쓰는 짧은 이름(패턴 설명 괄호는 뺀다) */
+function memberSubLabel(member, short) {
+  if (!member) return "";
+  const comp = COMPANY_DB.find(c => c.id === member.companyId);
+  let name = member.companyName || "직접 입력";
+  if (comp && comp.cat === "기본 패턴" && comp.id !== "basic_5d") {
+    if (short) name = name.replace(/\s*\([^)]*\)\s*$/, "");
+    return `${name} · 첫 휴무일 기준`;
+  }
+  if (comp && comp.id === "basic_5d") {
+    if (short) name = name.replace(/\s*\([^)]*\)\s*$/, "");
+    return `${name} · 토·일 휴무`;
+  }
+  return member.team ? `${name} · ${member.team}` : name;
+}
 /* 오늘(또는 fromYMD) 이후 이 사람의 첫 휴무일 */
 function firstOffYMD(member, fromYMD) {
   if (!member) return "";
@@ -1102,6 +1128,7 @@ function applyFirstOff(memberIdx, dateStr) {
   if (offIdx < 0) return showToast("이 패턴엔 휴무일이 없어요. 패턴을 먼저 확인해 주세요");
   m.start = addDaysYMD(dateStr, -offIdx);
   saveMembers();
+  setMyFirstOffCue(false);
   const dt = parseYMD(dateStr);
   const wd = ["일","월","화","수","목","금","토"][dt.getDay()];
   myYear = dt.getFullYear(); myMonth = dt.getMonth(); myCursorYMD = dateStr;
@@ -1328,7 +1355,7 @@ function renderMeSummary() {
       <div class="me-id"><strong>${esc(me.name)}</strong><span class="me-badge">나</span></div>
       <button class="me-go" type="button" data-go-mycal>내 근무 탭에서 수정</button>
     </div>
-    <div class="me-company">${esc(me.companyName || "직접 입력")}${me.team ? ` · ${esc(me.team)}` : ""}</div>
+    <div class="me-company">${esc(memberSubLabel(me))}</div>
     ${patChipsHtml(me)}
   </div>
   <div class="grp-label">그룹원<span>${Math.max(members.length - 1, 0)}명</span></div>`;
@@ -1483,7 +1510,24 @@ function renderCompanyList(q) {
       saveMembers();
       document.getElementById("compModal").classList.add("hide");
       renderMembers(); refreshAll();
-      showToast(`${c.name} (${m.team}) 선택 완료!`);
+      /* '기본 패턴' 교대근무는 조가 없으니 첫 휴무일 설정을 바로 펼쳐 준다 */
+      const basicShift = c.cat === "기본 패턴" && c.id !== "basic_5d";
+      if (pickingMemberIdx === 0) {
+        if (basicShift) {
+          switchTab("mycal");
+          const foInp = document.getElementById("myFirstOffDate");
+          if (foInp && !foInp.value) foInp.value = firstOffYMD(m) || toYMD(new Date());
+          setMyFirstOffPanel(true, true);
+          const row = document.getElementById("btnToggleFirstOff");
+          if (row && row.scrollIntoView) { try { row.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
+          showToast("첫 휴무일을 눌러 맞춰보세요");
+        } else {
+          setMyFirstOffPanel(false);
+          showToast(c.id === "basic_5d" ? `${c.name} 선택 완료 · 토·일 고정 휴무` : `${c.name} (${m.team}) 선택 완료!`);
+        }
+      } else {
+        showToast(`${c.name} (${m.team}) 선택 완료!`);
+      }
     };
   });
 }
@@ -1655,10 +1699,18 @@ function renderMyCalendar() {
   const me = members[0];
   if (!me) return;
   document.getElementById("myCalHeaderTitle").textContent = "나의 근무";
-  document.getElementById("myCalSub").textContent = `${me.companyName || "직접 입력"}${me.team ? " · " + me.team : ""}`;
   const myComp = COMPANY_DB.find(c => c.id === me.companyId);
+  /* '기본 패턴' 교대근무는 조 개념이 없다 — 조 선택 대신 '첫 휴무일'로 기준을 맞춘다 */
+  const isBasicShift = !!myComp && myComp.cat === "기본 패턴" && myComp.id !== "basic_5d";
+  const isWeekdayShift = !!myComp && myComp.id === "basic_5d";
+  document.getElementById("myCalSub").textContent = memberSubLabel(me, true);
   const myTP = document.getElementById("myTeamPills");
-  if (myComp && myComp.teams) {
+  const showTeams = !!myComp && !!myComp.teams && !isBasicShift && !isWeekdayShift;
+  myTP.classList.toggle("hide", !showTeams);
+  const foBtn = document.getElementById("btnToggleFirstOff");
+  if (foBtn) foBtn.classList.toggle("hide", isWeekdayShift);
+  if (isWeekdayShift) setMyFirstOffPanel(false);
+  if (showTeams) {
     myTP.innerHTML = myComp.teams.map((t, ti) =>
       `<button class="t-pill ${me.team === t ? "on" : ""}" data-my-ti="${ti}">${esc(t)}</button>`
     ).join("");
@@ -1935,10 +1987,25 @@ function renderGroupDetail() {
 document.getElementById("grpPrevM").onclick = () => { grpMonth--; if (grpMonth < 0) { grpMonth = 11; grpYear--; } renderGroupCalendar(); };
 document.getElementById("grpNextM").onclick = () => { grpMonth++; if (grpMonth > 11) { grpMonth = 0; grpYear++; } renderGroupCalendar(); };
 
+function setMyFirstOffCue(on) {
+  const cue = document.getElementById("myFirstOffCue");
+  if (cue) cue.classList.toggle("hide", !on);
+  const inp = document.getElementById("myFirstOffDate");
+  if (inp) inp.classList.toggle("cue", !!on);
+}
+function setMyFirstOffPanel(open, cue) {
+  const w = document.getElementById("myFirstOffWrap");
+  const b = document.getElementById("btnToggleFirstOff");
+  if (!w || !b) return;
+  w.classList.toggle("hide", !open);
+  b.classList.toggle("open", !!open);
+  setMyFirstOffCue(!!open && !!cue);
+}
 document.getElementById("btnToggleFirstOff").onclick = () => {
   const w = document.getElementById("myFirstOffWrap");
   const hidden = w.classList.toggle("hide");
   document.getElementById("btnToggleFirstOff").classList.toggle("open", !hidden);
+  setMyFirstOffCue(false);
 };
 document.getElementById("btnToggleTapInput").onclick = () => {
   const w = document.getElementById("myTapInputWrap");
