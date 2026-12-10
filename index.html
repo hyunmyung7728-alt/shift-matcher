@@ -1969,6 +1969,7 @@ document.getElementById("rngEnd").onchange = computeYearStats;
 const _guideModal = document.getElementById("guideModal");
 const _guideVideo = document.getElementById("guideVideo");
 function openGuideModal() {
+  if (_guideVideo.error) embedGuideVideo();
   _guideModal.classList.remove("hide");
   try {
     _guideVideo.currentTime = 0;
@@ -1980,6 +1981,18 @@ function closeGuideModal() {
   try { _guideVideo.pause(); } catch (e) {}
   _guideModal.classList.add("hide");
 }
+// mp4 파일을 쓸 수 없는 곳(피클 미니앱)에서는 내장 base64 영상으로 대체
+function embedGuideVideo() {
+  if (typeof GUIDE_VIDEO_B64 !== "string" || !_guideVideo || _guideVideo.dataset.embedded) return;
+  _guideVideo.dataset.embedded = "1";
+  _guideVideo.src = "data:video/mp4;base64," + GUIDE_VIDEO_B64;
+  try { _guideVideo.load(); } catch (e) {}
+  if (!_guideModal.classList.contains("hide")) {
+    try { const p = _guideVideo.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
+}
+_guideVideo.addEventListener("error", embedGuideVideo);
+window.addEventListener("load", () => { if (_guideVideo.error) embedGuideVideo(); });
 document.getElementById("btnGuide").onclick = openGuideModal;
 document.getElementById("btnCloseGuide").onclick = closeGuideModal;
 _guideModal.addEventListener("click", (e) => { if (e.target === _guideModal) closeGuideModal(); });
