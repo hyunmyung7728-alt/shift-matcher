@@ -403,7 +403,7 @@
       if (String(list[i].name || "") === String(inc.name || "") && inc.name) { idx = i; break; }
     }
     if (idx < 0) {
-      if (list.length < 6) {
+      if (list.length < 10) {
         list.push({
           id: "m" + Date.now(),
           name: inc.name || ("구성원 " + (list.length + 1)),
@@ -416,7 +416,7 @@
         });
         idx = list.length - 1;
       } else {
-        idx = list.length - 1; // 6명이 꽉 찼으면 마지막 칸을 교체
+        idx = list.length - 1; // 10명이 꽉 찼으면 마지막 칸을 교체
       }
     }
     var m = list[idx];
