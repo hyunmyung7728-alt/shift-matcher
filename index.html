@@ -187,8 +187,8 @@
 
   /* ── 여행 추천 상단 3버튼 (누르면 아래 목록이 펼쳐짐) ─────── */
   .trip-toggles {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px; margin-bottom: 12px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px; margin-bottom: 12px;
   }
   .tt {
     position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -388,6 +388,28 @@
     white-space: nowrap; background: var(--accent-soft); color: var(--accent-text);
   }
   .trip-pill.gold { background: var(--gold-soft); color: var(--gold); }
+  /* 1명만 연차쓰면 되는날 — 월별 아코디언 */
+  .mo { border-top: 1px solid var(--border); }
+  .mo-row {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    border: 0; background: transparent; color: var(--text);
+    font: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em;
+    padding: 12px 2px; text-align: left; cursor: pointer;
+  }
+  .mo-row:active { opacity: 0.65; }
+  .mo-lbl { font-variant-numeric: tabular-nums; }
+  .mo-count {
+    margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px; background: var(--gold-soft); color: var(--gold);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .mo-chev {
+    width: 15px; height: 15px; flex: 0 0 auto; color: var(--text-3);
+    transition: transform 0.18s ease;
+  }
+  .mo.open .mo-lbl { color: var(--accent-text); }
+  .mo.open .mo-chev { color: var(--accent); transform: rotate(180deg); }
+  .mo-body { padding-bottom: 2px; }
 
   /* ── 구성원 목록 ───────────────────────────────────────────── */
   .me-card {
@@ -769,13 +791,9 @@
 
   <section id="view-trips" class="hide">
     <div class="trip-toggles" id="statBar" role="group" aria-label="날짜 목록 펼치기">
-      <button class="tt" id="tgAllOff" type="button" data-list="alloff" aria-expanded="false" aria-controls="tripPanel">
+      <button class="tt tt-trip" id="tgAllOff" type="button" data-list="alloff" aria-expanded="false" aria-controls="tripPanel">
         <span class="tt-num" id="stAllOff">0</span>
-        <span class="tt-lbl">전원휴무 날짜</span>
-      </button>
-      <button class="tt tt-trip" id="tgTrips" type="button" data-list="trips" aria-expanded="false" aria-controls="tripPanel">
-        <span class="tt-num" id="stTrips">0</span>
-        <span class="tt-lbl">✈️&nbsp;전원 2일+ 휴무 날짜</span>
+        <span class="tt-lbl">✈️&nbsp;전원휴무 날짜 ✨</span>
       </button>
       <button class="tt" id="tgLeave" type="button" data-list="leave" aria-expanded="false" aria-controls="tripPanel">
         <span class="tt-num" id="stLeaveTrips">0</span>
@@ -788,7 +806,6 @@
         <button class="pill-btn sm" id="btnCloseTripPanel" type="button">접기</button>
       </div>
       <div id="allOffDates"></div>
-      <div id="allOffTrips" class="hide"></div>
       <div id="leaveTrips" class="hide"></div>
     </div>
     <div class="card">
@@ -1219,6 +1236,65 @@ function getShiftFor(member, date) {
   const code = arr[idx];
   return { code, off: isOffCode(code), manual: false };
 }
+/* ── ③ 1명만 연차쓰면 되는날 — 월별 아코디언 ───────────────── */
+const WD_KO = ["일", "월", "화", "수", "목", "금", "토"];
+let leaveMonths = [];            // [{ key:"2026-12", label:"2026년 12월", count, days:[{ymd,dow,workerName,tripLen}] }]
+let leaveOpenMonths = new Set(); // 펼쳐 둔 달의 key
+let leaveMonthSig = "";
+function jumpToYMD(ymd) {
+  const dt = parseYMD(ymd);
+  curYear = dt.getFullYear(); curMonth = dt.getMonth();
+  switchTab("trips");
+  renderCalendar();
+  const calCard = document.getElementById("calGrid").closest(".card");
+  if (calCard && calCard.scrollIntoView) calCard.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function bindJumpItems(root) {
+  (root || document).querySelectorAll("[data-jump]").forEach(el => { el.onclick = () => jumpToYMD(el.dataset.jump); });
+}
+function renderLeaveList() {
+  const el = document.getElementById("leaveTrips");
+  if (!el) return;
+  if (!leaveMonths.length) {
+    el.innerHTML = `<p class="hint" style="margin-top:0">선택한 기간엔 1명 연차로 겹치는 날도 없어요.</p>`;
+    return;
+  }
+  const total = leaveMonths.reduce((s, m) => s + m.count, 0);
+  el.innerHTML = `<p class="hint" style="margin-top:0">1명이 연차 1일 쓰면 다 같이 쉬는 날이 <b>${total}일</b> · 달을 누르면 그 달 날짜가 펼쳐져요</p>` +
+    leaveMonths.map(m => {
+      const open = leaveOpenMonths.has(m.key);
+      const rows = m.days.map(d => `
+        <div class="trip-item" data-jump="${d.ymd}">
+          <div>
+            <div class="trip-date">${d.ymd.slice(5)} (${WD_KO[d.dow]})</div>
+            <div class="trip-sub"><strong>${esc(d.workerName)}</strong> 님만 연차 1일 · 탭하면 달력 이동</div>
+          </div>
+          <span class="trip-pill gold">${d.tripLen ? `${d.tripLen}일 연휴` : "1명 연차"}</span>
+        </div>`).join("");
+      return `<div class="mo${open ? " open" : ""}">
+        <button class="mo-row" type="button" data-mo="${m.key}" aria-expanded="${open}" aria-controls="mo-${m.key}">
+          <span class="mo-lbl">${m.label}</span>
+          <span class="mo-count">${m.count}일</span>
+          <svg class="mo-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="mo-body${open ? "" : " hide"}" id="mo-${m.key}">${rows}</div>
+      </div>`;
+    }).join("");
+  bindJumpItems(el);
+  /* 같은 달을 다시 누르면 접힌다 — 목록을 다시 그리지 않고 제자리에서 접고 편다 */
+  el.querySelectorAll(".mo-row").forEach(b => {
+    b.onclick = () => {
+      const k = b.dataset.mo;
+      const open = !leaveOpenMonths.has(k);
+      if (open) leaveOpenMonths.add(k); else leaveOpenMonths.delete(k);
+      const wrap = b.closest(".mo");
+      const body = wrap && wrap.querySelector(".mo-body");
+      if (wrap) wrap.classList.toggle("open", open);
+      if (body) body.classList.toggle("hide", !open);
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+  });
+}
 function computeYearStats() {
   const today = new Date();
   let base, endDt;
@@ -1294,8 +1370,7 @@ function computeYearStats() {
   }
 
   document.getElementById("stAllOff").textContent = allOffCount;
-  document.getElementById("stTrips").textContent = allOffRanges.length;
-  document.getElementById("stLeaveTrips").textContent = leaveRanges.length || shortLeaveDays.length;
+  document.getElementById("stLeaveTrips").textContent = shortLeaveDays.length;
 
   const _wd = ["일", "월", "화", "수", "목", "금", "토"];
   /* ① 전원휴무 날짜 — 2일+ 연휴는 기간으로, 하루짜리는 날짜별로 모두 보여준다 */
@@ -1332,61 +1407,33 @@ function computeYearStats() {
     dayEl.innerHTML = _h;
   }
 
-  /* ② ✈️ 전원 2일+ 휴무 날짜 — 2일 이상 연속으로 모두 쉬는 날만 */
-  const offEl = document.getElementById("allOffTrips");
-  if (allOffRanges.length) {
-    const _offMore = allOffRanges.length - 20;
-    offEl.innerHTML = allOffRanges.slice(0, 20).map(r => `
-      <div class="trip-item" data-jump="${r[0].ymd}">
-        <div>
-          <div class="trip-date">${r[0].ymd.slice(5)} ~ ${r[r.length - 1].ymd.slice(5)}</div>
-          <div class="trip-sub">전원 휴무 · 탭하면 달력으로 이동</div>
-        </div>
-        <span class="trip-pill">${r.length}일 연속</span>
-      </div>`).join("") +
-      (_offMore > 0 ? `<p class="hint" style="margin-top:8px">그 밖에 ${_offMore}건 더 있어요 · 날짜 설정으로 기간을 좁혀 보세요</p>` : "");
-  } else {
-    offEl.innerHTML = `<p class="hint" style="margin-top:0">선택한 기간엔 2일+ 전원 휴무가 없어요. <b>날짜 설정</b>을 1년치 전체로 넓혀 보세요.</p>`;
-  }
-
-  /* ③ 1명만 연차쓰면 되는날 */
-  const lvEl = document.getElementById("leaveTrips");
-  if (leaveRanges.length) {
-    lvEl.innerHTML = leaveRanges.slice(0, 20).map(r => `
-      <div class="trip-item" data-jump="${r.start}">
-        <div>
-          <div class="trip-date">${r.start.slice(5)} ~ ${r.end.slice(5)}</div>
-          <div class="trip-sub"><strong>${esc(r.workerName)}</strong> 님만 연차 1일 · 탭하면 달력 이동</div>
-        </div>
-        <span class="trip-pill gold">${r.len}일 연휴</span>
-      </div>`).join("") +
-      (leaveRanges.length > 20 ? `<p class="hint" style="margin-top:8px">그 밖에 ${leaveRanges.length - 20}건 더 있어요 · 날짜 설정으로 기간을 좁혀 보세요</p>` : "");
-  } else if (shortLeaveDays.length) {
-    lvEl.innerHTML = `<p class="hint" style="margin-top:0">3일+ 연휴는 없지만, 1명만 연차 1일 쓰면 다 같이 쉬는 날이 ${shortLeaveDays.length}일 있어요:</p>` +
-      shortLeaveDays.slice(0, 15).map(d => `
-      <div class="trip-item" data-jump="${d.ymd}">
-        <div>
-          <div class="trip-date">${d.ymd.slice(5)} (${_wd[d.date.getDay()]})</div>
-          <div class="trip-sub"><strong>${esc(d.workerName)}</strong> 님만 연차 1일 · 탭하면 달력 이동</div>
-        </div>
-        <span class="trip-pill gold">1명 연차</span>
-      </div>`).join("") +
-      (shortLeaveDays.length > 15 ? `<p class="hint" style="margin-top:8px">그 밖에 ${shortLeaveDays.length - 15}일 더 있어요 · 날짜 설정으로 기간을 좁혀 보세요</p>` : "");
-  } else {
-    lvEl.innerHTML = `<p class="hint" style="margin-top:0">선택한 기간엔 1명 연차로 겹치는 날도 없어요.</p>`;
-  }
-
-  document.querySelectorAll("[data-jump]").forEach(el => {
-    el.onclick = () => {
-      const ymd = el.dataset.jump;
-      const dt = parseYMD(ymd);
-      curYear = dt.getFullYear(); curMonth = dt.getMonth();
-      switchTab("trips");
-      renderCalendar();
-      const calCard = document.getElementById("calGrid").closest(".card");
-      if (calCard && calCard.scrollIntoView) calCard.scrollIntoView({ behavior: "smooth", block: "start" });
-    };
+  /* ③ 1명만 연차쓰면 되는날 — 월별(YYYY년 MM월)로 묶어 아코디언으로 보여준다 */
+  const leaveTripLen = new Map();
+  leaveRanges.forEach(r => {
+    days.forEach(d => {
+      if (d.ymd >= r.start && d.ymd <= r.end && d.workCount === 1) leaveTripLen.set(d.ymd, r.len);
+    });
   });
+  leaveMonths = [];
+  shortLeaveDays.forEach(d => {
+    const key = d.ymd.slice(0, 7);
+    let m = leaveMonths[leaveMonths.length - 1];
+    if (!m || m.key !== key) {
+      m = { key, label: `${Number(key.slice(0, 4))}년 ${Number(key.slice(5, 7))}월`, count: 0, days: [] };
+      leaveMonths.push(m);
+    }
+    m.count++;
+    m.days.push({ ymd: d.ymd, dow: d.date.getDay(), workerName: d.workerName, tripLen: leaveTripLen.get(d.ymd) || 0 });
+  });
+  /* 기간이 바뀌어 달 묶음이 달라지면 펼침 상태를 다시 정한다(한 달뿐이면 그 달은 펼쳐서 보여준다) */
+  const leaveSig = leaveMonths.map(m => m.key).join(",");
+  if (leaveSig !== leaveMonthSig) {
+    leaveMonthSig = leaveSig;
+    leaveOpenMonths = new Set(leaveMonths.length === 1 ? [leaveMonths[0].key] : []);
+  }
+  renderLeaveList();
+
+  bindJumpItems(document);
 }
 
 function renderCalendar() {
@@ -2151,11 +2198,10 @@ document.getElementById("btnShare").onclick = () => showMemberShareLink(0);
 document.getElementById("btnCloseModal").onclick = () => document.getElementById("compModal").classList.add("hide");
 document.getElementById("compSearch").oninput = e => renderCompanyList(e.target.value);
 
-/* ── 여행 추천 상단 3버튼: 누르면 바로 아래에 그 항목의 날짜 목록이 펼쳐진다 ── */
+/* ── 여행 추천 상단 2버튼: 누르면 바로 아래에 그 항목의 날짜 목록이 펼쳐진다 ── */
 let tripListOpen = null;
 const TRIP_PANELS = {
   alloff: { title: "전원휴무 날짜", body: "allOffDates" },
-  trips: { title: "✈️\u00A0전원 2일+ 휴무 날짜", body: "allOffTrips" },
   leave: { title: "1명만 연차쓰면 되는날", body: "leaveTrips" }
 };
 function renderTripPanel() {
@@ -2167,7 +2213,7 @@ function renderTripPanel() {
     b.classList.toggle("on", on);
     b.setAttribute("aria-expanded", on ? "true" : "false");
   });
-  ["allOffDates", "allOffTrips", "leaveTrips"].forEach(id => {
+  ["allOffDates", "leaveTrips"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("hide", !cur || id !== cur.body);
   });
