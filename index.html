@@ -1983,16 +1983,26 @@ function closeGuideModal() {
 }
 // mp4 파일을 쓸 수 없는 곳(피클 미니앱)에서는 내장 base64 영상으로 대체
 function embedGuideVideo() {
-  if (typeof GUIDE_VIDEO_B64 !== "string" || !_guideVideo || _guideVideo.dataset.embedded) return;
-  _guideVideo.dataset.embedded = "1";
-  _guideVideo.src = "data:video/mp4;base64," + GUIDE_VIDEO_B64;
-  try { _guideVideo.load(); } catch (e) {}
-  if (!_guideModal.classList.contains("hide")) {
-    try { const p = _guideVideo.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  if (!_guideVideo || _guideVideo.dataset.embedded) return;
+  if (typeof GUIDE_VIDEO_B64 === "string") {
+    _guideVideo.dataset.embedded = "1";
+    _guideVideo.src = "data:video/mp4;base64," + GUIDE_VIDEO_B64;
+    try { _guideVideo.load(); } catch (e) {}
+    if (!_guideModal.classList.contains("hide")) {
+      try { const p = _guideVideo.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    }
+    return;
   }
+  // 내장 영상 스크립트는 필요할 때만 불러온다 (평소 페이지는 가볍게)
+  if (window.__guideJsLoading) return;
+  window.__guideJsLoading = true;
+  const sc = document.createElement("script");
+  sc.src = "guide-video.js";
+  sc.onload = () => { window.__guideJsLoading = false; embedGuideVideo(); };
+  sc.onerror = () => { window.__guideJsLoading = false; };
+  document.head.appendChild(sc);
 }
-_guideVideo.addEventListener("error", embedGuideVideo);
-window.addEventListener("load", () => { if (_guideVideo.error) embedGuideVideo(); });
+// 영상이 없는 환경(피클 미니앱)에서는 모달을 열 때 내장 영상으로 바꿔 끼운다
 document.getElementById("btnGuide").onclick = openGuideModal;
 document.getElementById("btnCloseGuide").onclick = closeGuideModal;
 _guideModal.addEventListener("click", (e) => { if (e.target === _guideModal) closeGuideModal(); });
