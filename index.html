@@ -282,7 +282,12 @@
   .grp-dow { padding-bottom: 6px; font-size: 11px; font-weight: 600; color: var(--text-2); text-align: center; }
   .grp-dow span:nth-child(2) { color: #EF4444; }
   .grp-dow span:nth-child(8) { color: #3B82F6; }
-  .grp-week { margin-bottom: 14px; }
+  .grp-week { position: relative; margin-bottom: 14px; }
+  /* 오늘 날짜 열 — 그 주의 한 컬럼 전체를 감싸는 빨간 네모 테두리 */
+  .today-col {
+    position: absolute; top: -3px; bottom: -3px; z-index: 2; pointer-events: none;
+    border: 2px solid #EF4444; border-radius: 10px; background: rgba(239, 68, 68, 0.06);
+  }
   .grp-week:last-child { margin-bottom: 4px; }
   .grp-dnum {
     text-align: center; font-size: 12px; font-weight: 600; color: var(--text-2);
@@ -405,6 +410,10 @@
   }
   .company-info strong { color: var(--text); font-weight: 600; }
   .member-card .team-pills { margin: 8px 0 0; }
+  /* 구성원 카드 안 첫 휴무일 입력칸 (기본 패턴 교대) */
+  .member-card .fo-row { display: flex; gap: 6px; align-items: center; margin: 8px 0 0; }
+  .member-card .fo-row .fo-lbl { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: var(--text-2); }
+  .member-card .fo-row .input { flex: 1; min-width: 0; padding: 7px 9px; font-size: 11.5px; border-radius: 9px; background: var(--surface-2); }
   .link-row { display: flex; gap: 6px; margin-top: 10px; }
   .link-row input {
     flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--surface-2);
@@ -712,12 +721,7 @@
       <div id="groupGrid"></div>
       <div class="legend">
         <span><i class="sw" style="background:var(--accent-soft)"></i> 전원 휴무</span>
-        <span style="margin-left:auto;color:var(--text-3)">날짜를 누르면 아래에 상세가 나와요</span>
       </div>
-    </div>
-    <div class="card" id="groupDetailCard">
-      <div class="card-head"><h2 id="groupDetailTitle">날짜를 눌러 보세요</h2></div>
-      <div id="groupDetailBody"></div>
     </div>
   </section>
 
@@ -1102,6 +1106,13 @@ function memberSubLabel(member, short) {
   }
   return member.team ? `${name} · ${member.team}` : name;
 }
+/* 구성원 카드 부제 — 회사명만 굵게 (기본 패턴 교대는 '· 첫 휴무일 기준', 주5일제는 '· 토·일 휴무') */
+function memberSubHtml(member) {
+  const label = memberSubLabel(member, true);
+  const i = label.indexOf(" · ");
+  if (i < 0) return `<strong>${esc(label)}</strong>`;
+  return `<strong>${esc(label.slice(0, i))}</strong> · ${esc(label.slice(i + 3))}`;
+}
 /* 오늘(또는 fromYMD) 이후 이 사람의 첫 휴무일 */
 function firstOffYMD(member, fromYMD) {
   if (!member) return "";
@@ -1135,7 +1146,8 @@ function applyFirstOff(memberIdx, dateStr) {
   myYear = dt.getFullYear(); myMonth = dt.getMonth(); myCursorYMD = dateStr;
   curYear = dt.getFullYear(); curMonth = dt.getMonth();
   renderMembers(); refreshAll();
-  showToast(`${dateStr}(${wd}) ${arr[offIdx]}으로 맞췄어요 · ${arr.length}일 순환`);
+  const offLabel = arr[offIdx] === "휴" ? "휴무" : arr[offIdx];
+  showToast(`${dateStr}(${wd}) ${offLabel}로 맞췄어요 · ${arr.length}일 순환`);
 }
 function getShiftFor(member, date) {
   const ymd = toYMD(date);
@@ -1367,9 +1379,19 @@ function renderMembers() {
   box.innerHTML = renderMeSummary() + members.map((m, idx) => {
     if (idx === 0) return "";   // 내 근무는 '내 근무' 탭에서만 수정 (여기선 읽기 전용 요약)
     const comp = COMPANY_DB.find(c => c.id === m.companyId);
-    const teamsHtml = comp ? comp.teams.map((t, ti) =>
+    const basicShift = !!comp && comp.cat === "기본 패턴" && comp.id !== "basic_5d";
+    const weekdayFixed = !!comp && comp.id === "basic_5d";
+    /* 조가 없는 '기본 패턴' 교대는 조 선택 대신 첫 휴무일 입력칸으로, 주5일제는 둘 다 숨긴다 */
+    const teamsHtml = comp && !basicShift && !weekdayFixed ? comp.teams.map((t, ti) =>
       `<button class="t-pill ${m.team === t ? "on" : ""}" data-team-idx="${idx}" data-ti="${ti}">${esc(t)}</button>`
     ).join("") : "";
+    const foHtml = basicShift
+      ? `<div class="fo-row">
+          <span class="fo-lbl">첫 휴무일</span>
+          <input class="input" type="date" data-firstoff-date="${idx}" value="${esc(firstOffYMD(m) || toYMD(new Date()))}" aria-label="첫 휴무일" />
+          <button class="pill-btn primary sm" type="button" data-firstoff="${idx}">맞추기</button>
+        </div>`
+      : "";
     const initial = esc(((m.name || "?").trim() || "?").slice(0, 1));
     return `
     <div class="member-card">
@@ -1380,11 +1402,11 @@ function renderMembers() {
       </div>
       <div class="company-bar">
         <div class="company-info">
-          <strong>${esc(m.companyName || "직접 입력")}</strong>${m.team ? ` · ${esc(m.team)}` : ""}
+          ${memberSubHtml(m)}
         </div>
         <button class="pill-btn sm" data-pick-comp="${idx}">회사·조</button>
       </div>
-      ${teamsHtml ? `<div class="team-pills">${teamsHtml}</div>` : ""}
+      ${foHtml}${teamsHtml ? `<div class="team-pills">${teamsHtml}</div>` : ""}
       <div class="link-row">
         <input type="text" data-link-paste="${idx}" placeholder="근무 링크 붙여넣기" aria-label="근무 링크" />
         <button class="pill-btn sm" data-link-apply="${idx}">적용</button>
@@ -1643,7 +1665,9 @@ document.getElementById("tapPrevM").onclick = () => { tapMonth--; if (tapMonth <
 document.getElementById("tapNextM").onclick = () => { tapMonth++; if (tapMonth > 11) { tapMonth = 0; tapYear++; } renderTapCalGrid(); };
 document.getElementById("btnCloseTapCal").onclick = () => document.getElementById("tapCalModal").classList.add("hide");
 
+let activeTab = "mycal";
 function switchTab(name) {
+  activeTab = name;
   document.querySelectorAll(".tab").forEach(x => {
     const on = x.dataset.tab === name;
     x.classList.toggle("active", on);
@@ -1699,12 +1723,15 @@ document.getElementById("btnMyAddShiftType").onclick = () => {
 function renderMyCalendar() {
   const me = members[0];
   if (!me) return;
-  document.getElementById("myCalHeaderTitle").textContent = "나의 근무";
   const myComp = COMPANY_DB.find(c => c.id === me.companyId);
   /* '기본 패턴' 교대근무는 조 개념이 없다 — 조 선택 대신 '첫 휴무일'로 기준을 맞춘다 */
   const isBasicShift = !!myComp && myComp.cat === "기본 패턴" && myComp.id !== "basic_5d";
   const isWeekdayShift = !!myComp && myComp.id === "basic_5d";
-  document.getElementById("myCalSub").textContent = memberSubLabel(me, true);
+  /* 헤더(제목·부제)는 '내 근무' 탭이 열려 있을 때만 갱신 — 그룹 링크 등 다른 탭에서 refreshAll()이 돌아도 덮어쓰지 않는다 */
+  if (activeTab === "mycal") {
+    document.getElementById("myCalHeaderTitle").textContent = "나의 근무";
+    document.getElementById("myCalSub").textContent = memberSubLabel(me, true);
+  }
   const myTP = document.getElementById("myTeamPills");
   const showTeams = !!myComp && !!myComp.teams && !isBasicShift && !isWeekdayShift;
   myTP.classList.toggle("hide", !showTeams);
@@ -1896,6 +1923,7 @@ function renderGroupCalendar() {
 
   const totalDays = Math.round((endDate - startDate) / 86400000) + 1;
   const numWeeks = Math.ceil(totalDays / 7);
+  const todayYMD = toYMD(new Date());
 
   for (let w = 0; w < numWeeks; w++) {
     const weekDiv = document.createElement("div");
@@ -1951,6 +1979,18 @@ function renderGroupCalendar() {
       weekDiv.appendChild(mRow);
     }
 
+    /* 오늘 열 강조 — 날짜 숫자부터 구성원 배지까지 그 컬럼 전체를 감싸는 빨간 네모
+       (그리드 컬럼 폭 = (100% - 이름칸 68px - 간격 2px×7) / 7, 각 컬럼 사이 간격 2px) */
+    const todayIdx = daysInWeek.findIndex(dt => toYMD(dt) === todayYMD);
+    if (todayIdx >= 0) {
+      const col = document.createElement("div");
+      col.className = "today-col";
+      col.setAttribute("aria-hidden", "true");
+      col.style.left = `calc(70px + ${todayIdx} * ((100% - 82px) / 7) + ${todayIdx * 2}px)`;
+      col.style.width = "calc((100% - 82px) / 7)";
+      weekDiv.appendChild(col);
+    }
+
     grid.appendChild(weekDiv);
   }
 
@@ -1959,31 +1999,8 @@ function renderGroupCalendar() {
     el.onclick = () => {
       grpSelectedYMD = el.dataset.grpJump;
       renderGroupCalendar();
-      renderGroupDetail();
     };
   });
-
-  renderGroupDetail();
-}
-
-function renderGroupDetail() {
-  const dt = parseYMD(grpSelectedYMD);
-  const wdays = ["일","월","화","수","목","금","토"];
-  const tEl = document.getElementById("groupDetailTitle");
-  const bEl = document.getElementById("groupDetailBody");
-  if (!tEl || !bEl) return;
-  tEl.textContent = `${grpSelectedYMD} (${wdays[dt.getDay()]}) 그룹 근무 현황`;
-  const allOff = members.every(m => getShiftFor(m, dt).off);
-  let summary = allOff ? `<div class="all-off-note">${ICON.check}전원 휴무인 날이에요 · 모임이나 여행 잡기 좋은 날</div>` : "";
-  bEl.innerHTML = summary + members.map((m, idx) => {
-    const s = getShiftFor(m, dt);
-    return `<div class="detail-row">
-      <div><strong>${esc(m.name)}</strong> <span style="font-size:11px;color:var(--text-2)">${esc(m.companyName || "")} ${s.manual ? "· 수동" : ""}</span></div>
-      <div>
-        <span class="tag ${s.off ? "off" : "work"}">${esc(s.code)} ${s.off ? "· 휴무" : "· 근무"}</span>
-      </div>
-    </div>`;
-  }).join("");
 }
 
 document.getElementById("grpPrevM").onclick = () => { grpMonth--; if (grpMonth < 0) { grpMonth = 11; grpYear--; } renderGroupCalendar(); };
