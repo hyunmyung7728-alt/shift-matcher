@@ -1,0 +1,17 @@
+{
+  "name": "교대일정 매처",
+  "short_name": "교대일정 매처",
+  "description": "교대 근무표를 조합해 두 사람이 같이 쉬는 날을 찾아 주는 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f9",
+  "theme_color": "#0b1220",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon.png", "sizes": "1024x1024", "type": "image/png" }
+  ]
+}
