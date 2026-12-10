@@ -177,6 +177,14 @@
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
   .sw { width: 9px; height: 9px; border-radius: 3px; display: inline-block; flex: 0 0 auto; }
 
+  /* ── 날짜 설정 (같이 쉬는 날 카드 안) ─────────────────────── */
+  .date-set { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .ds-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .ds-title { font-size: 12px; font-weight: 700; color: var(--text-2); letter-spacing: -0.01em; }
+  .ds-range { font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .date-set .presets { margin-bottom: 0; }
+  .date-set #customRangeRow { margin-top: 9px; }
+
   /* ── 통계 요약 바 (여행 추천 상단) ──────────────────────── */
   .statbar {
     display: flex; align-items: center;
@@ -728,30 +736,21 @@
         <span><i class="dot off"></i> 휴/비</span>
         <span><i class="dot"></i> 근무</span>
       </div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>기간 · 요일 조율</h2></div>
-      <div class="presets" id="rangePresets">
-        <button class="pre on" data-range="365" type="button">1년치 전체</button>
-        <button class="pre" data-range="30" type="button">이번 30일</button>
-        <button class="pre" data-range="90" type="button">3개월</button>
-        <button class="pre" data-range="custom" type="button">특정 날짜 지정</button>
-      </div>
-      <div class="field-row hide" id="customRangeRow" style="margin-bottom:10px">
-        <input class="input" type="date" id="rngStart" value="2026-12-09" />
-        <span style="color:var(--text-3)">–</span>
-        <input class="input" type="date" id="rngEnd" value="2027-03-09" />
-      </div>
-      <div class="presets" id="dowFilter" style="margin-bottom:0">
-        <button class="pre on" data-dow="all" type="button">모든 요일</button>
-        <button class="pre" data-dow="weekend" type="button">주말 포함</button>
-        <button class="pre" data-dow="0" type="button">일</button>
-        <button class="pre" data-dow="1" type="button">월</button>
-        <button class="pre" data-dow="2" type="button">화</button>
-        <button class="pre" data-dow="3" type="button">수</button>
-        <button class="pre" data-dow="4" type="button">목</button>
-        <button class="pre" data-dow="5" type="button">금</button>
-        <button class="pre" data-dow="6" type="button">토</button>
+      <div class="date-set">
+        <div class="ds-head">
+          <span class="ds-title">날짜 설정</span>
+          <span class="ds-range" id="dsRange"></span>
+        </div>
+        <div class="presets" id="rangePresets">
+          <button class="pre on" data-range="365" type="button">1년치 전체</button>
+          <button class="pre" data-range="month" type="button">이번 달</button>
+          <button class="pre" data-range="custom" type="button">특정 날짜 지정</button>
+        </div>
+        <div class="field-row hide" id="customRangeRow">
+          <input class="input" type="date" id="rngStart" />
+          <span style="color:var(--text-3)">–</span>
+          <input class="input" type="date" id="rngEnd" />
+        </div>
       </div>
     </div>
     <div class="card">
@@ -970,7 +969,6 @@ const STORE_KEY = "shift_matcher_members_v1";
 let members = loadMembers();
 let curYear = 2026, curMonth = 11;
 let filterRange = "365";
-let filterDow = "all";
 let pickingMemberIdx = null;
 
 function loadMembers() {
@@ -1129,17 +1127,32 @@ function getShiftFor(member, date) {
   const code = arr[idx];
   return { code, off: isOffCode(code), manual: false };
 }
-function matchesDow(rangeDays) {
-  if (filterDow === "all") return true;
-  if (filterDow === "weekend") return rangeDays.some(d => d.date.getDay() === 0 || d.date.getDay() === 6);
-  const target = Number(filterDow);
-  return rangeDays.some(d => d.date.getDay() === target);
-}
-
 function computeYearStats() {
-  const base = filterRange === "custom" ? parseYMD(document.getElementById("rngStart").value || "2026-12-09") : new Date(2026, 11, 9);
-  const endDt = filterRange === "custom" ? parseYMD(document.getElementById("rngEnd").value || "2027-12-09") : new Date(base.getFullYear(), base.getMonth(), base.getDate() + Number(filterRange) - 1);
+  const today = new Date();
+  let base, endDt;
+  if (filterRange === "custom") {
+    const sEl = document.getElementById("rngStart");
+    const eEl = document.getElementById("rngEnd");
+    base = parseYMD((sEl && sEl.value) || toYMD(today));
+    endDt = parseYMD((eEl && eEl.value) || addDaysYMD(toYMD(today), 89));
+    if (endDt < base) { const tmp = base; base = endDt; endDt = tmp; }
+  } else if (filterRange === "month") {
+    /* '이번 달' — 지금 보고 있는 달(기본값은 이번 달)의 1일~말일 */
+    base = new Date(curYear, curMonth, 1);
+    endDt = new Date(curYear, curMonth + 1, 0);
+  } else {
+    /* '1년치 전체' — 오늘부터 1년 */
+    base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    endDt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 364);
+  }
   const totalDays = Math.max(1, Math.min(730, Math.round((endDt - base) / 86400000) + 1));
+  const _md = d => `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+  const _dsEl = document.getElementById("dsRange");
+  if (_dsEl) {
+    _dsEl.textContent = base.getFullYear() === endDt.getFullYear()
+      ? `${base.getFullYear()}.${_md(base)} ~ ${_md(endDt)}`
+      : `${base.getFullYear()}.${_md(base)} ~ ${endDt.getFullYear()}.${_md(endDt)}`;
+  }
 
   const days = [];
   for (let i = 0; i < totalDays; i++) {
@@ -1150,23 +1163,22 @@ function computeYearStats() {
   }
 
   const allOffCount = days.filter(x => x.workCount === 0).length;
-  const minLen = filterDow === "all" || filterDow === "weekend" ? 2 : 1;
   const allOffRanges = [];
   let cur = [];
   for (const d of days) {
     if (d.workCount === 0) cur.push(d);
     else {
-      if (cur.length >= minLen && matchesDow(cur)) allOffRanges.push(cur);
+      if (cur.length >= 2) allOffRanges.push(cur);
       cur = [];
     }
   }
-  if (cur.length >= minLen && matchesDow(cur)) allOffRanges.push(cur);
+  if (cur.length >= 2) allOffRanges.push(cur);
 
-  const singleOffDays = days.filter(d => d.workCount === 0 && matchesDow([d]));
+  const singleOffDays = days.filter(d => d.workCount === 0);
   const leaveRanges = [];
   const shortLeaveDays = [];
   for (let i = 0; i < days.length; i++) {
-    if (days[i].workCount === 1 && matchesDow([days[i]])) {
+    if (days[i].workCount === 1) {
       const w = days[i].statuses.find(s => !s.off);
       shortLeaveDays.push({ ymd: days[i].ymd, date: days[i].date, workerName: w ? w.name : "" });
     }
@@ -1183,7 +1195,7 @@ function computeYearStats() {
       j++;
     }
     const len = j - i;
-    if (len >= 3 && workSum === 1 && matchesDow(slice)) {
+    if (len >= 3 && workSum === 1) {
       leaveRanges.push({ start: days[i].ymd, end: days[j - 1].ymd, len, workerName });
       i = j - 1;
     }
@@ -1954,8 +1966,13 @@ document.getElementById("btnMyFirstOff").onclick = () => {
 };
 
 document.querySelectorAll(".tab").forEach(t => { t.onclick = () => switchTab(t.dataset.tab); });
-document.getElementById("prevM").onclick = () => { curMonth--; if (curMonth < 0) { curMonth = 11; curYear--; } renderCalendar(); };
-document.getElementById("nextM").onclick = () => { curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; } renderCalendar(); };
+/* '이번 달' 필터는 보고 있는 달을 따라가므로, 달을 넘기면 목록도 다시 계산한다 */
+function renderTripsMonthNav() {
+  renderCalendar();
+  if (filterRange === "month") computeYearStats();
+}
+document.getElementById("prevM").onclick = () => { curMonth--; if (curMonth < 0) { curMonth = 11; curYear--; } renderTripsMonthNav(); };
+document.getElementById("nextM").onclick = () => { curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; } renderTripsMonthNav(); };
 document.getElementById("btnAddMember").onclick = () => {
   if (members.length >= 6) return showToast("최대 6명까지 가능해요");
   members.push({ id: "m" + Date.now(), name: `구성원 ${members.length + 1}`, companyId: "basic_4_2", companyName: "기본 4조 2교대 (주주야야비휴)", team: "A조", start: "2026-12-01", pat: "주,주,야,야,비,휴" });
@@ -1971,14 +1988,6 @@ document.querySelectorAll("#rangePresets .pre").forEach(b => {
     b.classList.add("on");
     filterRange = b.dataset.range;
     document.getElementById("customRangeRow").classList.toggle("hide", filterRange !== "custom");
-    computeYearStats();
-  };
-});
-document.querySelectorAll("#dowFilter .pre").forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll("#dowFilter .pre").forEach(x => x.classList.remove("on"));
-    b.classList.add("on");
-    filterDow = b.dataset.dow;
     computeYearStats();
   };
 });
@@ -2177,6 +2186,13 @@ document.getElementById("btnCloseGuide").onclick = closeGuideModal;
 _guideModal.addEventListener("click", function (e) { if (e.target === _guideModal) closeGuideModal(); });
 
 document.getElementById("myFirstOffDate").value = firstOffYMD(members[0]) || toYMD(new Date());
+/* 특정 날짜 지정 기본값: 오늘 ~ 3개월 뒤 */
+(function initRangeDates() {
+  const s = document.getElementById("rngStart"), e = document.getElementById("rngEnd");
+  const todayYMD = toYMD(new Date());
+  if (s && !s.value) s.value = todayYMD;
+  if (e && !e.value) e.value = addDaysYMD(todayYMD, 89);
+})();
 renderMembers();
 refreshAll();
 </script>
