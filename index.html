@@ -169,9 +169,36 @@
   .day.sun .dnum { color: #EF4444; }
   .day.sat .dnum { color: #3B82F6; }
   .day.cursor .dnum { background: #111827; color: #fff; }
-  /* 여행 추천 탭의 매칭 달력은 날짜를 눌러도 상세가 없으므로 손가락 표시를 끈다 */
-  #calGrid .day { cursor: default; }
-  #calGrid .day:active { background: transparent; }
+  /* 여행 추천 탭의 매칭 달력 — 날짜를 누르면 그날 구성원 근무가 달력 아래에 작게 뜬다 */
+  #calGrid .day { cursor: pointer; }
+  #calGrid .day:active { background: var(--surface-2); }
+  #calGrid .day.sel { box-shadow: inset 0 0 0 2px var(--accent); }
+  #calGrid .day.sel .dnum { background: var(--accent); color: #fff; }
+  .day-mini {
+    margin: 10px 0 0; padding: 9px 10px 10px; border-radius: 14px;
+    border: 1px solid #CCFBF1; background: var(--accent-soft);
+  }
+  .dm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .dm-head strong { font-size: 12px; font-weight: 800; letter-spacing: -0.02em; color: var(--accent-text); }
+  .dm-close {
+    flex: 0 0 auto; width: 22px; height: 22px; display: grid; place-items: center;
+    border: 1px solid var(--border); border-radius: 50%; background: #fff;
+    color: var(--text-2); padding: 0; cursor: pointer;
+  }
+  .dm-close svg { width: 12px; height: 12px; }
+  .dm-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .dm-chip {
+    display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+    padding: 2px 4px 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: #fff;
+    font-size: 11px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.5;
+  }
+  .dm-chip .dm-nm { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+  .dm-chip .dm-code {
+    min-width: 18px; padding: 0 5px; border-radius: 6px; text-align: center;
+    font-size: 10.5px; font-weight: 800;
+  }
+  .dm-chip.off { background: #FFF5F6; border-color: #FECDD3; }
   .day.all-off { background: var(--accent-soft); }
   .day.near-off { background: var(--gold-soft); }
   .day-pill {
@@ -193,7 +220,7 @@
   .sw { width: 9px; height: 9px; border-radius: 3px; display: inline-block; flex: 0 0 auto; }
 
   /* ── 날짜 설정 (같이 쉬는 날 카드 안) ─────────────────────── */
-  .date-set { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .date-set { margin: 0 0 11px; padding: 0 0 10px; border-bottom: 1px solid var(--border); }
   .ds-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
   .ds-title { font-size: 12px; font-weight: 700; color: var(--text-2); letter-spacing: -0.01em; }
   .ds-range { font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
@@ -716,6 +743,38 @@
   .comp-main span { display: block; font-size: 11px; color: var(--text-2); margin-top: 2px; line-height: 1.35; }
   .chev-s { width: 16px; height: 16px; color: var(--text-3); flex: 0 0 auto; }
 
+  /* ── 회사 → 조 2단계 선택 ───────────────────────────────────── */
+  #compStep1, #compStep2 { min-width: 0; }
+  .pill-btn.back { display: inline-flex; align-items: center; gap: 3px; }
+  .pill-btn.back svg { width: 13px; height: 13px; }
+  .ts-name {
+    margin: 2px 0 0; font-size: 19px; font-weight: 800; letter-spacing: -0.03em;
+    line-height: 1.3; word-break: keep-all;
+  }
+  .ts-desc { margin: 5px 0 0; font-size: 12px; color: var(--text-2); line-height: 1.4; letter-spacing: -0.01em; }
+  .ts-hint {
+    display: flex; align-items: center; gap: 5px; margin: 11px 0 0; padding: 6px 11px;
+    border: 1px solid #CCFBF1; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-text);
+    font-size: 11.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25;
+  }
+  .ts-hint svg { width: 13px; height: 13px; flex: 0 0 auto; }
+  .ts-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
+  .ts-btn {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px;
+    min-height: 68px; padding: 12px 14px;
+    border: 1.5px solid var(--border); border-radius: 16px; background: var(--surface);
+    color: var(--text); font: inherit; text-align: left; cursor: pointer; min-width: 0;
+    transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .ts-btn .tsb-name { font-size: 21px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+  .ts-btn .tsb-now { font-size: 11.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-3); }
+  .ts-btn .tsb-now.work { color: var(--accent-text); }
+  .ts-btn .tsb-now.off { color: var(--danger); }
+  .ts-btn.on { border-color: var(--accent); background: var(--accent-soft); }
+  .ts-btn.on .tsb-name { color: var(--accent-text); }
+  .ts-btn:active { transform: scale(0.97); }
+
   /* ── 알림 토글 ─────────────────────────────────────────────── */
   .notif-row {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -905,16 +964,6 @@
           <button class="nav-btn" id="nextM" type="button" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg></button>
         </div>
       </div>
-      <div class="dow">
-        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
-      </div>
-      <div class="cal-grid" id="calGrid"></div>
-      <div class="legend">
-        <span><i class="sw" style="background:var(--accent-soft)"></i> 전원 휴무</span>
-        <span><i class="sw" style="background:var(--gold-soft)"></i> 1명만 근무(연차 1일)</span>
-        <span><i class="dot off"></i> 휴/비</span>
-        <span><i class="dot"></i> 근무</span>
-      </div>
       <div class="date-set">
         <div class="ds-head">
           <span class="ds-title">날짜 설정</span>
@@ -930,6 +979,25 @@
           <span style="color:var(--text-3)">–</span>
           <input class="input" type="date" id="rngEnd" />
         </div>
+      </div>
+      <div class="dow">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="day-mini hide" id="dayMini">
+        <div class="dm-head">
+          <strong id="dayMiniTitle"></strong>
+          <button class="dm-close" id="btnDayMiniClose" type="button" aria-label="닫기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></svg>
+          </button>
+        </div>
+        <div class="dm-chips" id="dayMiniChips"></div>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--accent-soft)"></i> 전원 휴무</span>
+        <span><i class="sw" style="background:var(--gold-soft)"></i> 1명만 근무(연차 1일)</span>
+        <span><i class="dot off"></i> 휴/비</span>
+        <span><i class="dot"></i> 근무</span>
       </div>
     </div>
   </section>
@@ -948,16 +1016,34 @@
   </section>
 </div>
 
-<!-- Company Picker Modal -->
+<!-- Company Picker Modal — 1단계 회사 선택 → (조가 2개 이상이면) 2단계 조 선택 -->
 <div class="modal-bg hide" id="compModal">
   <div class="modal-sheet">
     <div class="sheet-grab"></div>
-    <div class="card-head">
-      <h2>회사 · 업종</h2>
-      <button class="pill-btn sm" id="btnCloseModal" type="button">닫기</button>
+    <div id="compStep1">
+      <div class="card-head">
+        <h2>회사 · 업종</h2>
+        <button class="pill-btn sm" id="btnCloseModal" type="button">닫기</button>
+      </div>
+      <input type="text" class="search-inp" id="compSearch" placeholder="삼성, 하이닉스, LG, 경찰, 소방, 병원, 공항..." />
+      <div id="compList"></div>
     </div>
-    <input type="text" class="search-inp" id="compSearch" placeholder="삼성, 하이닉스, LG, 경찰, 소방, 병원, 공항..." />
-    <div id="compList"></div>
+    <div id="compStep2" class="hide">
+      <div class="card-head">
+        <button class="pill-btn sm back" id="btnTeamBack" type="button" aria-label="회사 다시 고르기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>
+          <span>회사 다시 고르기</span>
+        </button>
+        <button class="pill-btn sm" id="btnCloseModal2" type="button">닫기</button>
+      </div>
+      <h3 class="ts-name" id="teamStepName"></h3>
+      <p class="ts-desc" id="teamStepDesc"></p>
+      <p class="ts-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 11.5V6.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-5.1-2.8L5 14.5a1.6 1.6 0 0 1 2.6-1.8l1.4 1.6"/></svg>
+        <span>내 조를 누르면 바로 달력에 반영돼요</span>
+      </p>
+      <div class="ts-btns" id="teamStepBtns"></div>
+    </div>
   </div>
 </div>
 
@@ -1144,6 +1230,7 @@ let members = loadMembers();
 let curYear = 2026, curMonth = 11;
 let filterRange = "365";
 let pickingMemberIdx = null;
+let teamStepCompanyId = null;   // 2단계 '조 선택'에 떠 있는 회사
 
 function loadMembers() {
   try {
@@ -1558,8 +1645,61 @@ function renderCalendar() {
     const badge = workCount === 0 ? `<span class="badge-mini">전원휴</span>`
       : (workCount === 1 && members.length >= 2 ? `<span class="badge-mini">연차1</span>` : "");
     cell.innerHTML = `<span class="dnum">${d}</span><div class="dots">${dots}</div>${badge}`;
+    cell.dataset.ymd = ymd;
+    cell.onclick = () => toggleCalDay(ymd);
     grid.appendChild(cell);
   }
+  applyCalDaySel();
+}
+
+/* ── 여행 추천 달력 — 누른 날짜의 구성원 근무를 달력 아래에 작게 보여 준다 ── */
+let calDayYMD = "";
+function toggleCalDay(ymd) {
+  calDayYMD = (calDayYMD === ymd) ? "" : ymd;
+  applyCalDaySel();
+}
+function clearCalDaySel() {
+  if (!calDayYMD) return;
+  calDayYMD = "";
+  applyCalDaySel();
+}
+function applyCalDaySel() {
+  const grid = document.getElementById("calGrid");
+  if (!grid) return;
+  grid.querySelectorAll(".day.sel").forEach(c => c.classList.remove("sel"));
+  if (!calDayYMD) {
+    const mini = document.getElementById("dayMini");
+    if (mini) mini.classList.add("hide");
+    return;
+  }
+  const dt = parseYMD(calDayYMD);
+  const sameMonth = dt.getFullYear() === curYear && dt.getMonth() === curMonth;
+  if (sameMonth) {
+    const cell = [...grid.querySelectorAll(".day:not(.empty)")]
+      .find(c => Number(c.querySelector(".dnum").textContent) === dt.getDate());
+    if (cell) cell.classList.add("sel");
+  }
+  renderDayMini();
+}
+function renderDayMini() {
+  const mini = document.getElementById("dayMini");
+  if (!mini) return;
+  if (!calDayYMD) { mini.classList.add("hide"); return; }
+  const dt = parseYMD(calDayYMD);
+  const wd = ["일", "월", "화", "수", "목", "금", "토"][dt.getDay()];
+  document.getElementById("dayMiniTitle").textContent =
+    `${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")} (${wd}) 구성원 근무`;
+  document.getElementById("dayMiniChips").innerHTML = members.map(m => {
+    const s = getShiftFor(m, dt);
+    const meta = getShiftTypeMeta(s.code);
+    const bg = meta ? meta.color : (s.off ? "#e11d48" : "#334155");
+    const nm = (m.name || "?").trim() || "?";
+    return `<span class="dm-chip ${s.off ? "off" : ""}">
+        <span class="dm-nm">${esc(nm)}</span>
+        <span class="dm-code" style="background:${bg};color:${shiftTextColor(bg)}">${esc(s.code || "-")}</span>
+      </span>`;
+  }).join("");
+  mini.classList.remove("hide");
 }
 
 function runLenPattern(pat) {
@@ -1722,7 +1862,85 @@ function openCompanyModal(memberIdx) {
   pickingMemberIdx = memberIdx;
   document.getElementById("compSearch").value = "";
   renderCompanyList("");
+  showCompStep(1);
   document.getElementById("compModal").classList.remove("hide");
+}
+/* 같은 모달 안에서 1단계(회사 목록) ↔ 2단계(조 선택) 화면을 바꾼다 */
+function showCompStep(step) {
+  const s1 = document.getElementById("compStep1");
+  const s2 = document.getElementById("compStep2");
+  if (s1) s1.classList.toggle("hide", step !== 1);
+  if (s2) s2.classList.toggle("hide", step !== 2);
+  const sheet = document.querySelector("#compModal .modal-sheet");
+  if (sheet) sheet.scrollTop = 0;
+}
+/* 조가 2개 이상인 회사는 조를 물어본다.
+   단 '기본 패턴'(basic_*) 교대는 조 대신 첫 휴무일로 맞추므로 조 선택을 건너뛴다. */
+function needsTeamStep(c) {
+  return !!c && c.teams.length > 1 && c.cat !== "기본 패턴";
+}
+function companyTeamStart(c, ti) {
+  return addDaysYMD(c.baseDate || BASE_EPOCH, c.offsets[ti] || 0);
+}
+/* 2단계 — 고른 회사의 조 버튼을 크게 그린다 (오늘 그 조의 근무도 함께 보여 준다) */
+function renderTeamStep(c) {
+  if (!c) return;
+  teamStepCompanyId = c.id;
+  document.getElementById("teamStepName").textContent = c.name;
+  document.getElementById("teamStepDesc").textContent = c.desc;
+  const cur = pickingMemberIdx === null ? null : members[pickingMemberIdx];
+  const curTi = cur && cur.companyId === c.id ? c.teams.indexOf(cur.team) : -1;
+  const today = new Date();
+  const box = document.getElementById("teamStepBtns");
+  box.innerHTML = c.teams.map((t, ti) => {
+    const s = getShiftFor({ companyId: c.id, team: t, start: companyTeamStart(c, ti), pat: c.pat }, today);
+    const now = s && s.code ? (s.off ? "오늘 휴무" : `오늘 ${s.code} 근무`) : "";
+    return `
+      <button class="ts-btn ${ti === curTi ? "on" : ""}" type="button" data-team-pick="${ti}" aria-label="${esc(c.name)} ${esc(t)} 선택">
+        <span class="tsb-name">${esc(t)}</span>
+        <span class="tsb-now ${s && s.off ? "off" : "work"}">${esc(now)}</span>
+      </button>`;
+  }).join("");
+  box.querySelectorAll("[data-team-pick]").forEach(btn => {
+    btn.onclick = () => {
+      const c2 = COMPANY_DB.find(x => x.id === teamStepCompanyId);
+      applyCompanyPick(c2, Number(btn.dataset.teamPick));
+    };
+  });
+  showCompStep(2);
+}
+/* 회사(+조)를 실제로 반영하고 모달을 닫는다 — 조 선택이 필요 없는 항목은 ti=0 */
+function applyCompanyPick(c, ti) {
+  if (!c || pickingMemberIdx === null) return;
+  const m = members[pickingMemberIdx];
+  const idx = Math.max(0, Math.min(ti || 0, c.teams.length - 1));
+  m.companyId = c.id;
+  m.companyName = c.name;
+  m.team = c.teams[idx];
+  m.pat = c.pat;
+  m.start = companyTeamStart(c, idx);
+  saveMembers();
+  document.getElementById("compModal").classList.add("hide");
+  showCompStep(1);
+  renderMembers(); refreshAll();
+  /* '기본 패턴' 교대근무는 조가 없으니 첫 휴무일 설정을 바로 펼쳐 준다 */
+  const basicShift = c.cat === "기본 패턴" && c.id !== "basic_5d";
+  if (pickingMemberIdx === 0) {
+    if (basicShift) {
+      switchTab("mycal");
+      const foInp = document.getElementById("myFirstOffDate");
+      if (foInp && !foInp.value) foInp.value = firstOffYMD(m) || toYMD(new Date());
+      setMyFirstOffPanel(true, true);
+      const row = document.getElementById("btnToggleFirstOff");
+      if (row && row.scrollIntoView) { try { row.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
+      showToast("첫 휴무일을 눌러 맞춰보세요");
+    } else {
+      setMyFirstOffPanel(false);
+      showToast(c.id === "basic_5d" ? `${c.name} 선택 완료 · 토·일 고정 휴무` : `${c.name} (${m.team}) 선택 완료!`);
+    }
+  } else {
+    showToast(`${c.name} (${m.team}) 선택 완료!`);
+  }
 }
 function renderCompanyList(q) {
   const query = (q || "").trim().toLowerCase();
@@ -1754,33 +1972,9 @@ function renderCompanyList(q) {
     item.onclick = () => {
       const c = COMPANY_DB.find(x => x.id === item.dataset.cid);
       if (!c || pickingMemberIdx === null) return;
-      const m = members[pickingMemberIdx];
-      m.companyId = c.id;
-      m.companyName = c.name;
-      m.team = c.teams[0];
-      m.pat = c.pat;
-      m.start = addDaysYMD(c.baseDate || BASE_EPOCH, c.offsets[0] || 0);
-      saveMembers();
-      document.getElementById("compModal").classList.add("hide");
-      renderMembers(); refreshAll();
-      /* '기본 패턴' 교대근무는 조가 없으니 첫 휴무일 설정을 바로 펼쳐 준다 */
-      const basicShift = c.cat === "기본 패턴" && c.id !== "basic_5d";
-      if (pickingMemberIdx === 0) {
-        if (basicShift) {
-          switchTab("mycal");
-          const foInp = document.getElementById("myFirstOffDate");
-          if (foInp && !foInp.value) foInp.value = firstOffYMD(m) || toYMD(new Date());
-          setMyFirstOffPanel(true, true);
-          const row = document.getElementById("btnToggleFirstOff");
-          if (row && row.scrollIntoView) { try { row.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
-          showToast("첫 휴무일을 눌러 맞춰보세요");
-        } else {
-          setMyFirstOffPanel(false);
-          showToast(c.id === "basic_5d" ? `${c.name} 선택 완료 · 토·일 고정 휴무` : `${c.name} (${m.team}) 선택 완료!`);
-        }
-      } else {
-        showToast(`${c.name} (${m.team}) 선택 완료!`);
-      }
+      /* 조가 2개 이상인 회사는 모달을 닫지 않고 같은 모달 안에서 조를 묻는다 */
+      if (needsTeamStep(c)) return renderTeamStep(c);
+      applyCompanyPick(c, 0);
     };
   });
 }
@@ -2303,6 +2497,7 @@ document.getElementById("btnMyFirstOff").onclick = () => {
 document.querySelectorAll(".tab").forEach(t => { t.onclick = () => switchTab(t.dataset.tab); });
 /* '이번 달' 필터는 보고 있는 달을 따라가므로, 달을 넘기면 목록도 다시 계산한다 */
 function renderTripsMonthNav() {
+  calDayYMD = "";
   renderCalendar();
   if (filterRange === "month") computeYearStats();
 }
@@ -2325,7 +2520,10 @@ function addMemberCardHtml() {
 }
 document.getElementById("btnAddMember").onclick = () => addMember();
 document.getElementById("btnShare").onclick = () => showMemberShareLink(0);
-document.getElementById("btnCloseModal").onclick = () => document.getElementById("compModal").classList.add("hide");
+document.getElementById("btnDayMiniClose").onclick = () => clearCalDaySel();
+document.getElementById("btnCloseModal").onclick = () => { document.getElementById("compModal").classList.add("hide"); showCompStep(1); };
+document.getElementById("btnCloseModal2").onclick = () => { document.getElementById("compModal").classList.add("hide"); showCompStep(1); };
+document.getElementById("btnTeamBack").onclick = () => { showCompStep(1); renderCompanyList(document.getElementById("compSearch").value); };
 document.getElementById("compSearch").oninput = e => renderCompanyList(e.target.value);
 
 /* ── 여행 추천 상단 2버튼: 누르면 바로 아래에 그 항목의 날짜 목록이 펼쳐진다 ── */
