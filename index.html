@@ -90,6 +90,26 @@
   #btnMyPickComp { color: #2563EB; background: #EFF6FF; }
   #btnShare { color: #0D9488; background: #F0FDFA; }
 
+  /* ── 우측 상단 2단 구성: 사용설명서 + 액션 버튼 ─────────────── */
+  .appbar-side {
+    display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+    flex: 0 0 auto;
+  }
+  .guide-btn {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    border: 1px solid #CCFBF1; background: var(--accent-soft); color: var(--accent-text);
+    font: inherit; font-size: 10.5px; font-weight: 700; letter-spacing: -0.03em;
+    padding: 4px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+  }
+  .guide-btn:active { transform: scale(0.97); opacity: 0.85; }
+  .guide-btn span { line-height: 1.2; }
+  .guide-play {
+    width: 14px; height: 14px; border-radius: 50%; background: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .guide-play svg { width: 9px; height: 9px; fill: #fff; margin-left: 1px; }
+
   /* ── 카드 ──────────────────────────────────────────────────── */
   .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
@@ -302,6 +322,43 @@
   .trip-pill.gold { background: var(--gold-soft); color: var(--gold); }
 
   /* ── 구성원 목록 ───────────────────────────────────────────── */
+  .me-card {
+    border: 1px solid #CCFBF1; border-radius: 16px; padding: 12px 13px 13px;
+    background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 78%);
+    margin: 2px 0 4px;
+  }
+  .me-head { display: flex; align-items: center; gap: 8px; }
+  .me-id { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .me-id strong { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
+  .me-badge {
+    font-size: 9.5px; font-weight: 700; letter-spacing: -0.02em; color: #fff;
+    background: var(--accent); border-radius: 6px; padding: 2px 5px; line-height: 1.2;
+  }
+  .me-go {
+    margin-left: auto; flex: 0 0 auto; font-size: 10.5px; font-weight: 700;
+    border: 1px solid #CCFBF1; background: rgba(255, 255, 255, 0.75); color: var(--accent-text);
+    border-radius: 999px; padding: 5px 9px; cursor: pointer; white-space: nowrap;
+  }
+  .me-go:active { background: #fff; }
+  .me-company {
+    margin-top: 7px; font-size: 12px; font-weight: 600; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .me-pat { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .me-chip {
+    display: inline-flex; align-items: baseline; gap: 1px;
+    border-radius: 7px; padding: 3px 6px; color: #fff;
+    font-size: 10px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1;
+  }
+  .me-chip i { font-style: normal; font-size: 9px; opacity: 0.85; }
+  .me-chip-more { font-size: 10px; font-weight: 700; color: var(--text-3); align-self: center; }
+  .me-cycle { margin-top: 6px; font-size: 10.5px; color: var(--text-3); letter-spacing: -0.02em; }
+  .grp-label {
+    display: flex; align-items: center; gap: 6px;
+    margin: 14px 0 4px; font-size: 11px; font-weight: 700; color: var(--text-3); letter-spacing: -0.02em;
+  }
+  .grp-label span { color: var(--accent-text); }
+  .grp-label::after { content: ""; flex: 1; height: 1px; background: var(--border); }
   .member-card { border-top: 1px solid var(--border); padding: 14px 0; }
   .member-card:first-child { border-top: 0; padding-top: 2px; }
   .member-top { display: flex; align-items: center; gap: 8px; }
@@ -384,6 +441,32 @@
   .modal-sheet .card-head { margin: 6px 0 10px; }
   .modal-sheet .card-head h2 { font-size: 15px; }
   .sheet-grab { width: 38px; height: 4px; border-radius: 999px; background: #E5E7EB; margin: 6px auto 4px; }
+  .guide-sheet { max-width: 460px; }
+  .guide-video-wrap {
+    background: #0B1220; border-radius: 16px; overflow: hidden;
+    display: flex; justify-content: center;
+  }
+  #guideVideo {
+    display: block; width: 100%; height: auto; max-height: 54vh;
+    object-fit: contain; background: #0B1220;
+  }
+  .guide-steps {
+    margin: 12px 0 0; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .guide-steps li {
+    position: relative; padding-left: 10px;
+    font-size: 11.5px; line-height: 1.45; color: var(--text-2); letter-spacing: -0.02em;
+  }
+  .guide-steps li::before {
+    content: ""; position: absolute; left: 0; top: 6px;
+    width: 4px; height: 4px; border-radius: 50%; background: var(--accent);
+  }
+  .guide-steps b {
+    display: inline-block; margin-right: 4px; padding: 1px 6px;
+    border-radius: 6px; background: var(--accent-soft); color: var(--accent-text);
+    font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em;
+  }
   .search-inp {
     width: 100%; border: 0; background: var(--surface-2); color: var(--text);
     border-radius: 12px; padding: 11px 13px; font: inherit; font-size: 14px; margin-bottom: 4px;
@@ -460,10 +543,16 @@
       <h1 id="myCalHeaderTitle">나의 근무</h1>
       <p id="myCalSub">회사·조를 선택해 주세요</p>
     </div>
-    <div class="appbar-actions" id="appbarActions">
+    <div class="appbar-side">
+      <button class="guide-btn" id="btnGuide" type="button" aria-label="초간단 사용설명서 영상 보기">
+        <span class="guide-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L18 12z"/></svg></span>
+        <span>초간단 사용설명서</span>
+      </button>
+      <div class="appbar-actions" id="appbarActions">
       <button class="act-btn" id="btnMyResetOverrides" type="button" aria-label="내 근무 초기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5a7.5 7.5 0 1 1 1.9 6.6"/><path d="M4 5.2v5.3h5.3"/></svg><span>초기화</span></button>
       <button class="act-btn" id="btnMyPickComp" type="button" aria-label="회사·조 선택"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20.5h15"/><path d="M6.5 20.5V5A1.5 1.5 0 0 1 8 3.5h5A1.5 1.5 0 0 1 14.5 5v15.5"/><path d="M14.5 10.5h3A1.5 1.5 0 0 1 19 12v8.5"/><path d="M9.5 7.5h2M9.5 11h2M9.5 14.5h2"/></svg><span>회사·조</span></button>
       <button class="act-btn" id="btnShare" type="button" aria-label="내 링크 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 14.4a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14.4 9.6a4 4 0 0 0-5.7 0l-2.3 2.3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg><span>내 링크 복사</span></button>
+      </div>
     </div>
   </header>
 
@@ -692,6 +781,25 @@
       </div>
     </div>
     <p class="hint">날짜를 먼저 한 번 누른 뒤 아래 근무 버튼을 톡톡 누르면 자동으로 다음 날로 넘어가며 입력돼요.</p>
+  </div>
+</div>
+
+<!-- 초간단 사용설명서 영상 모달 -->
+<div class="modal-bg hide" id="guideModal">
+  <div class="modal-sheet guide-sheet">
+    <div class="sheet-grab"></div>
+    <div class="card-head">
+      <h2>45초 초간단 사용설명서</h2>
+      <button class="pill-btn sm" id="btnCloseGuide" type="button">닫기</button>
+    </div>
+    <div class="guide-video-wrap">
+      <video id="guideVideo" src="guide.mp4" poster="guide-poster.jpg" controls playsinline preload="metadata"></video>
+    </div>
+    <ol class="guide-steps">
+      <li><b>1단계</b> 회사·조를 고르고 첫 휴무일·톡톡으로 내 근무 맞추기</li>
+      <li><b>2단계</b> 내 링크 복사 → 카톡으로 보내고, 받은 링크는 그룹 링크 탭에 붙여넣기</li>
+      <li><b>3단계</b> 그룹표·합동 매칭·여행 추천으로 같이 쉬는 날 찾기</li>
+    </ol>
   </div>
 </div>
 
@@ -1155,9 +1263,49 @@ function renderDetail() {
   });
 }
 
+function runLenPattern(pat) {
+  const arr = parsePattern(pat);
+  const runs = [];
+  for (const c of arr) {
+    const last = runs[runs.length - 1];
+    if (last && last.code === c) last.n++;
+    else runs.push({ code: c, n: 1 });
+  }
+  return { runs, len: arr.length };
+}
+function patChipsHtml(m) {
+  const { runs, len } = runLenPattern(m.pat);
+  if (!runs.length) return "";
+  const chip = (r) => {
+    const meta = getShiftTypeMeta(r.code);
+    const bg = meta ? meta.color : (r.code === "휴" || r.code === "비" || r.code === "연차" ? "#e11d48" : "#2563eb");
+    return `<span class="me-chip" style="background:${bg}">${esc(r.code)}${r.n > 1 ? `<i>${r.n}</i>` : ""}</span>`;
+  };
+  const shown = runs.slice(0, 7).map(chip).join("");
+  const more = runs.length > 7 ? `<span class="me-chip-more">+${runs.length - 7}</span>` : "";
+  return `<div class="me-pat">${shown}${more}</div><div class="me-cycle">${len}일 주기 반복</div>`;
+}
+function renderMeSummary() {
+  const me = members[0];
+  if (!me) return "";
+  const initial = esc(((me.name || "?").trim() || "?").slice(0, 1));
+  return `
+  <div class="me-card">
+    <div class="me-head">
+      <span class="avatar">${initial}</span>
+      <div class="me-id"><strong>${esc(me.name)}</strong><span class="me-badge">나</span></div>
+      <button class="me-go" type="button" data-go-mycal>내 근무 탭에서 수정</button>
+    </div>
+    <div class="me-company">${esc(me.companyName || "직접 입력")}${me.team ? ` · ${esc(me.team)}` : ""}</div>
+    ${patChipsHtml(me)}
+  </div>
+  <div class="grp-label">그룹원<span>${Math.max(members.length - 1, 0)}명</span></div>`;
+}
+
 function renderMembers() {
   const box = document.getElementById("membersList");
-  box.innerHTML = members.map((m, idx) => {
+  box.innerHTML = renderMeSummary() + members.map((m, idx) => {
+    if (idx === 0) return "";   // 내 근무는 '내 근무' 탭에서만 수정 (여기선 읽기 전용 요약)
     const comp = COMPANY_DB.find(c => c.id === m.companyId);
     const teamsHtml = comp ? comp.teams.map((t, ti) =>
       `<button class="t-pill ${m.team === t ? "on" : ""}" data-team-idx="${idx}" data-ti="${ti}">${esc(t)}</button>`
@@ -1246,6 +1394,9 @@ function renderMembers() {
       saveMembers(); renderMembers(); refreshAll();
       showToast(`${comp.name} ${comp.teams[ti]} 적용!`);
     };
+  });
+  box.querySelectorAll("[data-go-mycal]").forEach(btn => {
+    btn.onclick = () => switchTab("mycal");
   });
   box.querySelectorAll(".del-btn").forEach(btn => {
     btn.onclick = () => {
@@ -1813,6 +1964,25 @@ document.querySelectorAll("#dowFilter .pre").forEach(b => {
 });
 document.getElementById("rngStart").onchange = computeYearStats;
 document.getElementById("rngEnd").onchange = computeYearStats;
+
+// 초간단 사용설명서 영상 모달
+const _guideModal = document.getElementById("guideModal");
+const _guideVideo = document.getElementById("guideVideo");
+function openGuideModal() {
+  _guideModal.classList.remove("hide");
+  try {
+    _guideVideo.currentTime = 0;
+    const p = _guideVideo.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+}
+function closeGuideModal() {
+  try { _guideVideo.pause(); } catch (e) {}
+  _guideModal.classList.add("hide");
+}
+document.getElementById("btnGuide").onclick = openGuideModal;
+document.getElementById("btnCloseGuide").onclick = closeGuideModal;
+_guideModal.addEventListener("click", (e) => { if (e.target === _guideModal) closeGuideModal(); });
 
 document.getElementById("myFirstOffDate").value = firstOffYMD(members[0]) || toYMD(new Date());
 renderMembers();
