@@ -569,6 +569,12 @@
   .mem-grid .member-card .link-row { gap: 4px; margin-top: 8px; }
   .mem-grid .member-card .link-row input { padding: 6px 8px; font-size: 10.5px; }
   .mem-grid .member-card .link-row .pill-btn { padding: 5px 7px; font-size: 10.5px; }
+  /* 링크를 넣기 전 새 구성원 카드 — 이름 + 근무 링크 두 가지만 */
+  .mem-grid .member-card.pending .link-hint {
+    margin: 8px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--text-2); word-break: keep-all;
+  }
+  .mem-grid .member-card.pending .link-row { margin-top: 6px; }
+  .mem-grid .member-card.pending .link-row input { flex: 1 1 auto; }
   .mem-grid .member-card .member-acts { flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .mem-grid .member-card .ghost-btn {
     flex: 1 1 0; min-width: 0; justify-content: center; gap: 4px;
@@ -1010,7 +1016,7 @@
       </div>
       <div id="membersList" class="mem-grid"></div>
       <p class="hint">
-        회사·조를 고르거나 상대방의 <strong>근무 링크</strong>를 붙여넣으면 바로 적용돼요. 회사별 패턴이 조금씩 다를 때는 세부 조정에서 직접 고치면 돼요.
+        친구에게 받은 <strong>근무 링크</strong>를 붙여넣고 적용하면 그 사람의 근무표가 카드에 바로 들어와요.
       </p>
     </div>
   </section>
@@ -1762,12 +1768,29 @@ function renderMembers() {
         </div>`
       : "";
     const initial = esc(((m.name || "?").trim() || "?").slice(0, 1));
+    const delBtn = members.length > 1 ? `<button class="del-btn" data-del="${idx}" aria-label="삭제">${ICON.trash}</button>` : "";
+    /* 아직 근무 링크를 받지 않은 새 구성원 — 이름 + 근무 링크 두 가지만 보여 준다 */
+    if (m.pendingLink) {
+      return `
+    <div class="member-card pending">
+      <div class="member-top">
+        <span class="avatar">${initial}</span>
+        <input type="text" value="${esc(m.name)}" data-idx="${idx}" data-field="name" placeholder="구성원 이름" aria-label="이름" />
+        ${delBtn}
+      </div>
+      <p class="link-hint">근무 링크를 붙여넣어 주세요</p>
+      <div class="link-row">
+        <input type="text" data-link-paste="${idx}" placeholder="근무 링크 붙여넣기" aria-label="근무 링크 붙여넣기" />
+        <button class="pill-btn primary sm" type="button" data-link-apply="${idx}">적용</button>
+      </div>
+    </div>`;
+    }
     return `
     <div class="member-card">
       <div class="member-top">
         <span class="avatar">${initial}</span>
         <input type="text" value="${esc(m.name)}" data-idx="${idx}" data-field="name" placeholder="이름" aria-label="이름" />
-        ${members.length > 1 ? `<button class="del-btn" data-del="${idx}" aria-label="삭제">${ICON.trash}</button>` : ""}
+        ${delBtn}
       </div>
       <div class="company-bar">
         <div class="company-info">
@@ -1827,6 +1850,8 @@ function renderMembers() {
   box.querySelectorAll("[data-link-paste]").forEach(inp => {
     inp.addEventListener("paste", () => {
       const i = Number(inp.dataset.linkPaste);
+      /* 새 구성원 카드는 '적용'을 눌러야 넘어간다(붙여넣기만으로 화면이 바뀌지 않게) */
+      if (members[i] && members[i].pendingLink) return;
       setTimeout(() => applyMemberLink(i, inp.value, true), 30);
     });
   });
@@ -1920,6 +1945,7 @@ function applyCompanyPick(c, ti) {
   m.team = c.teams[idx];
   m.pat = c.pat;
   m.start = companyTeamStart(c, idx);
+  delete m.pendingLink;   /* 회사·조를 직접 골랐어도 링크를 받은 것과 같다 */
   saveMembers();
   document.getElementById("compModal").classList.add("hide");
   showCompStep(1);
@@ -2291,6 +2317,7 @@ function applyMemberLink(idx, rawInput, silentOnEmpty) {
         pat: inc.pat || members[idx].pat,
         overrides: inc.overrides || {}
       };
+      delete members[idx].pendingLink;   /* 링크가 들어왔으니 이제 회사·조 등 전체 옵션을 연다 */
       saveMembers(); renderMembers(); refreshAll();
       showToast(`'${members[idx].name}' 님의 근무가 바로 적용됐어요!`);
     } else if (!silentOnEmpty) {
@@ -2506,8 +2533,11 @@ document.getElementById("prevM").onclick = () => { curMonth--; if (curMonth < 0)
 document.getElementById("nextM").onclick = () => { curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; } renderTripsMonthNav(); };
 function addMember() {
   if (members.length >= MAX_MEMBERS) return showToast(`최대 ${MAX_MEMBERS}명까지 가능해요`);
-  members.push({ id: "m" + Date.now(), name: `구성원 ${members.length + 1}`, companyId: "basic_4_2", companyName: "기본 4조 2교대 (주주야야비휴)", team: "A조", start: "2026-12-01", pat: "주,주,야,야,비,휴" });
+  members.push({ id: "m" + Date.now(), name: `구성원 ${members.length + 1}`, companyId: "basic_4_2", companyName: "기본 4조 2교대 (주주야야비휴)", team: "A조", start: "2026-12-01", pat: "주,주,야,야,비,휴", pendingLink: true });
   saveMembers(); renderMembers(); refreshAll();
+  /* 새 카드의 이름 칸에 바로 입력할 수 있게 포커스(글자는 전체 선택) */
+  const nameInp = document.querySelector(`#membersList input[data-field="name"][data-idx="${members.length - 1}"]`);
+  if (nameInp) { try { nameInp.focus(); nameInp.select(); } catch (e) {} }
   showToast(`구성원을 추가했어요 (${members.length}/${MAX_MEMBERS}명)`);
 }
 /* 그리드의 마지막 빈 칸에 놓는 점선 카드 — 혼자 남는 줄이면 두 칸을 다 쓴다 */
