@@ -1383,7 +1383,7 @@ function computeYearStats() {
   } else {
     let _h = "";
     if (allOffRanges.length) {
-      _h += allOffRanges.slice(0, 10).map(r => `
+      _h += allOffRanges.slice(0, 20).map(r => `
       <div class="trip-item" data-jump="${r[0].ymd}">
         <div>
           <div class="trip-date">${r[0].ymd.slice(5)} ~ ${r[r.length - 1].ymd.slice(5)}</div>
@@ -1402,7 +1402,7 @@ function computeYearStats() {
         <span class="trip-pill">1일 휴무</span>
       </div>`).join("");
     }
-    const _more = Math.max(0, allOffRanges.length - 10) + Math.max(0, oneOffDays.length - 10);
+    const _more = Math.max(0, allOffRanges.length - 20) + Math.max(0, oneOffDays.length - 10);
     if (_more) _h += `<p class="hint" style="margin-top:8px">그 밖에 ${_more}건 더 있어요 · 날짜 설정으로 기간을 좁혀 보세요</p>`;
     dayEl.innerHTML = _h;
   }
