@@ -450,6 +450,59 @@
     display: block; width: 100%; height: auto; max-height: 54vh;
     object-fit: contain; background: #0B1220;
   }
+  /* 사용설명서 대체 플레이어 (mp4를 재생할 수 없는 곳: 아이폰 피클 미니앱) */
+  .gf {
+    width: min(100%, calc(54vh * 9 / 16)); margin: 0 auto;
+    display: flex; flex-direction: column;
+  }
+  .gf-stage {
+    position: relative; width: 100%; aspect-ratio: 9 / 16;
+    background: #0B1220; overflow: hidden; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gf-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0; transition: opacity .45s ease;
+    pointer-events: none; -webkit-user-select: none; user-select: none;
+  }
+  .gf-img.on { opacity: 1; }
+  .gf-big {
+    position: absolute; left: 50%; top: 50%; width: 62px; height: 62px;
+    margin: -31px 0 0 -31px; border-radius: 50%;
+    background: rgba(11, 18, 32, .60); display: grid; place-items: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: opacity .2s ease, transform .2s ease; pointer-events: none;
+  }
+  .gf-big svg { width: 22px; height: 22px; fill: #fff; margin-left: 2px; }
+  .gf.playing .gf-big { opacity: 0; transform: scale(.86); }
+  .gf-hint {
+    position: absolute; left: 0; right: 0; bottom: 14px; text-align: center;
+    font-size: 10.5px; color: rgba(255, 255, 255, .82); letter-spacing: -0.02em;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .6); pointer-events: none; transition: opacity .2s ease;
+  }
+  .gf.started .gf-hint { opacity: 0; }
+  .gf-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 2px 0;
+  }
+  .gf-time {
+    font-size: 10.5px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+    color: var(--text-3); min-width: 27px; text-align: center;
+  }
+  .gf-track { position: relative; flex: 1; height: 20px; cursor: pointer; }
+  .gf-track::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px;
+    border-radius: 99px; background: #DCE3EA;
+  }
+  .gf-fill {
+    position: absolute; left: 0; top: 50%; height: 3px; margin-top: -1.5px; width: 0;
+    border-radius: 99px; background: var(--accent);
+  }
+  .gf-knob {
+    position: absolute; left: 0; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px;
+    border-radius: 50%; background: var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+  }
   .guide-steps {
     margin: 12px 0 0; padding: 0; list-style: none;
     display: flex; flex-direction: column; gap: 7px;
@@ -1965,47 +2018,196 @@ document.querySelectorAll("#dowFilter .pre").forEach(b => {
 document.getElementById("rngStart").onchange = computeYearStats;
 document.getElementById("rngEnd").onchange = computeYearStats;
 
-// 초간단 사용설명서 영상 모달
+// 초간단 사용설명서 모달
+// · guide.mp4를 재생할 수 있는 곳(웹·앱)은 그대로 <video>로 재생
+// · 재생할 수 없는 곳(아이폰 피클 미니앱 — mp4 업로드 불가 / data:video 미지원)은
+//   같은 모달 안에서 guide-audio.mp3 + guide-frames/*.jpg 슬라이드 플레이어로 자동 전환
 const _guideModal = document.getElementById("guideModal");
 const _guideVideo = document.getElementById("guideVideo");
+
+const GUIDE_SCENES = [0.0, 4.096, 8.104, 12.304, 16.696, 20.056, 23.464, 27.064, 30.904, 32.104, 35.752, 38.848, 43.288];
+const GUIDE_TOTAL = 48.672;
+let _guideMode = null;   // "video" | "slide"
+let _gf = null;
+
+function guideTimeText(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function guideSceneAt(t) {
+  let i = 0;
+  for (let k = 0; k < GUIDE_SCENES.length; k++) { if (t >= GUIDE_SCENES[k] - 0.02) i = k; }
+  return i;
+}
+
+function paintGuide() {
+  const g = _gf;
+  if (!g) return;
+  const dur = (g.audio.duration && isFinite(g.audio.duration)) ? g.audio.duration : GUIDE_TOTAL;
+  const t = g.audio.currentTime || 0;
+  const r = Math.max(0, Math.min(1, t / dur));
+  g.fill.style.width = (r * 100).toFixed(2) + "%";
+  g.knob.style.left = (r * 100).toFixed(2) + "%";
+  g.cur.textContent = guideTimeText(t);
+  g.dur.textContent = guideTimeText(dur);
+  const i = guideSceneAt(t);
+  if (i !== g.idx) {
+    g.imgs[g.idx].classList.remove("on");
+    g.imgs[i].classList.add("on");
+    g.idx = i;
+  }
+}
+
+function guideTick() {
+  if (!_gf || !_gf.playing) return;
+  paintGuide();
+  _gf.raf = requestAnimationFrame(guideTick);
+}
+
+function setGuidePlaying(on) {
+  const g = _gf;
+  if (!g) return;
+  if (on) {
+    g.playing = true;
+    g.box.classList.add("playing", "started");
+    g.raf = requestAnimationFrame(guideTick);
+  } else {
+    g.playing = false;
+    g.box.classList.remove("playing");
+    if (g.raf) { cancelAnimationFrame(g.raf); g.raf = 0; }
+    try { g.audio.pause(); } catch (e) {}
+    paintGuide();
+  }
+}
+
+function guidePlaySlides() {
+  const g = _gf;
+  if (!g) return;
+  paintGuide();
+  let p = null;
+  try { p = g.audio.play(); } catch (e) { p = null; }
+  if (p && p.then) {
+    // 자동재생이 막히면(첫 탭이 없을 때) 멈춘 채로 두고 가운데 버튼을 한 번 누르면 재생된다
+    p.then(function () { setGuidePlaying(true); }).catch(function () { setGuidePlaying(false); });
+  } else {
+    setGuidePlaying(!g.audio.paused);
+  }
+}
+
+function toggleGuideSlides() {
+  const g = _gf;
+  if (!g) return;
+  if (g.playing) { setGuidePlaying(false); return; }
+  if (g.audio.ended) { try { g.audio.currentTime = 0; } catch (e) {} }
+  guidePlaySlides();
+}
+
+function buildGuideSlidePlayer() {
+  if (_gf) return _gf;
+  const wrap = _guideVideo.parentNode;
+  try { _guideVideo.pause(); } catch (e) {}
+  _guideVideo.style.display = "none";
+
+  const box = document.createElement("div");
+  box.className = "gf";
+  let html = '<div class="gf-stage" id="gfStage" role="button" tabindex="0" aria-label="사용설명서 재생 또는 일시정지">';
+  for (let i = 0; i < GUIDE_SCENES.length; i++) {
+    const n = (i < 9 ? "0" : "") + (i + 1);
+    html += '<img class="gf-img' + (i === 0 ? " on" : "") + '" src="guide-frames/f' + n + '.jpg" alt="" draggable="false">';
+  }
+  html += '<div class="gf-big" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L18 12z"/></svg></div>';
+  html += '<div class="gf-hint">화면을 눌러 재생</div>';
+  html += '</div>';
+  html += '<div class="gf-bar">' +
+          '<span class="gf-time" id="gfCur">0:00</span>' +
+          '<div class="gf-track" id="gfTrack" role="slider" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
+          '<div class="gf-fill" id="gfFill"></div><div class="gf-knob" id="gfKnob"></div></div>' +
+          '<span class="gf-time" id="gfDur">' + guideTimeText(GUIDE_TOTAL) + '</span>' +
+          '</div>';
+  html += '<audio id="gfAudio" src="guide-audio.mp3" preload="auto"></audio>';
+  box.innerHTML = html;
+  wrap.appendChild(box);
+
+  _gf = {
+    box: box,
+    stage: box.querySelector("#gfStage"),
+    imgs: box.querySelectorAll(".gf-img"),
+    audio: box.querySelector("#gfAudio"),
+    track: box.querySelector("#gfTrack"),
+    fill: box.querySelector("#gfFill"),
+    knob: box.querySelector("#gfKnob"),
+    cur: box.querySelector("#gfCur"),
+    dur: box.querySelector("#gfDur"),
+    idx: 0, playing: false, raf: 0
+  };
+
+  const g = _gf;
+  g.stage.addEventListener("click", function () { toggleGuideSlides(); });
+  g.stage.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleGuideSlides(); }
+  });
+  g.track.addEventListener("click", function (e) {
+    const r = g.track.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
+    const dur = (g.audio.duration && isFinite(g.audio.duration)) ? g.audio.duration : GUIDE_TOTAL;
+    try { g.audio.currentTime = ratio * dur; } catch (err) {}
+    g.box.classList.add("started");
+    paintGuide();
+  });
+  g.audio.addEventListener("timeupdate", paintGuide);
+  g.audio.addEventListener("loadedmetadata", paintGuide);
+  g.audio.addEventListener("ended", function () { setGuidePlaying(false); });
+  paintGuide();
+  return g;
+}
+
+function showGuideSlides(autoplay) {
+  const g = buildGuideSlidePlayer();
+  if (autoplay) {
+    const dur = (g.audio.duration && isFinite(g.audio.duration)) ? g.audio.duration : GUIDE_TOTAL;
+    if (g.audio.ended || (g.audio.currentTime || 0) >= dur - 0.2) {
+      try { g.audio.currentTime = 0; } catch (e) {}
+      paintGuide();
+    }
+    guidePlaySlides();
+  }
+}
+
+// 영상을 쓸 수 있는 환경인지 미리 판별 (탭 순간에 바로 재생하기 위해)
+_guideVideo.addEventListener("loadedmetadata", function () { if (!_guideMode) _guideMode = "video"; });
+_guideVideo.addEventListener("canplay", function () { if (!_guideMode) _guideMode = "video"; });
+_guideVideo.addEventListener("error", function () {
+  _guideMode = "slide";
+  if (!_guideModal.classList.contains("hide")) showGuideSlides(true);
+});
+setTimeout(function () {
+  if (_guideMode) return;
+  if (_guideVideo.error) _guideMode = "slide";
+  else if (_guideVideo.readyState >= 1) _guideMode = "video";
+}, 1500);
+
 function openGuideModal() {
-  if (_guideVideo.error) embedGuideVideo();
   _guideModal.classList.remove("hide");
+  if (_guideMode === "slide" || _guideVideo.error) { showGuideSlides(true); return; }
   try {
     _guideVideo.currentTime = 0;
     const p = _guideVideo.play();
-    if (p && p.catch) p.catch(() => {});
+    if (p && p.catch) p.catch(function () {});
   } catch (e) {}
 }
+
 function closeGuideModal() {
   try { _guideVideo.pause(); } catch (e) {}
+  setGuidePlaying(false);
+  if (_gf) { try { _gf.audio.currentTime = 0; } catch (e) {} paintGuide(); }
   _guideModal.classList.add("hide");
 }
-// mp4 파일을 쓸 수 없는 곳(피클 미니앱)에서는 내장 base64 영상으로 대체
-function embedGuideVideo() {
-  if (!_guideVideo || _guideVideo.dataset.embedded) return;
-  if (typeof GUIDE_VIDEO_B64 === "string") {
-    _guideVideo.dataset.embedded = "1";
-    _guideVideo.src = "data:video/mp4;base64," + GUIDE_VIDEO_B64;
-    try { _guideVideo.load(); } catch (e) {}
-    if (!_guideModal.classList.contains("hide")) {
-      try { const p = _guideVideo.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
-    }
-    return;
-  }
-  // 내장 영상 스크립트는 필요할 때만 불러온다 (평소 페이지는 가볍게)
-  if (window.__guideJsLoading) return;
-  window.__guideJsLoading = true;
-  const sc = document.createElement("script");
-  sc.src = "guide-video.js";
-  sc.onload = () => { window.__guideJsLoading = false; embedGuideVideo(); };
-  sc.onerror = () => { window.__guideJsLoading = false; };
-  document.head.appendChild(sc);
-}
-// 영상이 없는 환경(피클 미니앱)에서는 모달을 열 때 내장 영상으로 바꿔 끼운다
+
 document.getElementById("btnGuide").onclick = openGuideModal;
 document.getElementById("btnCloseGuide").onclick = closeGuideModal;
-_guideModal.addEventListener("click", (e) => { if (e.target === _guideModal) closeGuideModal(); });
+_guideModal.addEventListener("click", function (e) { if (e.target === _guideModal) closeGuideModal(); });
 
 document.getElementById("myFirstOffDate").value = firstOffYMD(members[0]) || toYMD(new Date());
 renderMembers();
