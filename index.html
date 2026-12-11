@@ -1856,7 +1856,7 @@ function renderMembers() {
       : "";
     const initial = esc(((m.name || "?").trim() || "?").slice(0, 1));
     const delBtn = members.length > 1 ? `<button class="del-btn" data-del="${idx}" aria-label="삭제">${ICON.trash}</button>` : "";
-    /* 아직 근무 링크를 받지 않은 새 구성원 — 이름 + 근무 링크 두 가지만 보여 준다 */
+    /* 아직 근무 링크를 받지 않은 새 구성원 — 근무형태·회사를 바로 고르거나, 근무 링크를 붙여넣어 등록한다 */
     if (m.pendingLink) {
       return `
     <div class="member-card pending">
@@ -1865,7 +1865,12 @@ function renderMembers() {
         <input type="text" value="${esc(m.name)}" data-idx="${idx}" data-field="name" placeholder="구성원 이름" aria-label="이름" />
         ${delBtn}
       </div>
-      <p class="link-hint">근무 링크를 붙여넣어 주세요</p>
+      <div class="company-bar">
+        <div class="company-info">${memberSubHtml(m)}</div>
+        <button class="pill-btn sm" data-pick-comp="${idx}">근무형태 · 회사</button>
+      </div>
+      ${foHtml}${teamsHtml ? `<div class="team-pills">${teamsHtml}</div>` : ""}
+      <p class="link-hint">근무 링크를 붙여넣거나, 위에서 근무형태를 고르세요</p>
       <div class="link-row">
         <input type="text" data-link-paste="${idx}" placeholder="근무 링크 붙여넣기" aria-label="근무 링크 붙여넣기" />
         <button class="pill-btn primary sm" type="button" data-link-apply="${idx}">적용</button>
