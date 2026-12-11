@@ -1248,7 +1248,8 @@ const COMPANY_DB = [
   { cat: "기본 패턴", id: "basic_2_2", name: "기본 2조 2교대 (격주 주·야)", desc: "1주 주간·1주 야간 (14일 순환)", pat: "주,주,주,주,주,휴,휴,야,야,야,야,야,휴,휴", teams: ["1조","2조"], baseDate: "2026-12-07", offsets: [0,7] },
   { cat: "기본 패턴", id: "basic_alternate", name: "기본 격일제 (근·휴)", desc: "하루 근무·하루 휴무", pat: "근,휴", teams: ["홀수조","짝수조"], offsets: [0,1] },
   { cat: "기본 패턴", id: "basic_4_3_20_rev", name: "기본 4조 3교대 (역순 20일 · 야간5·오후5·오전5)", desc: "야간5·휴2·오후5·휴1·오전5·휴2 (20일 순환)", pat: "야간,야간,야간,야간,야간,휴,휴,오후,오후,오후,오후,오후,휴,오전,오전,오전,오전,오전,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,5,10,15] },
-  { cat: "기본 패턴", id: "basic_6_2_12", name: "기본 6조 2교대 (12일 · 주2·야2·비1·휴3·교2·휴2)", desc: "12일 순환 · 교=교육/예비", pat: "주,주,야,야,비,휴,휴,휴,교,교,휴,휴", teams: ["1조","2조","3조","4조","5조","6조"], offsets: [0,2,4,6,8,10] }
+  { cat: "기본 패턴", id: "basic_6_2_12", name: "기본 6조 2교대 (12일 · 주2·야2·비1·휴3·교2·휴2)", desc: "12일 순환 · 교=교육/예비", pat: "주,주,야,야,비,휴,휴,휴,교,교,휴,휴", teams: ["1조","2조","3조","4조","5조","6조"], offsets: [0,2,4,6,8,10] },
+  { cat: "기본 패턴", id: "basic_4_3_20_jsy", name: "기본 4조 3교대 (주간·석간·야간 · 20일)", desc: "주간5·휴2·석간5·휴1·야간5·휴2 (20일 순환)", pat: "주간,주간,주간,주간,주간,휴,휴,석간,석간,석간,석간,석간,휴,야간,야간,야간,야간,야간,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,5,10,15] }
 ];
 
 const BASE_EPOCH = "2026-12-01";
@@ -1381,6 +1382,7 @@ function getShiftTypeMeta(code) {
   if (code === "교") return { code: "교", color: "#4f46e5", off: false };
   if (code === "야간") return { code: "야간", color: "#92400e", off: false };
   if (code === "주간") return { code: "주간", color: "#10b981", off: false };
+  if (code === "석간") return { code: "석간", color: "#0891b2", off: false };
   if (code === "DAY") return { code: "DAY", color: "#16a34a", off: false };
   if (code === "SW") return { code: "SW", color: "#0891b2", off: false };
   if (code === "GY") return { code: "GY", color: "#92400e", off: false };
