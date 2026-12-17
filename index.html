@@ -1270,13 +1270,13 @@
       <button class="pill-btn sm" id="btnCloseGuide" type="button">닫기</button>
     </div>
 
-    <div class="sg-rail" id="sgRail" role="tablist" aria-label="사용설명서 단계">
-      <button class="sg-pill on" type="button" role="tab" data-sg="0" aria-selected="true" aria-label="1단계 내 근무 설정">1</button>
-      <button class="sg-pill" type="button" role="tab" data-sg="1" aria-selected="false" aria-label="2단계 패턴 생성">2</button>
-      <button class="sg-pill" type="button" role="tab" data-sg="2" aria-selected="false" aria-label="3단계 저장과 초기화">3</button>
-      <button class="sg-pill" type="button" role="tab" data-sg="3" aria-selected="false" aria-label="4단계 근무 링크">4</button>
-      <button class="sg-pill" type="button" role="tab" data-sg="4" aria-selected="false" aria-label="5단계 그룹 근무 비교">5</button>
-      <button class="sg-pill" type="button" role="tab" data-sg="5" aria-selected="false" aria-label="6단계 여행 일정">6</button>
+    <div class="sg-rail" id="sgRail" role="group" aria-label="사용설명서 단계 바로가기">
+      <button class="sg-pill on" type="button" data-sg="0" aria-current="true" aria-label="1단계 내 근무 설정">1</button>
+      <button class="sg-pill" type="button" data-sg="1" aria-label="2단계 패턴 생성">2</button>
+      <button class="sg-pill" type="button" data-sg="2" aria-label="3단계 저장과 초기화">3</button>
+      <button class="sg-pill" type="button" data-sg="3" aria-label="4단계 근무 링크">4</button>
+      <button class="sg-pill" type="button" data-sg="4" aria-label="5단계 그룹 근무 비교">5</button>
+      <button class="sg-pill" type="button" data-sg="5" aria-label="6단계 여행 일정">6</button>
       <span class="sg-rail-note">눌러서 이동</span>
     </div>
 
@@ -3314,7 +3314,7 @@ function sgSetActive(i) {
   _sgPills.forEach(function (p, k) {
     const on = k === i;
     p.classList.toggle("on", on);
-    p.setAttribute("aria-selected", on ? "true" : "false");
+    if (on) p.setAttribute("aria-current", "true"); else p.removeAttribute("aria-current");
   });
   _sgCards.forEach(function (c, k) { c.classList.toggle("on", k === i); });
 }
