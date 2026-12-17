@@ -983,6 +983,27 @@
     margin: 9px 0 0; font-size: 10px; font-weight: 700; color: var(--text-3);
     text-align: center; letter-spacing: -0.02em;
   }
+  .myr-warn {
+    margin: 10px 0 0; padding: 8px 10px; border-radius: 10px;
+    background: #FFF7ED; border: 1px solid #FDE68A; color: #92400E;
+    font-size: 10.5px; font-weight: 600; line-height: 1.55; letter-spacing: -0.02em; word-break: keep-all;
+  }
+  .myr-warn b { font-weight: 800; }
+  .myr-legal {
+    display: grid; gap: 5px; margin-top: 11px; padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .myr-legal p {
+    margin: 0; font-size: 9.5px; font-weight: 600; color: var(--text-3);
+    line-height: 1.6; letter-spacing: -0.02em; word-break: keep-all;
+  }
+  .myr-legal p b { color: var(--text-2); font-weight: 800; }
+  .myr-legal a { color: var(--accent-text); font-weight: 800; text-decoration: underline; }
+  .corp-note {
+    margin: 12px 2px 2px; font-size: 10px; font-weight: 600; color: var(--text-3);
+    line-height: 1.6; letter-spacing: -0.02em; word-break: keep-all;
+  }
+  .corp-note a { color: var(--accent-text); font-weight: 800; }
 
   /* ── 토스트 ────────────────────────────────────────────────── */
   .toast {
@@ -1082,6 +1103,7 @@
       </button>
       <div class="myrep-panel hide" id="myReportPanel">
         <p class="pmr-desc">지금 설정된 <b>내 근무</b>를 그대로 담아 보냅니다. 검수 후 <b>기업 패턴</b>으로 정리해, 같은 회사 교대 근무자도 바로 쓸 수 있게 할게요.</p>
+        <p class="myr-warn" id="myrWarn"><b>사내 시스템 캡처본이나 대외비·사내 기밀은 제보하지 마세요.</b> 파일·사진은 받지 않고, 근무가 어떻게 도는지 적은 일반적인 근무 주기 텍스트만 받습니다.</p>
         <div class="pmr-card empty" id="pmrCard"></div>
         <div class="pmr-field">
           <label for="myrCompany">회사명 / 업종 (선택)</label>
@@ -1095,7 +1117,7 @@
           <div class="myr-consent-head"><span class="myr-consent-tag">필수</span><span>보내기 전에 꼭 확인해 주세요</span></div>
           <label class="myr-check" for="myrConsent1">
             <input type="checkbox" id="myrConsent1" />
-            <span>[필수] 제보하는 근무 패턴은 <b>개인 식별 정보(이름·사번·연락처 등)</b>와 <b>회사의 영업비밀·대외비 원본 자료</b>를 포함하지 않으며, 검수 후 서비스의 <b>'기업 패턴'</b> 목록에 <b>익명으로 반영</b>되는 것에 동의합니다.</span>
+            <span>[필수] <b>본 정보는 사내 기밀이나 타인의 개인정보(이름·사번·연락처 등)를 포함하지 않으며, 공개 가능한 일반적인 근무 주기임을 확인합니다.</b> 제보하는 근무 패턴은 회사의 영업비밀·대외비 원본 자료를 포함하지 않으며, 검수 후 서비스의 <b>'기업 패턴'</b> 목록에 <b>익명으로 반영</b>되는 것에 동의합니다.</span>
           </label>
           <label class="myr-check" for="myrConsent2">
             <input type="checkbox" id="myrConsent2" />
@@ -1122,6 +1144,10 @@
           <p>전송이 막혀 <b>제보 내용을 복사</b>해 두었어요. 아래 내용을 그대로 붙여넣어 보내 주세요.</p>
           <textarea id="pmrFallbackText" readonly aria-label="복사한 제보 내용"></textarea>
           <button class="pill-btn sm" id="btnPmrCopy" type="button" style="width:100%;justify-content:center;margin-top:7px">다시 복사하기</button>
+        </div>
+        <div class="myr-legal">
+          <p>본 서비스는 표기된 기업과 <b>무관한 비공식 서비스</b>이며, 기업 로고 없이 텍스트로만 안내합니다.</p>
+          <p>기업·개인의 권리 침해 또는 패턴 삭제 요청: <a href="mailto:hyunmyung7728@gmail.com">hyunmyung7728@gmail.com</a> <b>(요청 시 즉시 삭제)</b></p>
         </div>
       </div>
     </div>
@@ -2493,6 +2519,8 @@ function compItemHTML(c) {
               : `<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>`}
           </div>`;
 }
+/* 기업 패턴 목록의 상표권·출처 혼동 방지 안내 */
+const CORP_NOTE = `<p class="corp-note">본 서비스는 표기된 기업과 <b>무관한 비공식 서비스</b>이며, 기업 로고 없이 텍스트로만 안내합니다. 권리 침해·삭제 요청: <a href="mailto:hyunmyung7728@gmail.com">hyunmyung7728@gmail.com</a></p>`;
 function renderCompanyList(q) {
   const el = document.getElementById("compList");
   if (!el) return;
@@ -2525,12 +2553,12 @@ function renderCompanyList(q) {
         const list = bHit.filter(c => basicSubOf(c) === sub);
         if (list.length) html += label(`${sub} · ${list.length}종`) + list.map(compItemHTML).join("");
       }
-      if (cHit.length) html += label(`기업 패턴 · ${cHit.length}종`) + cHit.map(compItemHTML).join("");
+      if (cHit.length) html += label(`기업 패턴 · ${cHit.length}종`) + cHit.map(compItemHTML).join("") + CORP_NOTE;
     }
   } else if (compTab === "corp") {
     html = corps.length
-      ? label(`기업 패턴 · ${corps.length}종`) + corps.map(compItemHTML).join("")
-      : `<div class="comp-empty"><p class="hint">기업 패턴이 아직 없어요.</p></div>`;
+      ? label(`기업 패턴 · ${corps.length}종`) + corps.map(compItemHTML).join("") + CORP_NOTE
+      : `<div class="comp-empty"><p class="hint">기업 패턴이 아직 없어요.</p></div>` + CORP_NOTE;
   } else {
     /* 기본 패턴 탭 — (나만의 패턴) → 주간직 단독 → 2교대 → 3교대 → 격일 · 1교대 */
     if (customs.length) html += label(`나만의 패턴 · ${customs.length}종`) + customs.map(compItemHTML).join("");
