@@ -2705,10 +2705,21 @@ function myWorkSummaryForReport() {
     team: (me.team || "").trim(),
     days: arr.length,
     seq: arr.length ? runSummaryOf(arr) : "",
-    firstOff: hasWork ? (firstOffYMD(me) || "") : "",
+    firstOff: hasWork ? (reportNextOffYMD(me) || "") : "",
     overrides: overrides,
     overrideText: overrides.slice(0, 4).map(k => `${k.slice(5)} ${me.overrides[k]}`).join(", ")
   };
+}
+/* 오늘 이후 첫 휴무일 — 톡톡 수정까지 반영해 달력과 같은 값을 쓴다 */
+function reportNextOffYMD(member) {
+  try {
+    const base = new Date();
+    for (let i = 0; i < 400; i++) {
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      if (getShiftFor(member, d).off) return toYMD(d);
+    }
+  } catch (_) {}
+  return "";
 }
 /* 2026-12-20 → 2026.12.20(일) */
 function reportYmdLabel(ymd) {
