@@ -330,6 +330,7 @@
   .pill-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .pill-btn.primary:active { background: var(--accent-text); }
   .pill-btn.sm { padding: 5px 10px; font-size: 11px; border-radius: 9px; }
+  .pill-btn:disabled { opacity: 0.42; cursor: default; }
   .pill-btn svg { width: 14px; height: 14px; }
   .ghost-btn {
     display: inline-flex; align-items: center; gap: 5px;
@@ -801,6 +802,72 @@
   .switch[aria-checked="true"] { background: var(--accent); }
   .switch[aria-checked="true"]::after { transform: translateX(18px); }
 
+  /* ── 내 근무 저장 (기준 근무를 저장해 두고 초기화 때 되돌린다) ── */
+  .save-strip {
+    display: flex; align-items: center; gap: 8px;
+    margin: 0 0 12px; padding: 8px 10px 8px 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: var(--shadow); min-width: 0;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .save-strip.on { border-color: #CCFBF1; background: var(--accent-soft); }
+  .ss-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; }
+  .ss-dot { width: 7px; height: 7px; border-radius: 50%; background: #D1D5DB; flex: 0 0 auto; }
+  .save-strip.on .ss-dot { background: var(--accent); box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14); }
+  .ss-text {
+    flex: 1; min-width: 0; font-size: 11px; font-weight: 700; color: var(--text-2);
+    letter-spacing: -0.02em; line-height: 1.35; word-break: keep-all;
+  }
+  .save-strip.on .ss-text { color: var(--accent-text); }
+  .ss-sub { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 600; color: var(--text-3); }
+  .save-strip.on .ss-sub { color: var(--accent-text); opacity: 0.75; }
+  #btnMySaveWork { flex: 0 0 auto; }
+
+  /* ── 나만의 패턴 만들기 ─────────────────────────────────────── */
+  .pm-head-acts { display: flex; gap: 6px; flex: 0 0 auto; }
+  .comp-item .cid-custom {
+    display: inline-block; font-size: 9.5px; font-weight: 800; color: var(--accent-text);
+    background: var(--accent-soft); border-radius: 6px; padding: 1px 5px; margin-top: 0;
+    margin-left: 4px; vertical-align: 1px; line-height: 1.5;
+  }
+  .comp-item .cid-x {
+    flex: 0 0 auto; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+    background: #FEF2F2; color: var(--danger); font: inherit; font-size: 15px; font-weight: 700;
+    line-height: 1; cursor: pointer; display: grid; place-items: center;
+  }
+  .comp-item .cid-x:active { background: #FEE2E2; }
+  .comp-empty { padding: 14px 0 2px; }
+  .comp-empty .hint { margin-top: 0; }
+  .pm-chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
+  .pm-chip-grid .pm-add {
+    border: 0; border-radius: 9px; padding: 8px 12px; min-width: 46px;
+    font: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em; cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+  }
+  .pm-chip-grid .pm-add:active { transform: scale(0.95); opacity: 0.9; }
+  .pm-seq {
+    display: flex; flex-wrap: wrap; gap: 6px; min-height: 64px;
+    padding: 10px; border: 1px dashed #D1D5DB; border-radius: 14px; background: var(--surface-2);
+  }
+  .pm-seq.has { border-style: solid; border-color: #CCFBF1; background: #FBFEFD; }
+  .pm-cell {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 5px 8px 6px; border: 1px solid var(--border); border-radius: 10px;
+    background: #fff; cursor: pointer; font: inherit;
+  }
+  .pm-cell:active { background: #FEF2F2; border-color: #FECDD3; }
+  .pm-cell .pm-d { font-size: 9px; font-weight: 700; color: var(--text-3); letter-spacing: -0.02em; }
+  .pm-cell .pm-code { font-size: 11.5px; font-weight: 800; padding: 1px 6px; border-radius: 6px; letter-spacing: -0.02em; }
+  .pm-empty { font-size: 11.5px; font-weight: 600; color: var(--text-3); line-height: 1.5; padding: 8px 4px; }
+  .pm-acts { display: flex; gap: 6px; margin: 8px 0 0; flex-wrap: wrap; }
+  .pm-preview {
+    margin: 10px 0 0; padding: 9px 11px; border-radius: 12px;
+    background: var(--accent-soft); color: var(--accent-text);
+    font-size: 11.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.45;
+  }
+  .pm-preview b { font-weight: 800; }
+  .pm-save { width: 100%; justify-content: center; margin-top: 10px; padding: 11px 14px; font-size: 13px; }
+
   /* ── 토스트 ────────────────────────────────────────────────── */
   .toast {
     position: fixed; left: 50%; bottom: calc(18px + 58px + var(--safe-bottom) + var(--ad-banner-h, 0px));
@@ -811,6 +878,11 @@
     max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* 긴 안내는 잘리지 않게 두 줄까지 펼친다 */
+  .toast.long {
+    white-space: normal; text-align: center; border-radius: 14px; line-height: 1.45;
+    max-width: min(320px, calc(100% - 32px));
+  }
 
   /* ── 하단 고정 탭바 ────────────────────────────────────────── */
   .tabbar {
@@ -869,6 +941,17 @@
         <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
       </div>
       <div class="cal-grid" id="myCalGrid"></div>
+    </div>
+
+    <div class="save-strip" id="mySaveStrip">
+      <div class="ss-main">
+        <span class="ss-dot" aria-hidden="true"></span>
+        <span class="ss-text" id="mySaveStatus">아직 저장한 기준 근무가 없어요</span>
+      </div>
+      <button class="pill-btn primary sm" id="btnMySaveWork" type="button" aria-label="현재 내 근무를 저장">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5h9.6l3.4 3.4v11.6H5.5z"/><path d="M8.8 4.5v4.6h6V4.5"/><path d="M8.8 14.4h6.4"/></svg>
+        <span>내 근무 저장</span>
+      </button>
     </div>
 
     <div class="list-card">
@@ -1030,7 +1113,10 @@
     <div id="compStep1">
       <div class="card-head">
         <h2>근무 패턴</h2>
-        <button class="pill-btn sm" id="btnCloseModal" type="button">닫기</button>
+        <div class="pm-head-acts">
+          <button class="pill-btn primary sm" id="btnOpenPatternMaker" type="button">+ 패턴 생성</button>
+          <button class="pill-btn sm" id="btnCloseModal" type="button">닫기</button>
+        </div>
       </div>
       <input type="text" class="search-inp" id="compSearch" placeholder="4조 2교대, 4조 3교대, 5조 3교대, 주5일..." />
       <div id="compList"></div>
@@ -1050,6 +1136,33 @@
         <span>내 조를 누르면 바로 달력에 반영돼요</span>
       </p>
       <div class="ts-btns" id="teamStepBtns"></div>
+    </div>
+    <div id="compStep3" class="hide">
+      <div class="card-head">
+        <button class="pill-btn sm back" id="btnPatternBack" type="button" aria-label="패턴 목록으로 돌아가기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>
+          <span>패턴 목록</span>
+        </button>
+        <button class="pill-btn sm" id="btnCloseModal3" type="button">닫기</button>
+      </div>
+      <h3 class="ts-name">나만의 근무 패턴</h3>
+      <p class="ts-desc">근무 순서를 1일차부터 톡톡 눌러 쌓으면, 그 순서가 계속 반복되는 근무표가 돼요.</p>
+
+      <div class="panel-label" style="margin-top:14px"><span>패턴 이름</span></div>
+      <input class="input" type="text" id="pmName" placeholder="예: 우리회사 3조 2교대 (비우면 자동 이름)" style="margin-bottom:12px" />
+
+      <div class="panel-label"><span>근무 칩</span><span style="font-size:10.5px;color:var(--text-3);font-weight:600">누르면 아래 순서에 쌓여요</span></div>
+      <div class="pm-chip-grid" id="pmPalette"></div>
+
+      <div class="panel-label"><span>순환 순서</span><span id="pmLen" style="font-size:11px;color:var(--text-3);font-weight:700">0일</span></div>
+      <div class="pm-seq" id="pmSeq"></div>
+      <div class="pm-acts">
+        <button class="pill-btn sm" id="btnPmUndo" type="button">마지막 칸 지우기</button>
+        <button class="pill-btn sm" id="btnPmClear" type="button">전체 비우기</button>
+      </div>
+      <div class="pm-preview" id="pmPreview">아직 쌓은 근무가 없어요</div>
+      <p class="hint">저장하면 목록 맨 위 '나만의 패턴'에 남고, 저장할 때마다 내 근무에 바로 적용돼요. 적용 뒤에 <strong>첫 휴무일</strong>만 맞추면 1년치 달력이 자동으로 계산돼요.</p>
+      <button class="pill-btn primary pm-save" id="btnPmSave" type="button">이 패턴 저장하고 적용</button>
     </div>
   </div>
 </div>
@@ -1266,6 +1379,38 @@ const COMPANY_DB = [
 ];
 
 const BASE_EPOCH = "2026-12-01";
+
+/* ── 나만의 패턴 (사용자가 직접 만든 근무 순서) ────────────────────
+   COMPANY_DB와 별도로 localStorage에 저장해 두고, 시작할 때 목록 맨 위에 붙인다.
+   기본 패턴과 똑같이 '첫 휴무일'만 맞추면 달력이 계산되도록 cat은 "기본 패턴"을 쓰고,
+   화면에서만 '나만의 패턴' 묶음으로 구분한다(group). */
+const CUSTOM_PAT_KEY = "shift_matcher_custom_patterns_v1";
+const SAVED_MY_WORK_KEY = "shift_matcher_saved_my_work_v1";
+let customPatterns = loadCustomPatterns();
+function loadCustomPatterns() {
+  try {
+    const raw = localStorage.getItem(CUSTOM_PAT_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return arr.filter(p => p && p.id && p.pat);
+    }
+  } catch (e) {}
+  return [];
+}
+function saveCustomPatterns() {
+  try { localStorage.setItem(CUSTOM_PAT_KEY, JSON.stringify(customPatterns)); } catch (e) {}
+}
+function customPatternEntry(p) {
+  const len = parsePattern(p.pat).length;
+  return {
+    cat: "기본 패턴", group: "나만의 패턴", isCustom: true,
+    id: p.id, name: p.name || "나만의 패턴",
+    desc: p.desc || `${len}일 순환 · 직접 만든 패턴`,
+    pat: p.pat, teams: [""], baseDate: p.baseDate || BASE_EPOCH, offsets: [0]
+  };
+}
+/* 앱을 열 때 저장해 둔 나만의 패턴을 목록 맨 위에 복원 */
+customPatterns.forEach(p => COMPANY_DB.unshift(customPatternEntry(p)));
 
 /* ── UI 아이콘 (선 SVG) ─────────────────────────────────────────── */
 const ICON = {
@@ -1987,8 +2132,10 @@ function openCompanyModal(memberIdx) {
 function showCompStep(step) {
   const s1 = document.getElementById("compStep1");
   const s2 = document.getElementById("compStep2");
+  const s3 = document.getElementById("compStep3");
   if (s1) s1.classList.toggle("hide", step !== 1);
   if (s2) s2.classList.toggle("hide", step !== 2);
+  if (s3) s3.classList.toggle("hide", step !== 3);
   const sheet = document.querySelector("#compModal .modal-sheet");
   if (sheet) sheet.scrollTop = 0;
 }
@@ -2055,10 +2202,10 @@ function applyCompanyPick(c, ti) {
       showToast("첫 휴무일을 눌러 맞춰보세요");
     } else {
       setMyFirstOffPanel(false);
-      showToast(c.id === "basic_5d" ? `${c.name} 선택 완료 · 토·일 고정 휴무` : `${c.name} (${m.team}) 선택 완료!`);
+      showToast(c.id === "basic_5d" ? `${c.name} 선택 완료 · 토·일 고정 휴무` : `${c.name}${m.team ? ` (${m.team})` : ""} 선택 완료!`);
     }
   } else {
-    showToast(`${c.name} (${m.team}) 선택 완료!`);
+    showToast(`${c.name}${m.team ? ` (${m.team})` : ""} 선택 완료!`);
   }
 }
 function renderCompanyList(q) {
@@ -2068,25 +2215,37 @@ function renderCompanyList(q) {
   );
   const groups = {};
   for (const c of filtered) {
-    if (!groups[c.cat]) groups[c.cat] = [];
-    groups[c.cat].push(c);
+    const g = c.group || c.cat;
+    if (!groups[g]) groups[g] = [];
+    groups[g].push(c);
   }
   const el = document.getElementById("compList");
-  const orderedGroups = Object.entries(groups).sort(([a], [b]) => (a === "기본 패턴" ? -1 : b === "기본 패턴" ? 1 : 0));
+  /* 나만의 패턴 → 기본 패턴 → 기업 전용 순서 */
+  const groupRank = g => (g === "나만의 패턴" ? 0 : g === "기본 패턴" ? 1 : 2);
+  const orderedGroups = Object.entries(groups).sort(([a], [b]) => groupRank(a) - groupRank(b));
   el.innerHTML = orderedGroups.length
     ? orderedGroups.map(([cat, list]) => `
         <div class="cat-label">${esc(cat)}</div>
         ${list.map(c => `
-          <div class="comp-item" data-cid="${c.id}">
+          <div class="comp-item" data-cid="${c.id}"${c.isCustom ? ' data-custom="1"' : ""}>
             <div class="comp-main">
-              <strong>${esc(c.name)}</strong>
+              <strong>${esc(c.name)}${c.isCustom ? ' <span class="cid-custom">내 패턴</span>' : ""}</strong>
               <span>${esc(c.desc)}${c.cat === "기본 패턴" ? "" : " · " + c.teams.join("/")}</span>
             </div>
-            <svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            ${c.isCustom
+              ? `<button class="cid-x" type="button" data-del-cid="${esc(c.id)}" aria-label="${esc(c.name)} 삭제">×</button>`
+              : `<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>`}
           </div>`).join("")}
       `).join("")
-    : `<p class="hint">검색 결과가 없어요. '기본 패턴'이나 직접 입력을 사용해 보세요.</p>`;
+    : `<div class="comp-empty">
+        <p class="hint">검색 결과가 없어요. 내 교대 패턴이 목록에 없으면 직접 만들 수 있어요.</p>
+        <button class="pill-btn primary sm" type="button" data-open-pm>+ 나만의 패턴 만들기</button>
+      </div>`;
 
+  el.querySelectorAll("[data-open-pm]").forEach(btn => { btn.onclick = () => openPatternMaker(); });
+  el.querySelectorAll("[data-del-cid]").forEach(x => {
+    x.onclick = (e) => { e.stopPropagation(); deleteCustomPattern(x.dataset.delCid); };
+  });
   el.querySelectorAll("[data-cid]").forEach(item => {
     item.onclick = () => {
       const c = COMPANY_DB.find(x => x.id === item.dataset.cid);
@@ -2099,6 +2258,118 @@ function renderCompanyList(q) {
 }
 
 let tapCalIdx = null;
+
+/* ── 나만의 근무 패턴 만들기 ──────────────────────────────────────
+   기본 칩(오전·오후·야간·주간·석간·주·야·비·휴·근·당·교)에 사용자가 추가한 근무형태를
+   더해 보여 주고, 누른 순서가 그대로 1일차부터의 순환 패턴이 된다. */
+const PM_BASE_CHIPS = ["오전","오후","야간","주간","석간","주","야","비","휴","근","당","교"];
+let pmSeq = [];
+function pmChipCodes() {
+  const out = PM_BASE_CHIPS.slice();
+  shiftTypes.forEach(t => {
+    const code = (t && t.code ? String(t.code) : "").trim();
+    if (code && !out.some(x => x === code)) out.push(code);
+  });
+  return out;
+}
+function pmChipColor(code) {
+  const m = getShiftTypeMeta(code);
+  if (m && m.color) return m.color;
+  return isOffCode(code) ? "#e11d48" : "#2563eb";
+}
+function runSummaryOf(seq) {
+  const runs = [];
+  for (const c of seq) {
+    const last = runs[runs.length - 1];
+    if (last && last.code === c) last.n++;
+    else runs.push({ code: c, n: 1 });
+  }
+  return runs.map(r => (r.n > 1 ? `${r.code}${r.n}` : r.code)).join("·");
+}
+function renderPatternMaker() {
+  const pal = document.getElementById("pmPalette");
+  if (pal) {
+    pal.innerHTML = pmChipCodes().map(code => {
+      const bg = pmChipColor(code);
+      return `<button class="pm-add" type="button" data-pm-add="${esc(code)}" style="background:${bg};color:${shiftTextColor(bg)}">${esc(code)}</button>`;
+    }).join("");
+    pal.querySelectorAll("[data-pm-add]").forEach(b => {
+      b.onclick = () => { pmSeq.push(b.dataset.pmAdd); renderPatternMaker(); };
+    });
+  }
+  const seqEl = document.getElementById("pmSeq");
+  if (seqEl) {
+    seqEl.classList.toggle("has", pmSeq.length > 0);
+    seqEl.innerHTML = pmSeq.length
+      ? pmSeq.map((code, i) => {
+          const bg = pmChipColor(code);
+          return `<button class="pm-cell" type="button" data-pm-rm="${i}" aria-label="${i + 1}일차 ${esc(code)} 빼기">
+            <span class="pm-d">${i + 1}일</span>
+            <span class="pm-code" style="background:${bg};color:${shiftTextColor(bg)}">${esc(code)}</span>
+          </button>`;
+        }).join("")
+      : `<span class="pm-empty">아래 근무 칩을 눌러 1일차부터 순서를 쌓아 보세요.<br>예: 주 · 주 · 야 · 야 · 비 · 휴 → 6일마다 반복</span>`;
+    seqEl.querySelectorAll("[data-pm-rm]").forEach(b => {
+      b.onclick = () => { pmSeq.splice(Number(b.dataset.pmRm), 1); renderPatternMaker(); };
+    });
+  }
+  const len = pmSeq.length;
+  const offN = pmSeq.filter(isOffCode).length;
+  const lenEl = document.getElementById("pmLen");
+  if (lenEl) lenEl.textContent = len ? `${len}일 순환` : "0일";
+  const pv = document.getElementById("pmPreview");
+  if (pv) {
+    pv.innerHTML = len
+      ? `총 <b>${len}일</b> 순환 · 근무 <b>${len - offN}일</b> / 휴무 <b>${offN}일</b>`
+      : "아직 쌓은 근무가 없어요";
+  }
+  const undo = document.getElementById("btnPmUndo");
+  if (undo) undo.disabled = !len;
+  const clr = document.getElementById("btnPmClear");
+  if (clr) clr.disabled = !len;
+}
+function openPatternMaker() {
+  if (pickingMemberIdx === null) pickingMemberIdx = 0;
+  renderPatternMaker();
+  showCompStep(3);
+}
+function savePatternFromMaker() {
+  if (!pmSeq.length) return showToast("근무 순서를 1개 이상 눌러 주세요");
+  const nameEl = document.getElementById("pmName");
+  const typed = ((nameEl && nameEl.value) || "").trim();
+  const len = pmSeq.length;
+  const summary = runSummaryOf(pmSeq);
+  const name = typed || `나의 패턴 ${customPatterns.length + 1} (${summary})`;
+  if (COMPANY_DB.some(c => c.name === name)) return showToast("같은 이름의 패턴이 있어요. 이름을 바꿔 주세요");
+  const p = { id: "custom_" + Date.now(), name, pat: pmSeq.join(","), desc: `${summary} · ${len}일 순환`, baseDate: toYMD(new Date()) };
+  customPatterns.push(p);
+  saveCustomPatterns();
+  const c = customPatternEntry(p);
+  COMPANY_DB.unshift(c);
+  pmSeq = [];
+  if (nameEl) nameEl.value = "";
+  renderPatternMaker();
+  showCompStep(1);
+  const searchEl = document.getElementById("compSearch");
+  if (searchEl) searchEl.value = "";
+  renderCompanyList("");
+  const forMe = pickingMemberIdx === 0;
+  applyCompanyPick(c, 0);
+  showToast(forMe
+    ? `'${name}' 패턴을 저장했어요 · 첫 휴무일을 맞춰보세요`
+    : `'${name}' 패턴을 저장하고 적용했어요`);
+}
+function deleteCustomPattern(id) {
+  const idx = customPatterns.findIndex(p => p.id === id);
+  if (idx < 0) return;
+  if (members.some(m => m.companyId === id)) return showToast("이 패턴을 쓰는 근무가 있어 지울 수 없어요");
+  customPatterns.splice(idx, 1);
+  saveCustomPatterns();
+  const ci = COMPANY_DB.findIndex(c => c.id === id);
+  if (ci >= 0) COMPANY_DB.splice(ci, 1);
+  renderCompanyList((document.getElementById("compSearch") || {}).value || "");
+  showToast("나만의 패턴을 지웠어요");
+}
 let tapYear = 2026, tapMonth = 11;
 let tapCursorYMD = "2026-12-01";
 let tapEditMode = false;
@@ -2234,8 +2505,11 @@ function esc(s) {
 }
 function showToast(msg) {
   const t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 1800);
+  t.textContent = msg;
+  t.classList.toggle("long", String(msg || "").length > 30);
+  t.classList.add("show");
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(() => t.classList.remove("show"), 2200);
 }
 function refreshAll() {
   computeYearStats(); renderCalendar(); renderMyCalendar(); renderGroupCalendar();
@@ -2410,6 +2684,7 @@ function applyMemberLink(idx, rawInput, silentOnEmpty) {
         overrides: inc.overrides || {}
       };
       migrateLegacyMember(members[idx]);  /* 옛 표기(주·야, D·S·G) 링크는 오전·오후·야간으로 */
+      registerSharedPattern(inc.customPattern);
       delete members[idx].pendingLink;   /* 링크가 들어왔으니 이제 회사·조 등 전체 옵션을 연다 */
       saveMembers(); renderMembers(); refreshAll();
       showToast(`'${members[idx].name}' 님의 근무가 바로 적용됐어요!`);
@@ -2420,8 +2695,20 @@ function applyMemberLink(idx, rawInput, silentOnEmpty) {
     if (!silentOnEmpty) showToast("링크 형식을 확인해 주세요");
   }
 }
+function registerSharedPattern(p) {
+  if (!p || !p.id || !p.pat) return;
+  if (customPatterns.some(x => x.id === p.id)) return;
+  const obj = { id: p.id, name: p.name || "나만의 패턴", pat: p.pat, desc: p.desc || "", baseDate: p.baseDate || "" };
+  customPatterns.push(obj);
+  saveCustomPatterns();
+  COMPANY_DB.unshift(customPatternEntry(obj));
+}
 function encodeOneMember(m) {
-  const payload = { v: 1, m: { name: m.name, companyId: m.companyId, companyName: m.companyName, team: m.team, start: m.start, pat: m.pat, overrides: m.overrides || {} } };
+  const inc = { name: m.name, companyId: m.companyId, companyName: m.companyName, team: m.team, start: m.start, pat: m.pat, overrides: m.overrides || {} };
+  /* 나만의 패턴이면 패턴 정의까지 같이 보내 받는 사람 화면에서도 이름·설명이 그대로 보이게 한다 */
+  const cp = customPatterns.find(p => p.id === m.companyId);
+  if (cp) inc.customPattern = { id: cp.id, name: cp.name, pat: cp.pat, desc: cp.desc || "", baseDate: cp.baseDate || "" };
+  const payload = { v: 1, m: inc };
   const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   return `https://shiftmatcher.app/s/#${b64}`;
 }
@@ -2595,15 +2882,98 @@ function setMyTapPanel(open) {
 }
 document.getElementById("btnToggleTapInput").onclick = () => setMyTapPanel(!myTapPanelOpen);
 document.getElementById("btnMyTapClose").onclick = () => setMyTapPanel(false);
+/* ── 내 근무 저장 · 초기화하면 저장한 근무로 복원 ───────────────────
+   '내 근무 저장'을 누르면 지금 내 근무(회사·조·패턴·기준일·톡톡 변경)를 통째로 저장해 두고,
+   '초기화'를 누르면 그 저장본으로 되돌아간다. 저장본이 없을 때는 예전처럼 톡톡 변경만 지운다. */
+function loadSavedMyWork() {
+  try {
+    const raw = localStorage.getItem(SAVED_MY_WORK_KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && o.member) return o;
+    }
+  } catch (e) {}
+  return null;
+}
+function saveMyWork() {
+  const me = members[0];
+  if (!me) return;
+  const snap = {
+    v: 1,
+    savedAt: new Date().toISOString(),
+    member: {
+      companyId: me.companyId || "",
+      companyName: me.companyName || "",
+      team: me.team || "",
+      pat: me.pat || "",
+      start: me.start || "",
+      overrides: JSON.parse(JSON.stringify(me.overrides || {}))
+    }
+  };
+  /* 나만의 패턴이면 패턴 정의도 같이 저장 — 나중에 패턴을 지웠어도 복원할 수 있다 */
+  const cp = customPatterns.find(p => p.id === me.companyId);
+  if (cp) snap.pattern = cp;
+  try { localStorage.setItem(SAVED_MY_WORK_KEY, JSON.stringify(snap)); } catch (e) {}
+  updateMySaveStatus();
+  showToast("내 근무를 저장했어요! 초기화해도 이 근무로 돌아와요");
+}
+function restoreMyWork(snap) {
+  const me = members[0];
+  if (!me || !snap || !snap.member) return false;
+  const p = snap.pattern;
+  if (p && p.id && p.pat && !customPatterns.some(x => x.id === p.id)) {
+    customPatterns.push(p);
+    saveCustomPatterns();
+    COMPANY_DB.unshift(customPatternEntry(p));
+  }
+  const src = snap.member;
+  me.companyId = src.companyId || me.companyId;
+  me.companyName = src.companyName || me.companyName;
+  me.team = src.team || "";
+  me.pat = src.pat || me.pat;
+  me.start = src.start || me.start;
+  me.overrides = JSON.parse(JSON.stringify(src.overrides || {}));
+  saveMembers();
+  renderMembers();
+  refreshAll();
+  return true;
+}
+function updateMySaveStatus() {
+  const strip = document.getElementById("mySaveStrip");
+  const txt = document.getElementById("mySaveStatus");
+  const snap = loadSavedMyWork();
+  if (strip) strip.classList.toggle("on", !!snap);
+  const resetBtn = document.getElementById("btnMyResetOverrides");
+  if (resetBtn) resetBtn.title = snap ? "저장해 둔 내 근무로 되돌려요" : "톡톡으로 바꾼 날짜를 지워요";
+  if (!txt) return;
+  if (!snap) {
+    txt.innerHTML = `아직 저장한 기준 근무가 없어요<span class="ss-sub">저장해 두면 초기화할 때 이 근무로 돌아와요</span>`;
+    return;
+  }
+  const m = snap.member || {};
+  const nm = (m.companyName || "내 근무").replace(/\s*\([^)]*\)\s*$/, "");
+  const at = (snap.savedAt || "").slice(0, 10).replace(/-/g, ".");
+  const label = `${nm}${m.team ? " " + m.team : ""}`;
+  const cnt = m.overrides ? Object.keys(m.overrides).length : 0;
+  txt.innerHTML = `저장됨 · ${esc(label)}<span class="ss-sub">${esc(at)}${cnt ? ` · 톡톡 ${cnt}일 포함` : ""}</span>`;
+}
+document.getElementById("btnMySaveWork").onclick = () => saveMyWork();
 document.getElementById("btnMyResetOverrides").onclick = () => {
   const me = members[0];
   if (!me) return;
+  const snap = loadSavedMyWork();
+  if (snap) {
+    restoreMyWork(snap);
+    updateMySaveStatus();
+    showToast("저장해 둔 내 근무로 초기화했어요!");
+    return;
+  }
   const count = me.overrides ? Object.keys(me.overrides).length : 0;
-  if (!count) return showToast("임시 변경된 날짜가 없어요 (이미 기본 세팅)");
+  if (!count) return showToast("임시 변경된 날짜가 없어요 · 내 근무 저장을 누르면 기준 근무를 저장할 수 있어요");
   me.overrides = {};
   saveMembers();
   refreshAll();
-  showToast(`톡톡으로 변경한 ${count}개 일정을 기본 세팅으로 초기화했어요!`);
+  showToast("임시 변경된 날짜를 초기화했어요 (내 근무 저장을 누르면 기준 근무를 저장할 수 있어요)");
 };
 document.getElementById("btnMyPickComp").onclick = () => openCompanyModal(0);
 const _btnMyCopyLink = document.getElementById("btnMyCopyLink");
@@ -2649,6 +3019,13 @@ document.getElementById("btnCloseModal").onclick = () => { document.getElementBy
 document.getElementById("btnCloseModal2").onclick = () => { document.getElementById("compModal").classList.add("hide"); showCompStep(1); };
 document.getElementById("btnTeamBack").onclick = () => { showCompStep(1); renderCompanyList(document.getElementById("compSearch").value); };
 document.getElementById("compSearch").oninput = e => renderCompanyList(e.target.value);
+/* 나만의 패턴 만들기 — 목록 안 '+ 패턴 생성' → 생성 화면(3단계) */
+document.getElementById("btnOpenPatternMaker").onclick = () => openPatternMaker();
+document.getElementById("btnCloseModal3").onclick = () => { document.getElementById("compModal").classList.add("hide"); showCompStep(1); };
+document.getElementById("btnPatternBack").onclick = () => { showCompStep(1); renderCompanyList(document.getElementById("compSearch").value); };
+document.getElementById("btnPmUndo").onclick = () => { if (pmSeq.length) { pmSeq.pop(); renderPatternMaker(); } };
+document.getElementById("btnPmClear").onclick = () => { pmSeq = []; renderPatternMaker(); };
+document.getElementById("btnPmSave").onclick = () => savePatternFromMaker();
 
 /* ── 여행 추천 상단 2버튼: 누르면 바로 아래에 그 항목의 날짜 목록이 펼쳐진다 ── */
 let tripListOpen = null;
@@ -2893,6 +3270,7 @@ document.getElementById("myFirstOffDate").value = firstOffYMD(members[0]) || toY
 renderMembers();
 refreshAll();
 renderTripPanel();
+updateMySaveStatus();
 </script>
 <!-- 네이티브 브리지: 광고·알림·공유·햅틱·딥링크 (웹에서는 아무것도 하지 않는다) -->
 <script src="native-bridge.js" defer></script>
