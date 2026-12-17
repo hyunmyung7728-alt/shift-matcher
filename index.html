@@ -838,6 +838,47 @@
   .comp-item .cid-x:active { background: #FEE2E2; }
   .comp-empty { padding: 14px 0 2px; }
   .comp-empty .hint { margin-top: 0; }
+
+  /* ── 근무 패턴 2탭(기본·기업) · 대분류 아코디언 ─────────────── */
+  .cat-tabs {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+    margin: 8px 0 2px; padding: 4px; border-radius: 14px;
+    background: var(--surface-2); min-width: 0;
+  }
+  .cat-tab {
+    border: 0; border-radius: 11px; background: transparent; color: var(--text-2);
+    font: inherit; font-size: 13px; font-weight: 700; letter-spacing: -0.02em;
+    padding: 9px 6px; min-width: 0; cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .cat-tab[aria-selected="true"] {
+    background: var(--surface); color: var(--accent-text);
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.10);
+  }
+  .cat-tab:active { background: var(--surface); }
+  .res-cap { margin: 14px 0 0; font-size: 11px; font-weight: 700; color: var(--text-3); }
+  .res-cap b { color: var(--accent-text); }
+  .sub-item { border-bottom: 1px solid var(--border); }
+  .sub-item:last-child { border-bottom: 0; }
+  .sub-head {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    padding: 14px 2px; border: 0; background: transparent; color: var(--text);
+    font: inherit; text-align: left; cursor: pointer; min-width: 0;
+  }
+  .sub-name {
+    flex: 1; min-width: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sub-cnt {
+    flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--text-3);
+    background: var(--surface-2); border-radius: 999px; padding: 3px 8px; line-height: 1.2;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .sub-chev { flex: 0 0 auto; width: 15px; height: 15px; color: var(--text-3); transition: transform 0.18s ease; }
+  .sub-item.open .sub-chev { transform: rotate(90deg); }
+  .sub-item.open .sub-head { color: var(--accent-text); padding-bottom: 2px; }
+  .sub-item.open .sub-cnt { background: var(--accent-soft); color: var(--accent-text); }
+  .sub-body .comp-item:first-child { padding-top: 10px; }
   .pm-chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
   .pm-chip-grid .pm-add {
     border: 0; border-radius: 9px; padding: 8px 12px; min-width: 46px;
@@ -1119,6 +1160,10 @@
         </div>
       </div>
       <input type="text" class="search-inp" id="compSearch" placeholder="4조 2교대, 4조 3교대, 5조 3교대, 주5일..." />
+      <div class="cat-tabs" id="compCatTabs" role="tablist" aria-label="근무 패턴 분류">
+        <button class="cat-tab" type="button" role="tab" aria-selected="true" data-cat-tab="basic">기본 패턴</button>
+        <button class="cat-tab" type="button" role="tab" aria-selected="false" data-cat-tab="corp">기업 패턴</button>
+      </div>
       <div id="compList"></div>
     </div>
     <div id="compStep2" class="hide">
@@ -2124,6 +2169,9 @@ function renderMembers() {
 function openCompanyModal(memberIdx) {
   pickingMemberIdx = memberIdx;
   document.getElementById("compSearch").value = "";
+  /* 열 때는 항상 '기본 패턴' 탭 · 대분류는 접힌 상태에서 시작한다 */
+  compTab = "basic";
+  compOpenSubs.clear();
   renderCompanyList("");
   showCompStep(1);
   document.getElementById("compModal").classList.remove("hide");
@@ -2208,25 +2256,29 @@ function applyCompanyPick(c, ti) {
     showToast(`${c.name}${m.team ? ` (${m.team})` : ""} 선택 완료!`);
   }
 }
-function renderCompanyList(q) {
-  const query = (q || "").trim().toLowerCase();
-  const filtered = COMPANY_DB.filter(c =>
-    !query || c.name.toLowerCase().includes(query) || c.cat.toLowerCase().includes(query) || c.desc.toLowerCase().includes(query)
-  );
-  const groups = {};
-  for (const c of filtered) {
-    const g = c.group || c.cat;
-    if (!groups[g]) groups[g] = [];
-    groups[g].push(c);
-  }
-  const el = document.getElementById("compList");
-  /* 나만의 패턴 → 기본 패턴 → 기업 전용 순서 */
-  const groupRank = g => (g === "나만의 패턴" ? 0 : g === "기본 패턴" ? 1 : 2);
-  const orderedGroups = Object.entries(groups).sort(([a], [b]) => groupRank(a) - groupRank(b));
-  el.innerHTML = orderedGroups.length
-    ? orderedGroups.map(([cat, list]) => `
-        <div class="cat-label">${esc(cat)}</div>
-        ${list.map(c => `
+/* ── 근무 패턴 목록 ────────────────────────────────────────────────
+   위쪽 2탭(기본 패턴 / 기업 패턴)으로 크게 나누고, 기본 탭 안에서는
+   2교대 · 3교대 · 일반/격일/1교대 대분류를 접었다 펼쳐서 고른다.
+   검색어가 있으면 탭·접힘과 상관없이 전체에서 찾아 바로 펼쳐 보여 준다. */
+const BASIC_SUB_ORDER = ["2교대", "3교대", "일반 · 격일 · 1교대"];
+const BASIC_SUB_BY_ID = {
+  basic_2_2: "2교대", basic_3_2: "2교대", basic_6_2_12: "2교대",
+  basic_4_2: "2교대", basic_4_2_even: "2교대", basic_4_2_4day: "2교대", basic_4_2_12: "2교대",
+  basic_4_3_6: "3교대", basic_4_3_20: "3교대", basic_4_3_16: "3교대", basic_4_3_8: "3교대",
+  basic_4_3_20_rev: "3교대", basic_4_3_20_jsy: "3교대", basic_5_3: "3교대",
+  basic_5d: "일반 · 격일 · 1교대", basic_alternate: "일반 · 격일 · 1교대", basic_3_1: "일반 · 격일 · 1교대"
+};
+/* 나중에 기본 패턴이 늘어도 이름만 보고 알맞은 대분류로 들어가게 하는 안전장치 */
+function basicSubOf(c) {
+  if (BASIC_SUB_BY_ID[c.id]) return BASIC_SUB_BY_ID[c.id];
+  if (/2교대/.test(c.name)) return "2교대";
+  if (/3교대/.test(c.name)) return "3교대";
+  return "일반 · 격일 · 1교대";
+}
+let compTab = "basic";            /* basic | corp */
+const compOpenSubs = new Set();   /* 펼쳐 둔 대분류 이름 */
+function compItemHTML(c) {
+  return `
           <div class="comp-item" data-cid="${c.id}"${c.isCustom ? ' data-custom="1"' : ""}>
             <div class="comp-main">
               <strong>${esc(c.name)}${c.isCustom ? ' <span class="cid-custom">내 패턴</span>' : ""}</strong>
@@ -2235,16 +2287,72 @@ function renderCompanyList(q) {
             ${c.isCustom
               ? `<button class="cid-x" type="button" data-del-cid="${esc(c.id)}" aria-label="${esc(c.name)} 삭제">×</button>`
               : `<svg class="chev-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>`}
-          </div>`).join("")}
-      `).join("")
-    : `<div class="comp-empty">
+          </div>`;
+}
+function renderCompanyList(q) {
+  const el = document.getElementById("compList");
+  if (!el) return;
+  const query = (q || "").trim().toLowerCase();
+  const hit = c => !query || c.name.toLowerCase().includes(query) || c.cat.toLowerCase().includes(query) || c.desc.toLowerCase().includes(query);
+  const customs = COMPANY_DB.filter(c => c.isCustom);
+  const basics = COMPANY_DB.filter(c => !c.isCustom && c.cat === "기본 패턴");
+  const corps = COMPANY_DB.filter(c => c.cat !== "기본 패턴");
+  const label = txt => `<div class="cat-label">${esc(txt)}</div>`;
+  let html = "";
+
+  if (query) {
+    /* 검색 중 — 탭·접힘과 상관없이 기본·기업 전체에서 찾아 모두 펼쳐 보여 준다 */
+    const mHit = customs.filter(hit), bHit = basics.filter(hit), cHit = corps.filter(hit);
+    const total = mHit.length + bHit.length + cHit.length;
+    if (!total) {
+      html = `<div class="comp-empty">
         <p class="hint">검색 결과가 없어요. 내 교대 패턴이 목록에 없으면 직접 만들 수 있어요.</p>
         <button class="pill-btn primary sm" type="button" data-open-pm>+ 나만의 패턴 만들기</button>
       </div>`;
-
+    } else {
+      html = `<div class="res-cap">검색 결과 <b>${total}</b>개</div>`;
+      if (mHit.length) html += label(`나만의 패턴 · ${mHit.length}종`) + mHit.map(compItemHTML).join("");
+      for (const sub of BASIC_SUB_ORDER) {
+        const list = bHit.filter(c => basicSubOf(c) === sub);
+        if (list.length) html += label(`${sub} · ${list.length}종`) + list.map(compItemHTML).join("");
+      }
+      if (cHit.length) html += label(`기업 패턴 · ${cHit.length}종`) + cHit.map(compItemHTML).join("");
+    }
+  } else if (compTab === "corp") {
+    html = corps.length
+      ? label(`기업 패턴 · ${corps.length}종`) + corps.map(compItemHTML).join("")
+      : `<div class="comp-empty"><p class="hint">기업 패턴이 아직 없어요.</p></div>`;
+  } else {
+    if (customs.length) html += label(`나만의 패턴 · ${customs.length}종`) + customs.map(compItemHTML).join("");
+    html += BASIC_SUB_ORDER.map(sub => {
+      const list = basics.filter(c => basicSubOf(c) === sub);
+      if (!list.length) return "";
+      const open = compOpenSubs.has(sub);
+      return `
+          <div class="sub-item${open ? " open" : ""}">
+            <button class="sub-head" type="button" data-sub="${esc(sub)}" aria-expanded="${open ? "true" : "false"}">
+              <span class="sub-name">${esc(sub)}</span>
+              <span class="sub-cnt">${list.length}종</span>
+              <svg class="sub-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            ${open ? `<div class="sub-body">${list.map(compItemHTML).join("")}</div>` : ""}
+          </div>`;
+    }).join("");
+  }
+  el.innerHTML = html;
+  document.querySelectorAll("#compCatTabs .cat-tab").forEach(b => {
+    b.setAttribute("aria-selected", b.dataset.catTab === compTab ? "true" : "false");
+  });
   el.querySelectorAll("[data-open-pm]").forEach(btn => { btn.onclick = () => openPatternMaker(); });
   el.querySelectorAll("[data-del-cid]").forEach(x => {
     x.onclick = (e) => { e.stopPropagation(); deleteCustomPattern(x.dataset.delCid); };
+  });
+  el.querySelectorAll(".sub-head").forEach(h => {
+    h.onclick = () => {
+      const sub = h.dataset.sub;
+      if (compOpenSubs.has(sub)) compOpenSubs.delete(sub); else compOpenSubs.add(sub);
+      renderCompanyList((document.getElementById("compSearch") || {}).value || "");
+    };
   });
   el.querySelectorAll("[data-cid]").forEach(item => {
     item.onclick = () => {
@@ -2256,7 +2364,6 @@ function renderCompanyList(q) {
     };
   });
 }
-
 let tapCalIdx = null;
 
 /* ── 나만의 근무 패턴 만들기 ──────────────────────────────────────
@@ -3019,6 +3126,15 @@ document.getElementById("btnCloseModal").onclick = () => { document.getElementBy
 document.getElementById("btnCloseModal2").onclick = () => { document.getElementById("compModal").classList.add("hide"); showCompStep(1); };
 document.getElementById("btnTeamBack").onclick = () => { showCompStep(1); renderCompanyList(document.getElementById("compSearch").value); };
 document.getElementById("compSearch").oninput = e => renderCompanyList(e.target.value);
+/* 기본 패턴 / 기업 패턴 탭 — 검색 중에 눌러도 그 탭 목록으로 돌아간다 */
+document.querySelectorAll("#compCatTabs .cat-tab").forEach(b => {
+  b.onclick = () => {
+    compTab = b.dataset.catTab === "corp" ? "corp" : "basic";
+    const s = document.getElementById("compSearch");
+    if (s && s.value) s.value = "";
+    renderCompanyList("");
+  };
+});
 /* 나만의 패턴 만들기 — 목록 안 '+ 패턴 생성' → 생성 화면(3단계) */
 document.getElementById("btnOpenPatternMaker").onclick = () => openPatternMaker();
 document.getElementById("btnCloseModal3").onclick = () => { document.getElementById("compModal").classList.add("hide"); showCompStep(1); };
