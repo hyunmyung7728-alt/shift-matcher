@@ -879,6 +879,17 @@
   .sub-item.open .sub-head { color: var(--accent-text); padding-bottom: 2px; }
   .sub-item.open .sub-cnt { background: var(--accent-soft); color: var(--accent-text); }
   .sub-body .comp-item:first-child { padding-top: 10px; }
+  /* 대분류 밖 맨 위 단독 항목 (주간직) — 누르면 바로 적용 */
+  .pin-wrap {
+    margin: 12px 0 2px; padding: 1px 12px;
+    border: 1px solid #CCFBF1; border-radius: 14px; background: var(--accent-soft);
+  }
+  .pin-wrap .comp-item { padding: 11px 0; }
+  .pin-wrap .comp-item:active { background: transparent; }
+  .pin-wrap .comp-main strong { font-weight: 800; color: var(--accent-text); }
+  .pin-wrap .comp-main span { color: var(--accent-text); opacity: 0.8; }
+  .pin-wrap .chev-s { color: var(--accent-text); }
+  .pin-wrap + .sub-item { border-top: 0; }
   .pm-chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
   .pm-chip-grid .pm-add {
     border: 0; border-radius: 9px; padding: 8px 12px; min-width: 46px;
@@ -1159,7 +1170,7 @@
           <button class="pill-btn sm" id="btnCloseModal" type="button">닫기</button>
         </div>
       </div>
-      <input type="text" class="search-inp" id="compSearch" placeholder="4조 2교대, 4조 3교대, 5조 3교대, 주5일..." />
+      <input type="text" class="search-inp" id="compSearch" placeholder="주간직, 4조 2교대, 4조 3교대, 5조 3교대, 주5일..." />
       <div class="cat-tabs" id="compCatTabs" role="tablist" aria-label="근무 패턴 분류">
         <button class="cat-tab" type="button" role="tab" aria-selected="true" data-cat-tab="basic">기본 패턴</button>
         <button class="cat-tab" type="button" role="tab" aria-selected="false" data-cat-tab="corp">기업 패턴</button>
@@ -1404,7 +1415,7 @@ const COMPANY_DB = [
   /* ── 기본 패턴 ─────────────────────────────────────────────────
      위 '기업 전용'은 사용자가 직접 보낸 사내 근무표를 옮긴 것이고,
      여기부터는 회사명 없이 패턴만 고른 뒤 아는 '첫 휴무일' 하나로 맞춘다. */
-  { cat: "기본 패턴", id: "basic_5d", name: "일반 직장인 (주5일 · 월~금)", desc: "토·일 고정 휴무", pat: "근,근,근,근,근,휴,휴", teams: ["기본"], baseDate: "2026-12-07", offsets: [0] },
+  { cat: "기본 패턴", id: "basic_5d", name: "주간직 (주5일 · 월~금)", desc: "주5일 · 월~금 · 토·일 고정 휴무", pat: "근,근,근,근,근,휴,휴", teams: ["기본"], baseDate: "2026-12-07", offsets: [0] },
   { cat: "기본 패턴", id: "basic_4_2", name: "기본 4조 2교대 (주주야야휴휴휴휴)", desc: "8일 순환 · 12시간 (철강·화학 대표)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
   { cat: "기본 패턴", id: "basic_4_2_even", name: "기본 4조 2교대 (주주휴휴야야휴휴)", desc: "8일 순환 · 주간 먼저 2일", pat: "주,주,휴,휴,야,야,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
   { cat: "기본 패턴", id: "basic_4_2_4day", name: "기본 4조 2교대 (주야비휴)", desc: "4일 순환 · 12시간 (공공·시설 대표)", pat: "주,야,비,휴", teams: ["A조","B조","C조","D조"], offsets: [0,1,2,3] },
@@ -1468,7 +1479,7 @@ const ICON = {
 const DEFAULT_MEMBERS = [
   { id: "m1", name: "나 (예시)", companyId: "basic_4_3_20", companyName: "기본 4조 3교대 (5근2휴 · 20일)", team: "A조", start: "2026-12-12", pat: "오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,휴,야간,야간,야간,야간,야간,휴,휴" },
   { id: "m2", name: "가족/친구 A", companyId: "basic_4_2", companyName: "기본 4조 2교대 (주주야야휴휴휴휴)", team: "A조", start: "2026-12-02", pat: "주,주,야,야,휴,휴,휴,휴" },
-  { id: "m3", name: "배우자/친구 B", companyId: "basic_5d", companyName: "일반 직장인 (주5일 · 월~금)", team: "기본", start: "2026-12-07", pat: "근,근,근,근,근,휴,휴" }
+  { id: "m3", name: "배우자/친구 B", companyId: "basic_5d", companyName: "주간직 (주5일 · 월~금)", team: "기본", start: "2026-12-07", pat: "근,근,근,근,근,휴,휴" }
 ];
 
 /** 옛 표기(주·야, D·S·G)로 저장된 3교대 패턴을 오전·오후·야간으로 옮긴다 */
@@ -1486,7 +1497,9 @@ const LEGACY_NAME_MAP = {
   "기본 4조 3교대 (8일 · 주2·오2·야2·휴2)": "기본 4조 3교대 (8일 · 오전2·오후2·야간2·휴2)",
   "기본 5조 3교대 (주·오후·야·비·휴)": "기본 5조 3교대 (오전·오후·야간·비·휴)",
   "기본 4조 3교대 (역순 20일 · 야5·오5·주5)": "기본 4조 3교대 (역순 20일 · 야간5·오후5·오전5)",
-  "기본 4조 3교대 (주간·석간·야간 · 20일)": "기본 4조 3교대 (주간·야간·석간 · 20일)"
+  "기본 4조 3교대 (주간·석간·야간 · 20일)": "기본 4조 3교대 (주간·야간·석간 · 20일)",
+  /* '일반 직장인' → 맨 위 단독 '주간직'으로 이름 변경 */
+  "일반 직장인 (주5일 · 월~금)": "주간직 (주5일 · 월~금)"
 };
 function migrateLegacyMember(m) {
   let changed = false;
@@ -2257,23 +2270,27 @@ function applyCompanyPick(c, ti) {
   }
 }
 /* ── 근무 패턴 목록 ────────────────────────────────────────────────
-   위쪽 2탭(기본 패턴 / 기업 패턴)으로 크게 나누고, 기본 탭 안에서는
-   2교대 · 3교대 · 일반/격일/1교대 대분류를 접었다 펼쳐서 고른다.
-   검색어가 있으면 탭·접힘과 상관없이 전체에서 찾아 바로 펼쳐 보여 준다. */
-const BASIC_SUB_ORDER = ["2교대", "3교대", "일반 · 격일 · 1교대"];
+   위쪽 2탭(기본 패턴 / 기업 패턴)으로 크게 나누고, 기본 탭은
+   맨 위 '주간직' 단독 항목 → 2교대 · 3교대 · 격일/1교대 대분류 순서로 고른다.
+   대분류는 접었다 펼쳐서 쓰고, 검색어가 있으면 탭·접힘과 상관없이 전체에서 찾는다. */
+const BASIC_SUB_ORDER = ["2교대", "3교대", "격일 · 1교대"];
+/* 대분류에 넣지 않고 목록 맨 위에 단독으로 두는 대표 패턴 (주간직) */
+const BASIC_PINNED_ID = "basic_5d";
 const BASIC_SUB_BY_ID = {
   basic_2_2: "2교대", basic_3_2: "2교대", basic_6_2_12: "2교대",
   basic_4_2: "2교대", basic_4_2_even: "2교대", basic_4_2_4day: "2교대", basic_4_2_12: "2교대",
   basic_4_3_6: "3교대", basic_4_3_20: "3교대", basic_4_3_16: "3교대", basic_4_3_8: "3교대",
   basic_4_3_20_rev: "3교대", basic_4_3_20_jsy: "3교대", basic_5_3: "3교대",
-  basic_5d: "일반 · 격일 · 1교대", basic_alternate: "일반 · 격일 · 1교대", basic_3_1: "일반 · 격일 · 1교대"
+  basic_alternate: "격일 · 1교대", basic_3_1: "격일 · 1교대"
 };
-/* 나중에 기본 패턴이 늘어도 이름만 보고 알맞은 대분류로 들어가게 하는 안전장치 */
+/* 나중에 기본 패턴이 늘어도 이름만 보고 알맞은 대분류로 들어가게 하는 안전장치
+   (주간직은 대분류 밖 단독 항목이라 어느 대분류에도 넣지 않는다) */
 function basicSubOf(c) {
+  if (c.id === BASIC_PINNED_ID) return "";
   if (BASIC_SUB_BY_ID[c.id]) return BASIC_SUB_BY_ID[c.id];
   if (/2교대/.test(c.name)) return "2교대";
   if (/3교대/.test(c.name)) return "3교대";
-  return "일반 · 격일 · 1교대";
+  return "격일 · 1교대";
 }
 let compTab = "basic";            /* basic | corp */
 const compOpenSubs = new Set();   /* 펼쳐 둔 대분류 이름 */
@@ -2296,14 +2313,18 @@ function renderCompanyList(q) {
   const hit = c => !query || c.name.toLowerCase().includes(query) || c.cat.toLowerCase().includes(query) || c.desc.toLowerCase().includes(query);
   const customs = COMPANY_DB.filter(c => c.isCustom);
   const basics = COMPANY_DB.filter(c => !c.isCustom && c.cat === "기본 패턴");
+  /* 주간직(basic_5d)은 대분류에 넣지 않고 목록 맨 위 단독 항목으로 둔다 */
+  const pinned = basics.filter(c => c.id === BASIC_PINNED_ID);
+  const grouped = basics.filter(c => c.id !== BASIC_PINNED_ID);
   const corps = COMPANY_DB.filter(c => c.cat !== "기본 패턴");
   const label = txt => `<div class="cat-label">${esc(txt)}</div>`;
+  const pinHTML = list => `<div class="pin-wrap">${list.map(compItemHTML).join("")}</div>`;
   let html = "";
 
   if (query) {
     /* 검색 중 — 탭·접힘과 상관없이 기본·기업 전체에서 찾아 모두 펼쳐 보여 준다 */
-    const mHit = customs.filter(hit), bHit = basics.filter(hit), cHit = corps.filter(hit);
-    const total = mHit.length + bHit.length + cHit.length;
+    const mHit = customs.filter(hit), pHit = pinned.filter(hit), bHit = grouped.filter(hit), cHit = corps.filter(hit);
+    const total = mHit.length + pHit.length + bHit.length + cHit.length;
     if (!total) {
       html = `<div class="comp-empty">
         <p class="hint">검색 결과가 없어요. 내 교대 패턴이 목록에 없으면 직접 만들 수 있어요.</p>
@@ -2312,6 +2333,7 @@ function renderCompanyList(q) {
     } else {
       html = `<div class="res-cap">검색 결과 <b>${total}</b>개</div>`;
       if (mHit.length) html += label(`나만의 패턴 · ${mHit.length}종`) + mHit.map(compItemHTML).join("");
+      if (pHit.length) html += pinHTML(pHit);
       for (const sub of BASIC_SUB_ORDER) {
         const list = bHit.filter(c => basicSubOf(c) === sub);
         if (list.length) html += label(`${sub} · ${list.length}종`) + list.map(compItemHTML).join("");
@@ -2323,9 +2345,11 @@ function renderCompanyList(q) {
       ? label(`기업 패턴 · ${corps.length}종`) + corps.map(compItemHTML).join("")
       : `<div class="comp-empty"><p class="hint">기업 패턴이 아직 없어요.</p></div>`;
   } else {
+    /* 기본 패턴 탭 — (나만의 패턴) → 주간직 단독 → 2교대 → 3교대 → 격일 · 1교대 */
     if (customs.length) html += label(`나만의 패턴 · ${customs.length}종`) + customs.map(compItemHTML).join("");
+    if (pinned.length) html += pinHTML(pinned);
     html += BASIC_SUB_ORDER.map(sub => {
-      const list = basics.filter(c => basicSubOf(c) === sub);
+      const list = grouped.filter(c => basicSubOf(c) === sub);
       if (!list.length) return "";
       const open = compOpenSubs.has(sub);
       return `
