@@ -104,11 +104,11 @@
   }
   .guide-btn:active { transform: scale(0.97); opacity: 0.85; }
   .guide-btn span { line-height: 1.2; }
-  .guide-play {
-    width: 14px; height: 14px; border-radius: 50%; background: var(--accent);
+  .guide-ico {
+    width: 14px; height: 14px; border-radius: 50%; background: var(--accent); color: #fff;
     display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; line-height: 1;
   }
-  .guide-play svg { width: 9px; height: 9px; fill: #fff; margin-left: 1px; }
 
   /* ── 카드 ──────────────────────────────────────────────────── */
   .card {
@@ -654,85 +654,79 @@
   .modal-sheet .card-head { margin: 6px 0 10px; }
   .modal-sheet .card-head h2 { font-size: 15px; }
   .sheet-grab { width: 38px; height: 4px; border-radius: 999px; background: #E5E7EB; margin: 6px auto 4px; }
-  .guide-sheet { max-width: 460px; }
-  .guide-video-wrap {
-    background: #0B1220; border-radius: 16px; overflow: hidden;
-    display: flex; justify-content: center;
+  .guide-sheet { max-width: 480px; }
+  /* ── 초간단 사용설명서: 6단계 카드 ─────────────────────────────
+     흰 캘린더 톤 유지. 단계 번호 배지 + 실제 버튼 이름 칩으로 초보자도 바로 읽게. */
+  .sg-sub { margin: 2px 0 0; font-size: 11px; color: var(--text-2); letter-spacing: -0.02em; }
+  .sg-rail {
+    position: sticky; top: -6px; z-index: 3;
+    display: flex; align-items: center; gap: 6px;
+    margin: 0 -16px 12px; padding: 8px 16px 9px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    box-shadow: 0 6px 8px -7px rgba(17, 24, 39, 0.14);
   }
-  #guideVideo {
-    display: block; width: 100%; height: auto; max-height: 54vh;
-    object-fit: contain; background: #0B1220;
+  .sg-pill {
+    flex: 0 0 auto; width: 34px; height: 30px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
+    color: var(--text-2); font: inherit; font-size: 12.5px; font-weight: 800;
+    font-variant-numeric: tabular-nums; cursor: pointer;
   }
-  /* 사용설명서 대체 플레이어 (mp4를 재생할 수 없는 곳: 아이폰 피클 미니앱) */
-  .gf {
-    width: min(100%, calc(54vh * 9 / 16)); margin: 0 auto;
-    display: flex; flex-direction: column;
+  .sg-pill:active { transform: scale(0.96); }
+  .sg-pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sg-rail-note { margin-left: auto; font-size: 10.5px; font-weight: 700; color: var(--text-3); letter-spacing: -0.02em; white-space: nowrap; }
+  .sg-card {
+    border: 1px solid var(--border); border-radius: 16px; background: var(--surface);
+    padding: 13px 13px 12px; margin-bottom: 10px; scroll-margin-top: 52px;
   }
-  .gf-stage {
-    position: relative; width: 100%; aspect-ratio: 9 / 16;
-    background: #0B1220; overflow: hidden; cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
+  .sg-card.on { border-color: #99F6E4; }
+  .sg-top { display: flex; align-items: center; gap: 8px; }
+  .sg-num {
+    flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px;
+    display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text);
+    border: 1px solid #CCFBF1; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums;
   }
-  .gf-img {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; opacity: 0; transition: opacity .45s ease;
-    pointer-events: none; -webkit-user-select: none; user-select: none;
+  .sg-title { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; }
+  .sg-desc {
+    margin: 7px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-2);
+    letter-spacing: -0.02em; word-break: keep-all;
   }
-  .gf-img.on { opacity: 1; }
-  .gf-big {
-    position: absolute; left: 50%; top: 50%; width: 62px; height: 62px;
-    margin: -31px 0 0 -31px; border-radius: 50%;
-    background: rgba(11, 18, 32, .60); display: grid; place-items: center;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    transition: opacity .2s ease, transform .2s ease; pointer-events: none;
+  .sg-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 9px; }
+  .sg-chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 10.5px; font-weight: 700;
+    letter-spacing: -0.03em; white-space: nowrap;
   }
-  .gf-big svg { width: 22px; height: 22px; fill: #fff; margin-left: 2px; }
-  .gf.playing .gf-big { opacity: 0; transform: scale(.86); }
-  .gf-hint {
-    position: absolute; left: 0; right: 0; bottom: 14px; text-align: center;
-    font-size: 10.5px; color: rgba(255, 255, 255, .82); letter-spacing: -0.02em;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, .6); pointer-events: none; transition: opacity .2s ease;
+  .sg-chip.blue { background: #EFF6FF; border-color: #DBEAFE; color: #2563EB; }
+  .sg-chip.teal { background: #F0FDFA; border-color: #CCFBF1; color: #0D9488; }
+  .sg-chip.red { background: #FEF2F2; border-color: #FEE2E2; color: #DC2626; }
+  .sg-ar { color: var(--text-3); font-size: 10px; font-weight: 700; }
+  .sg-list { margin: 9px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .sg-list li {
+    position: relative; padding-left: 11px; font-size: 11.5px; line-height: 1.55;
+    color: var(--text-2); letter-spacing: -0.02em; word-break: keep-all;
   }
-  .gf.started .gf-hint { opacity: 0; }
-  .gf-bar {
-    display: flex; align-items: center; gap: 8px;
-    padding: 7px 2px 0;
-  }
-  .gf-time {
-    font-size: 10.5px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
-    color: rgba(255, 255, 255, .74); min-width: 27px; text-align: center;
-  }
-  .gf-track { position: relative; flex: 1; height: 20px; cursor: pointer; }
-  .gf-track::before {
-    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px;
-    border-radius: 99px; background: rgba(255, 255, 255, .30);
-  }
-  .gf-fill {
-    position: absolute; left: 0; top: 50%; height: 3px; margin-top: -1.5px; width: 0;
-    border-radius: 99px; background: #5EEAD4;
-  }
-  .gf-knob {
-    position: absolute; left: 0; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px;
-    border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
-  }
-  .guide-steps {
-    margin: 12px 0 0; padding: 0; list-style: none;
-    display: flex; flex-direction: column; gap: 7px;
-  }
-  .guide-steps li {
-    position: relative; padding-left: 10px;
-    font-size: 11.5px; line-height: 1.45; color: var(--text-2); letter-spacing: -0.02em;
-  }
-  .guide-steps li::before {
-    content: ""; position: absolute; left: 0; top: 6px;
+  .sg-list li::before {
+    content: ""; position: absolute; left: 0; top: 7px;
     width: 4px; height: 4px; border-radius: 50%; background: var(--accent);
   }
-  .guide-steps b {
-    display: inline-block; margin-right: 4px; padding: 1px 6px;
-    border-radius: 6px; background: var(--accent-soft); color: var(--accent-text);
-    font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em;
+  .sg-list b { color: var(--text); font-weight: 700; }
+  .sg-k {
+    display: inline-block; padding: 0 5px; border-radius: 5px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); font-size: 11px; font-weight: 700; line-height: 1.5;
+    letter-spacing: -0.02em;
   }
+  .sg-legend {
+    display: flex; align-items: center; gap: 6px; margin-top: 10px;
+    padding: 7px 9px; border: 1px solid #CCFBF1; border-radius: 10px;
+    background: var(--accent-soft); font-size: 11px; font-weight: 700; color: var(--accent-text);
+    letter-spacing: -0.02em;
+  }
+  .sg-legend i { width: 12px; height: 12px; border-radius: 4px; border: 1px solid #5EEAD4; background: #CCFBF1; }
+  .sg-foot { margin-top: 2px; padding: 2px 0 2px; }
+  .sg-foot .pill-btn { width: 100%; justify-content: center; padding: 11px 12px; font-size: 13px; }
   .search-inp {
     width: 100%; border: 0; background: var(--surface-2); color: var(--text);
     border-radius: 12px; padding: 11px 13px; font: inherit; font-size: 14px; margin-bottom: 4px;
@@ -965,8 +959,8 @@
       <p id="myCalSub">근무 패턴을 선택해 주세요</p>
     </div>
     <div class="appbar-side">
-      <button class="guide-btn" id="btnGuide" type="button" aria-label="초간단 사용설명서 영상 보기">
-        <span class="guide-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L18 12z"/></svg></span>
+      <button class="guide-btn" id="btnGuide" type="button" aria-label="초간단 사용설명서 열기">
+        <span class="guide-ico" aria-hidden="true">?</span>
         <span>초간단 사용설명서</span>
       </button>
       <div class="appbar-actions" id="appbarActions">
@@ -1264,23 +1258,124 @@
   </div>
 </div>
 
-<!-- 초간단 사용설명서 영상 모달 -->
+<!-- 초간단 사용설명서 — 6단계 카드형 가이드 -->
 <div class="modal-bg hide" id="guideModal">
   <div class="modal-sheet guide-sheet">
     <div class="sheet-grab"></div>
     <div class="card-head">
-      <h2>48초 초간단 사용설명서</h2>
+      <div>
+        <h2>초간단 사용설명서</h2>
+        <p class="sg-sub">1번부터 6번까지, 순서대로 따라 하면 끝나요</p>
+      </div>
       <button class="pill-btn sm" id="btnCloseGuide" type="button">닫기</button>
     </div>
-    <div class="guide-video-wrap">
-      <video id="guideVideo" src="guide.mp4" poster="guide-poster.jpg" controls playsinline preload="metadata"></video>
+
+    <div class="sg-rail" id="sgRail" role="tablist" aria-label="사용설명서 단계">
+      <button class="sg-pill on" type="button" role="tab" data-sg="0" aria-selected="true" aria-label="1단계 내 근무 설정">1</button>
+      <button class="sg-pill" type="button" role="tab" data-sg="1" aria-selected="false" aria-label="2단계 패턴 생성">2</button>
+      <button class="sg-pill" type="button" role="tab" data-sg="2" aria-selected="false" aria-label="3단계 저장과 초기화">3</button>
+      <button class="sg-pill" type="button" role="tab" data-sg="3" aria-selected="false" aria-label="4단계 근무 링크">4</button>
+      <button class="sg-pill" type="button" role="tab" data-sg="4" aria-selected="false" aria-label="5단계 그룹 근무 비교">5</button>
+      <button class="sg-pill" type="button" role="tab" data-sg="5" aria-selected="false" aria-label="6단계 여행 일정">6</button>
+      <span class="sg-rail-note">눌러서 이동</span>
     </div>
-    <ol class="guide-steps">
-      <li><b>1단계 · 내 근무</b> 근무 패턴을 고르고, 아는 첫 휴무일 하나로 내 근무표에 맞추기 (연차·대타는 톡톡)</li>
-      <li><b>2단계 · 그룹 링크</b> 내 링크 복사 → 카톡으로 보내고, 받은 링크는 친구 카드에 붙여넣고 적용</li>
-      <li><b>3단계 · 그룹표</b> 주 단위 배지로 모두의 근무를 비교, 전원 휴무는 자동 강조</li>
-      <li><b>4단계 · 여행 추천</b> 같이 쉬는 날 달력과 날짜 설정(1년치·이번 달·특정 날짜)으로 연휴 찾기</li>
-    </ol>
+
+    <article class="sg-card on" id="sgCard0" data-sg-card="0">
+      <div class="sg-top"><span class="sg-num">1</span><h3 class="sg-title">내 근무 · 기업 근무 설정</h3></div>
+      <p class="sg-desc">처음 한 번만 하면 돼요. 우리 회사 근무표와 가장 비슷한 패턴을 고르면 1년치 달력이 알아서 채워져요.</p>
+      <div class="sg-flow">
+        <span class="sg-chip blue">근무 패턴</span><span class="sg-ar">→</span>
+        <span class="sg-chip">기본 패턴</span><span class="sg-chip">기업 패턴</span><span class="sg-ar">→</span>
+        <span class="sg-chip">조 선택</span>
+      </div>
+      <ul class="sg-list">
+        <li><b>기본 패턴</b> 탭 — 맨 위 <span class="sg-k">주간직</span>을 고르거나, <span class="sg-k">2교대</span> <span class="sg-k">3교대</span> <span class="sg-k">격일 · 1교대</span>를 펼쳐 우리 근무표와 같은 패턴을 눌러요.</li>
+        <li><b>기업 패턴</b> 탭 — <span class="sg-k">삼성전자</span> <span class="sg-k">SK하이닉스</span> <span class="sg-k">CJ제일제당</span>처럼 실제 근무표가 있는 회사를 고르고, 내 조(A조·B조…)를 누르면 달력에 바로 들어와요.</li>
+        <li>날짜가 조금 안 맞으면 <span class="sg-k">첫 휴무일 설정</span>에서 내가 아는 <b>첫 휴무 날짜</b> 하나만 고르고 <span class="sg-k">맞추기</span>를 누르면 뒤 일정이 자동으로 맞춰져요.</li>
+        <li>달력 날짜를 한 번 누르면 아래 <b>톡톡 근무 입력</b>이 열려요. 근무 버튼을 누를 때마다 다음 날로 넘어가며 연차·대타를 빠르게 바꿀 수 있어요.</li>
+      </ul>
+    </article>
+
+    <article class="sg-card" id="sgCard1" data-sg-card="1">
+      <div class="sg-top"><span class="sg-num">2</span><h3 class="sg-title">내 근무가 없을 때 패턴 만들기</h3></div>
+      <p class="sg-desc">목록에 우리 회사 패턴이 없으면 직접 만들면 돼요. 만든 패턴은 '나만의 패턴'에 남아요.</p>
+      <div class="sg-flow">
+        <span class="sg-chip blue">근무 패턴</span><span class="sg-ar">→</span>
+        <span class="sg-chip">+ 패턴 생성</span><span class="sg-ar">→</span>
+        <span class="sg-chip">근무 칩</span><span class="sg-ar">→</span>
+        <span class="sg-chip teal">이 패턴 저장하고 적용</span>
+      </div>
+      <ul class="sg-list">
+        <li><span class="sg-k">근무 패턴</span> 창 오른쪽 위 <span class="sg-k">+ 패턴 생성</span>을 눌러요.</li>
+        <li><span class="sg-k">패턴 이름</span>에 우리 회사 근무 이름을 적어요. 비워 두면 근무 순서로 이름이 자동으로 붙어요.</li>
+        <li><span class="sg-k">근무 칩</span>에서 오전·오후·야간·주간·휴 같은 근무를 1일차부터 순서대로 누르면 <span class="sg-k">순환 순서</span>에 쌓이고, 옆에 며칠 순환인지 표시돼요. 잘못 눌렀으면 <span class="sg-k">마지막 칸 지우기</span>.</li>
+        <li><span class="sg-k">이 패턴 저장하고 적용</span>을 누르면 목록 맨 위 <b>나만의 패턴</b>에 등록되고 내 근무에 바로 적용돼요. 적용한 뒤 첫 휴무일만 맞추면 1년치가 계산돼요.</li>
+      </ul>
+    </article>
+
+    <article class="sg-card" id="sgCard2" data-sg-card="2">
+      <div class="sg-top"><span class="sg-num">3</span><h3 class="sg-title">근무 저장 · 초기화</h3></div>
+      <p class="sg-desc">내 근무를 한 번 저장해 두면, 일정을 이리저리 바꿔 보다가도 한 번에 되돌릴 수 있어요.</p>
+      <div class="sg-flow">
+        <span class="sg-chip teal">내 근무 저장</span><span class="sg-ar">→</span>
+        <span class="sg-chip">날짜 수정·연습</span><span class="sg-ar">→</span>
+        <span class="sg-chip red">초기화</span>
+      </div>
+      <ul class="sg-list">
+        <li>근무를 맞추거나 날짜를 고친 뒤 달력 아래 <span class="sg-k">내 근무 저장</span>을 눌러요. 저장되면 <b>저장됨 · 패턴 이름 · 저장한 날</b>이 표시돼요.</li>
+        <li>저장해 둔 뒤에는 날짜를 이리저리 바꿔 보며 연습해도 괜찮아요.</li>
+        <li>상단 빨간 <span class="sg-k">초기화</span>를 누르면 저장해 둔 내 근무로 한 번에 되돌아와요.</li>
+        <li>저장한 적이 없을 때 <span class="sg-k">초기화</span>는 톡톡으로 바꾼 날짜만 지워요.</li>
+      </ul>
+    </article>
+
+    <article class="sg-card" id="sgCard3" data-sg-card="3">
+      <div class="sg-top"><span class="sg-num">4</span><h3 class="sg-title">내 근무 링크 주고받기 · 구성원 추가</h3></div>
+      <p class="sg-desc">가족·동료와 근무 링크를 주고받으면, 한 달력에서 같이 쉬는 날을 찾을 수 있어요.</p>
+      <div class="sg-flow">
+        <span class="sg-chip teal">내 링크 복사</span><span class="sg-ar">→</span>
+        <span class="sg-chip">카톡으로 보내기</span><span class="sg-ar">→</span>
+        <span class="sg-chip">그룹 링크</span><span class="sg-ar">→</span>
+        <span class="sg-chip">인원 추가</span><span class="sg-ar">→</span>
+        <span class="sg-chip">적용</span>
+      </div>
+      <ul class="sg-list">
+        <li>상단 <span class="sg-k">내 링크 복사</span>를 누르면 내 근무 링크가 복사되고 <b>링크가 복사되었습니다</b>가 떠요. 카톡·문자에 그대로 붙여넣어 보내세요.</li>
+        <li>받은 링크는 <b>그룹 링크</b> 탭에서 <span class="sg-k">인원 추가</span>를 누른 뒤, 새 카드의 <span class="sg-k">근무 링크 붙여넣기</span> 칸에 넣고 <span class="sg-k">적용</span>을 눌러요.</li>
+        <li>링크가 들어오면 그 사람의 회사·조·근무가 카드에 바로 채워져요. 링크가 없으면 그 카드에서 근무형태를 직접 골라도 돼요.</li>
+        <li>한 그룹에 <b>최대 10명</b>까지 함께 볼 수 있어요.</li>
+      </ul>
+    </article>
+
+    <article class="sg-card" id="sgCard4" data-sg-card="4">
+      <div class="sg-top"><span class="sg-num">5</span><h3 class="sg-title">그룹 근무 비교</h3></div>
+      <p class="sg-desc">구성원들의 근무를 한 달력 위에 겹쳐 놓고, 모두 함께 쉬는 날을 색으로 찾아요.</p>
+      <ul class="sg-list">
+        <li>하단 <b>그룹표</b> 탭을 열면 구성원이 한 줄씩 나란히 놓인 달력이 보여요.</li>
+        <li>모두 쉬는 날은 민트색 <b>전원 휴무</b>로 칠해져서 한눈에 들어와요.</li>
+        <li>달력 위 <span class="sg-k">‹</span> <span class="sg-k">›</span>로 달을 넘기면 다음 달 연휴까지 미리 볼 수 있어요.</li>
+      </ul>
+      <div class="sg-legend"><i></i>전원 휴무 — 모두 같이 쉬는 날</div>
+    </article>
+
+    <article class="sg-card" id="sgCard5" data-sg-card="5">
+      <div class="sg-top"><span class="sg-num">6</span><h3 class="sg-title">여행 일정 추천 확인</h3></div>
+      <p class="sg-desc">같이 쉬는 날이 며칠 이어지는지 보고, 몇 박 며칠 여행이 가능한지 바로 정해요.</p>
+      <div class="sg-flow">
+        <span class="sg-chip teal">여행 추천</span><span class="sg-ar">→</span>
+        <span class="sg-chip">✈️ 전원휴무 날짜</span><span class="sg-chip">1명만 연차쓰면 되는날</span>
+      </div>
+      <ul class="sg-list">
+        <li><b>여행 추천</b> 탭 위의 <span class="sg-k">✈️ 전원휴무 날짜 ✨</span>를 누르면 모두 쉬는 날짜가 쭉 펼쳐져요. 이어진 날짜는 연휴 기간으로 묶여 나와요.</li>
+        <li><span class="sg-k">1명만 연차쓰면 되는날</span>은 한 사람만 연차를 내면 다 같이 쉬는 날이라, 연차 1일로 여행을 늘릴 때 좋아요.</li>
+        <li>아래 <b>같이 쉬는 날</b> 달력에서 이어진 휴무 구간을 보고 몇 박 며칠이 가능한지 정해요. <span class="sg-k">날짜 설정</span>에서 <span class="sg-k">1년치 전체</span>·<span class="sg-k">이번 달</span>·<span class="sg-k">특정 날짜 지정</span>으로 범위를 바꿀 수 있어요.</li>
+        <li>달력에서 날짜를 누르면 그날 누가 근무하고 누가 쉬는지도 볼 수 있어요.</li>
+      </ul>
+    </article>
+
+    <div class="sg-foot">
+      <button class="pill-btn primary" id="btnGuideDone" type="button">확인했어요</button>
+    </div>
   </div>
 </div>
 
@@ -3208,196 +3303,71 @@ document.querySelectorAll("#rangePresets .pre").forEach(b => {
 document.getElementById("rngStart").onchange = computeYearStats;
 document.getElementById("rngEnd").onchange = computeYearStats;
 
-// 초간단 사용설명서 모달
-// · guide.mp4를 재생할 수 있는 곳(웹·앱)은 그대로 <video>로 재생
-// · 재생할 수 없는 곳(아이폰 피클 미니앱 — mp4 업로드 불가 / data:video 미지원)은
-//   같은 모달 안에서 guide-audio.mp3 + guide-frames/*.jpg 슬라이드 플레이어로 자동 전환
+// 초간단 사용설명서 — 6단계 카드형 가이드 (1~6번 스텝 탭 + 위아래 스크롤)
 const _guideModal = document.getElementById("guideModal");
-const _guideVideo = document.getElementById("guideVideo");
+const _guideSheet = _guideModal ? _guideModal.querySelector(".guide-sheet") : null;
+const _sgCards = _guideModal ? Array.prototype.slice.call(_guideModal.querySelectorAll("[data-sg-card]")) : [];
+const _sgPills = _guideModal ? Array.prototype.slice.call(_guideModal.querySelectorAll("[data-sg]")) : [];
+let _sgJumping = false;
 
-const GUIDE_SCENES = [0.0, 3.496, 6.784, 10.168, 13.912, 19.048, 21.928, 25.144, 28.84, 32.56, 36.112, 39.256, 43.024];
-const GUIDE_TOTAL = 48.264;
-let _guideMode = null;   // "video" | "slide"
-let _gf = null;
-
-function guideTimeText(sec) {
-  sec = Math.max(0, Math.floor(sec || 0));
-  const m = Math.floor(sec / 60), s = sec % 60;
-  return m + ":" + (s < 10 ? "0" : "") + s;
-}
-
-function guideSceneAt(t) {
-  let i = 0;
-  for (let k = 0; k < GUIDE_SCENES.length; k++) { if (t >= GUIDE_SCENES[k] - 0.02) i = k; }
-  return i;
-}
-
-function paintGuide() {
-  const g = _gf;
-  if (!g) return;
-  const dur = (g.audio.duration && isFinite(g.audio.duration)) ? g.audio.duration : GUIDE_TOTAL;
-  const t = g.audio.currentTime || 0;
-  const r = Math.max(0, Math.min(1, t / dur));
-  g.fill.style.width = (r * 100).toFixed(2) + "%";
-  g.knob.style.left = (r * 100).toFixed(2) + "%";
-  g.cur.textContent = guideTimeText(t);
-  g.dur.textContent = guideTimeText(dur);
-  const i = guideSceneAt(t);
-  if (i !== g.idx) {
-    g.imgs[g.idx].classList.remove("on");
-    g.imgs[i].classList.add("on");
-    g.idx = i;
-  }
-}
-
-function guideTick() {
-  if (!_gf || !_gf.playing) return;
-  paintGuide();
-  _gf.raf = requestAnimationFrame(guideTick);
-}
-
-function setGuidePlaying(on) {
-  const g = _gf;
-  if (!g) return;
-  if (on) {
-    g.playing = true;
-    g.box.classList.add("playing", "started");
-    g.raf = requestAnimationFrame(guideTick);
-  } else {
-    g.playing = false;
-    g.box.classList.remove("playing");
-    if (g.raf) { cancelAnimationFrame(g.raf); g.raf = 0; }
-    try { g.audio.pause(); } catch (e) {}
-    paintGuide();
-  }
-}
-
-function guidePlaySlides() {
-  const g = _gf;
-  if (!g) return;
-  paintGuide();
-  let p = null;
-  try { p = g.audio.play(); } catch (e) { p = null; }
-  if (p && p.then) {
-    // 자동재생이 막히면(첫 탭이 없을 때) 멈춘 채로 두고 가운데 버튼을 한 번 누르면 재생된다
-    p.then(function () { setGuidePlaying(true); }).catch(function () { setGuidePlaying(false); });
-  } else {
-    setGuidePlaying(!g.audio.paused);
-  }
-}
-
-function toggleGuideSlides() {
-  const g = _gf;
-  if (!g) return;
-  if (g.playing) { setGuidePlaying(false); return; }
-  if (g.audio.ended) { try { g.audio.currentTime = 0; } catch (e) {} }
-  guidePlaySlides();
-}
-
-function buildGuideSlidePlayer() {
-  if (_gf) return _gf;
-  const wrap = _guideVideo.parentNode;
-  try { _guideVideo.pause(); } catch (e) {}
-  _guideVideo.style.display = "none";
-
-  const box = document.createElement("div");
-  box.className = "gf";
-  let html = '<div class="gf-stage" id="gfStage" role="button" tabindex="0" aria-label="사용설명서 재생 또는 일시정지">';
-  for (let i = 0; i < GUIDE_SCENES.length; i++) {
-    const n = (i < 9 ? "0" : "") + (i + 1);
-    html += '<img class="gf-img' + (i === 0 ? " on" : "") + '" src="guide-frames/f' + n + '.jpg" alt="" draggable="false">';
-  }
-  html += '<div class="gf-big" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 6.4v11.2L18 12z"/></svg></div>';
-  html += '<div class="gf-hint">화면을 눌러 재생</div>';
-  html += '</div>';
-  html += '<div class="gf-bar">' +
-          '<span class="gf-time" id="gfCur">0:00</span>' +
-          '<div class="gf-track" id="gfTrack" role="slider" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
-          '<div class="gf-fill" id="gfFill"></div><div class="gf-knob" id="gfKnob"></div></div>' +
-          '<span class="gf-time" id="gfDur">' + guideTimeText(GUIDE_TOTAL) + '</span>' +
-          '</div>';
-  html += '<audio id="gfAudio" src="guide-audio.mp3" preload="auto"></audio>';
-  box.innerHTML = html;
-  wrap.appendChild(box);
-
-  _gf = {
-    box: box,
-    stage: box.querySelector("#gfStage"),
-    imgs: box.querySelectorAll(".gf-img"),
-    audio: box.querySelector("#gfAudio"),
-    track: box.querySelector("#gfTrack"),
-    fill: box.querySelector("#gfFill"),
-    knob: box.querySelector("#gfKnob"),
-    cur: box.querySelector("#gfCur"),
-    dur: box.querySelector("#gfDur"),
-    idx: 0, playing: false, raf: 0
-  };
-
-  const g = _gf;
-  g.stage.addEventListener("click", function () { toggleGuideSlides(); });
-  g.stage.addEventListener("keydown", function (e) {
-    if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleGuideSlides(); }
+function sgSetActive(i) {
+  _sgPills.forEach(function (p, k) {
+    const on = k === i;
+    p.classList.toggle("on", on);
+    p.setAttribute("aria-selected", on ? "true" : "false");
   });
-  g.track.addEventListener("click", function (e) {
-    const r = g.track.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1)));
-    const dur = (g.audio.duration && isFinite(g.audio.duration)) ? g.audio.duration : GUIDE_TOTAL;
-    try { g.audio.currentTime = ratio * dur; } catch (err) {}
-    g.box.classList.add("started");
-    paintGuide();
-  });
-  g.audio.addEventListener("timeupdate", paintGuide);
-  g.audio.addEventListener("loadedmetadata", paintGuide);
-  g.audio.addEventListener("ended", function () { setGuidePlaying(false); });
-  paintGuide();
-  return g;
+  _sgCards.forEach(function (c, k) { c.classList.toggle("on", k === i); });
 }
-
-function showGuideSlides(autoplay) {
-  const g = buildGuideSlidePlayer();
-  if (autoplay) {
-    const dur = (g.audio.duration && isFinite(g.audio.duration)) ? g.audio.duration : GUIDE_TOTAL;
-    if (g.audio.ended || (g.audio.currentTime || 0) >= dur - 0.2) {
-      try { g.audio.currentTime = 0; } catch (e) {}
-      paintGuide();
-    }
-    guidePlaySlides();
+function sgScrollToCard(i) {
+  const c = _sgCards[i];
+  if (!c || !_guideSheet) return;
+  const top = i === 0 ? 0
+    : c.getBoundingClientRect().top - _guideSheet.getBoundingClientRect().top + _guideSheet.scrollTop - 50;
+  _sgJumping = true;
+  try { _guideSheet.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); }
+  catch (e) { _guideSheet.scrollTop = Math.max(0, top); }
+  setTimeout(function () { _sgJumping = false; }, 900);
+}
+function sgSyncFromScroll() {
+  if (!_guideSheet || _sgJumping) return;
+  /* 맨 아래까지 내려갔으면 마지막 단계를 켠다 (카드 높이가 짧아 끝까지 못 올라가는 경우) */
+  if (_guideSheet.scrollTop + _guideSheet.clientHeight >= _guideSheet.scrollHeight - 6) {
+    sgSetActive(_sgCards.length - 1);
+    return;
   }
+  const line = _guideSheet.getBoundingClientRect().top + 62;
+  let idx = 0;
+  _sgCards.forEach(function (c, k) { if (c.getBoundingClientRect().top <= line) idx = k; });
+  sgSetActive(idx);
 }
-
-// 영상을 쓸 수 있는 환경인지 미리 판별 (탭 순간에 바로 재생하기 위해)
-_guideVideo.addEventListener("loadedmetadata", function () { if (!_guideMode) _guideMode = "video"; });
-_guideVideo.addEventListener("canplay", function () { if (!_guideMode) _guideMode = "video"; });
-_guideVideo.addEventListener("error", function () {
-  _guideMode = "slide";
-  if (!_guideModal.classList.contains("hide")) showGuideSlides(true);
+_sgPills.forEach(function (p, k) {
+  p.onclick = function () { sgSetActive(k); sgScrollToCard(k); };
 });
-setTimeout(function () {
-  if (_guideMode) return;
-  if (_guideVideo.error) _guideMode = "slide";
-  else if (_guideVideo.readyState >= 1) _guideMode = "video";
-}, 1500);
+if (_guideSheet) {
+  _guideSheet.addEventListener("scroll", function () {
+    if (window.requestAnimationFrame) requestAnimationFrame(sgSyncFromScroll);
+    else sgSyncFromScroll();
+  }, { passive: true });
+}
 
 function openGuideModal() {
+  if (!_guideModal) return;
   _guideModal.classList.remove("hide");
-  if (_guideMode === "slide" || _guideVideo.error) { showGuideSlides(true); return; }
-  try {
-    _guideVideo.currentTime = 0;
-    const p = _guideVideo.play();
-    if (p && p.catch) p.catch(function () {});
-  } catch (e) {}
+  if (_guideSheet) _guideSheet.scrollTop = 0;
+  sgSetActive(0);
 }
-
 function closeGuideModal() {
-  try { _guideVideo.pause(); } catch (e) {}
-  setGuidePlaying(false);
-  if (_gf) { try { _gf.audio.currentTime = 0; } catch (e) {} paintGuide(); }
+  if (!_guideModal) return;
   _guideModal.classList.add("hide");
 }
 
 document.getElementById("btnGuide").onclick = openGuideModal;
 document.getElementById("btnCloseGuide").onclick = closeGuideModal;
+document.getElementById("btnGuideDone").onclick = closeGuideModal;
 _guideModal.addEventListener("click", function (e) { if (e.target === _guideModal) closeGuideModal(); });
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && _guideModal && !_guideModal.classList.contains("hide")) closeGuideModal();
+});
 
 document.getElementById("myFirstOffDate").value = firstOffYMD(members[0]) || toYMD(new Date());
 /* 특정 날짜 지정 기본값: 오늘 ~ 3개월 뒤 */
