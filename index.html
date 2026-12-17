@@ -881,13 +881,9 @@
 
   .pmr-desc { margin: 0 0 10px; font-size: 11px; color: var(--text-2); line-height: 1.5; letter-spacing: -0.02em; word-break: keep-all; }
   .pmr-desc b { color: var(--accent-text); font-weight: 800; }
-  .pmr-card { padding: 9px 11px; border-radius: 12px; background: var(--accent-soft); }
-  .pmr-card.empty { background: var(--surface-2); }
-  .pmr-row { display: flex; gap: 8px; align-items: baseline; font-size: 11.5px; letter-spacing: -0.02em; }
-  .pmr-row + .pmr-row { margin-top: 4px; }
-  .pmr-k { flex: 0 0 56px; font-size: 10.5px; font-weight: 700; color: var(--accent-text); opacity: 0.72; }
-  .pmr-v { flex: 1; min-width: 0; font-weight: 800; color: var(--accent-text); word-break: break-all; }
-  .pmr-warn { font-size: 11px; font-weight: 700; color: var(--text-3); line-height: 1.5; letter-spacing: -0.02em; }
+  .myr-tap .panel-label:first-child { margin-top: 10px; }
+  .myr-tap-hint { font-size: 10.5px; color: var(--text-3); font-weight: 600; letter-spacing: -0.02em; }
+  .myr-len { font-size: 11px; color: var(--text-3); font-weight: 700; }
   .pmr-field { margin-top: 10px; }
   .pmr-field label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; color: var(--text-2); letter-spacing: -0.02em; }
   .pmr-field .input { width: 100%; }
@@ -1095,16 +1091,14 @@
     <div class="myrep-card" id="myReportCard">
       <div class="myrep-head">
         <span class="myrep-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.6 13.4"/><path d="M21 3l-6.6 18-3.8-7.6L3 9.6z"/></svg></span>
-        <p class="myrep-guide">내 근무를 설정한 뒤 근무를 제보해 주세요~!</p>
+        <p class="myrep-guide">근무 칩을 톡톡 눌러 순환 순서를 쌓고 제보해 주세요~!</p>
       </div>
       <button class="myrep-btn" id="btnMyReport" type="button" aria-expanded="false" aria-controls="myReportPanel">
         <span>내 근무 제보하기</span>
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="myrep-panel hide" id="myReportPanel">
-        <p class="pmr-desc">지금 설정된 <b>내 근무</b>를 그대로 담아 보냅니다. 검수 후 <b>기업 패턴</b>으로 정리해, 같은 회사 교대 근무자도 바로 쓸 수 있게 할게요.</p>
-        <p class="myr-warn" id="myrWarn"><b>사내 시스템 캡처본이나 대외비·사내 기밀은 제보하지 마세요.</b> 파일·사진은 받지 않고, 근무가 어떻게 도는지 적은 일반적인 근무 주기 텍스트만 받습니다.</p>
-        <div class="pmr-card empty" id="pmrCard"></div>
+        <p class="pmr-desc">근무 칩을 <b>톡톡</b> 눌러 순환 순서를 쌓으면, 쌓은 내용을 그대로 담아 보냅니다. 검수 후 <b>기업 패턴</b>으로 정리해, 같은 회사 교대 근무자도 바로 쓸 수 있게 할게요.</p>
         <div class="pmr-field">
           <label for="myrCompany">회사명 / 업종 (선택)</label>
           <input class="input" type="text" id="myrCompany" placeholder="예: 삼성전자, SK하이닉스, 병원, 철강" autocomplete="off" />
@@ -1113,6 +1107,18 @@
           <label for="myrMemo">조 정보 / 추가 메모 (선택)</label>
           <input class="input" type="text" id="myrMemo" placeholder="예: 4조 3교대 A~D조, 교대 시간" autocomplete="off" />
         </div>
+        <!-- 톡톡근무 — 근무 칩을 누르면 1일차부터 순환 순서로 쌓인다 ('+ 패턴 생성'과 같은 칩 UI) -->
+        <div class="myr-tap">
+          <div class="panel-label"><span>톡톡근무</span><span class="myr-tap-hint">근무 칩을 누르면 아래 순서에 쌓여요</span></div>
+          <div class="pm-chip-grid" id="myrPalette"></div>
+          <div class="panel-label"><span>순환 순서</span><span class="myr-len" id="myrLen">0일</span></div>
+          <div class="pm-seq" id="myrSeqBox"></div>
+          <div class="pm-acts">
+            <button class="pill-btn sm" id="btnMyrUndo" type="button" disabled>마지막 칸 지우기</button>
+            <button class="pill-btn sm" id="btnMyrClear" type="button" disabled>전체 비우기</button>
+          </div>
+        </div>
+        <p class="myr-warn" id="myrWarn"><b>사내 시스템 캡처본이나 대외비·사내 기밀은 제보하지 마세요.</b> 파일·사진은 받지 않고, 근무가 어떻게 도는지 적은 일반적인 근무 주기 텍스트만 받습니다.</p>
         <div class="myr-consent" id="myrConsentBox">
           <div class="myr-consent-head"><span class="myr-consent-tag">필수</span><span>보내기 전에 꼭 확인해 주세요</span></div>
           <label class="myr-check" for="myrConsent1">
@@ -1134,7 +1140,7 @@
             <li><b>언제든 선택</b> — 제보는 필수가 아니에요. 동의하지 않으면 아무것도 전송되지 않습니다.</li>
           </ul>
         </div>
-        <p class="myr-req hide" id="myrReq">필수 동의 2개에 체크하면 제보할 수 있어요</p>
+        <p class="myr-req hide" id="myrReq">톡톡근무를 1일 이상 쌓고 필수 동의 2개에 체크하면 보낼 수 있어요</p>
         <button class="pill-btn primary pmr-send" id="btnPmReportSend" type="button" disabled>제보 보내기</button>
         <div class="pmr-done hide" id="pmrDone">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg>
@@ -2707,8 +2713,8 @@ function savePatternFromMaker() {
     : `'${name}' 패턴을 저장하고 적용했어요`);
 }
 /* ── 내 근무 제보하기 (내 근무 화면 · '내 근무 저장' 카드 아래) ─────────
-   지금 달력에 설정된 내 근무(패턴·조·첫 휴무일·톡톡 수정)를 그대로 담아 Google Form으로 보낸다.
-   개인정보·영업비밀 관련 필수 동의 2개를 체크해야만 전송할 수 있다.
+   '톡톡근무' 근무 칩으로 1일차부터 쌓은 순환 순서 + 회사명·메모를 Google Form으로 보낸다.
+   순환 순서 1일 이상 + 개인정보·영업비밀 관련 필수 동의 2개를 체크해야만 전송할 수 있다.
    네트워크가 막힌 곳(미니앱 화면·오프라인)에서는 복사 + 채팅 전달로 대체한다. */
 const PM_REPORT_ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLSfVjD4c_w65Lbixf7G82kVsTnS4E7vySKOpTqmXMKD5pbAE9w/formResponse";
 const PM_REPORT_ENTRY = {
@@ -2718,105 +2724,104 @@ const PM_REPORT_ENTRY = {
   memo: "entry.1552908987"
 };
 const PM_REPORT_HAS_CHAT = false;
+/* 제보 패널의 '톡톡근무' 칩 — '+ 패턴 생성' 모달과 같은 칩을 쓴다 (사용자가 추가한 근무형태 포함) */
+const MYR_BASE_CHIPS = ["오전","오후","야간","주간","석간","주","야","비","휴","근","당","교","연차","당직","D","S","G","E","N"];
+let myrSeq = [];
 let pmReportSending = false;
 let pmReportSentKey = "";
-/* 지금 달력에 설정된 '내 근무' 요약 — 제보 미리보기의 재료 */
-function myWorkSummaryForReport() {
-  const me = (typeof members !== "undefined" && members[0]) || {};
-  const patStr = (me.pat || "").trim();
-  const arr = patStr ? parsePattern(patStr) : [];
-  const overrides = (me.overrides && typeof me.overrides === "object") ? Object.keys(me.overrides).sort() : [];
-  const hasWork = !!((me.companyId || me.companyName) && arr.length);
+function myrChipCodes() {
+  const out = MYR_BASE_CHIPS.slice();
+  (Array.isArray(shiftTypes) ? shiftTypes : []).forEach(t => {
+    const code = (t && t.code ? String(t.code) : "").trim();
+    if (code && !out.some(x => x === code)) out.push(code);
+  });
+  return out;
+}
+/* 톡톡근무로 쌓은 순환 순서 — 제보 페이로드의 재료 */
+function pmReportDraft() {
+  const companyEl = document.getElementById("myrCompany");
+  const memoEl = document.getElementById("myrMemo");
+  const seq = myrSeq.slice();
+  const days = seq.length;
+  const summary = days ? runSummaryOf(seq) : "";
+  const company = ((companyEl && companyEl.value) || "").trim();
+  const memo = ((memoEl && memoEl.value) || "").trim();
   return {
-    ready: hasWork,
-    name: (me.companyName || "").trim(),
-    team: (me.team || "").trim(),
-    days: arr.length,
-    seq: arr.length ? runSummaryOf(arr) : "",
-    firstOff: hasWork ? (reportNextOffYMD(me) || "") : "",
-    overrides: overrides,
-    overrideText: overrides.slice(0, 4).map(k => `${k.slice(5)} ${me.overrides[k]}`).join(", ")
+    ready: days > 0,
+    days: days,
+    summary: summary,
+    seqText: days ? `${seq.join("-")} (${days}일 순환)` : "",
+    name: company ? `${company} 제보 패턴` : (days ? `톡톡 제보 (${summary} · ${days}일)` : ""),
+    company: company,
+    memo: memo
   };
-}
-/* 오늘 이후 첫 휴무일 — 톡톡 수정까지 반영해 달력과 같은 값을 쓴다 */
-function reportNextOffYMD(member) {
-  try {
-    const base = new Date();
-    for (let i = 0; i < 400; i++) {
-      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
-      if (getShiftFor(member, d).off) return toYMD(d);
-    }
-  } catch (_) {}
-  return "";
-}
-/* 2026-12-20 → 2026.12.20(일) */
-function reportYmdLabel(ymd) {
-  if (!ymd) return "";
-  const d = parseYMD(ymd);
-  return `${ymd.replace(/-/g, ".")}(${WD_KO[d.getDay()]})`;
 }
 function isReportConsented() {
   const a = document.getElementById("myrConsent1");
   const b = document.getElementById("myrConsent2");
   return !!(a && a.checked && b && b.checked);
 }
-function pmReportDraft() {
-  const w = myWorkSummaryForReport();
-  const companyEl = document.getElementById("myrCompany");
-  const memoEl = document.getElementById("myrMemo");
-  const seqLines = [];
-  if (w.seq) seqLines.push(`${w.seq} (${w.days}일 순환)`);
-  if (w.team) seqLines.push(`조: ${w.team}`);
-  if (w.firstOff) seqLines.push(`첫 휴무일: ${reportYmdLabel(w.firstOff)}`);
-  if (w.overrides.length) seqLines.push(`톡톡 수정 ${w.overrides.length}일 (${w.overrideText}${w.overrides.length > 4 ? " 외" : ""})`);
-  return {
-    ready: w.ready && !!w.seq,
-    name: w.name,
-    team: w.team,
-    seq: seqLines.join(" / "),
-    days: w.days,
-    company: ((companyEl && companyEl.value) || "").trim(),
-    memo: ((memoEl && memoEl.value) || "").trim(),
-    work: w
-  };
-}
 function pmReportKey(d) {
-  return [d.name, d.seq, d.company, d.memo].join("|");
+  return [d.company, d.seqText, d.memo].join("|");
 }
 function pmReportText(d) {
   const lines = [
     "[교대일정 매처 · 내 근무 제보]",
-    `패턴 이름: ${d.name || "내 근무"}`,
-    `근무 순환 순서: ${d.seq}`
+    `패턴 이름: ${d.name || "톡톡 제보"}`,
+    `톡톡근무 순환 순서: ${d.seqText}`
   ];
   if (d.company) lines.push(`회사명 / 업종: ${d.company}`);
   if (d.memo) lines.push(`조 정보 / 메모: ${d.memo}`);
   lines.push("[동의] 개인정보·영업비밀 미포함 및 익명 '기업 패턴' 반영에 동의함");
   return lines.join("\n");
 }
-function renderPmReportPreview() {
-  const card = document.getElementById("pmrCard");
-  if (!card) return;
-  const d = pmReportDraft();
-  const w = d.work;
-  card.classList.toggle("empty", !d.ready);
-  if (!d.ready) {
-    card.innerHTML = `<div class="pmr-warn">먼저 달력이나 상단 <b>'근무 패턴'</b>에서 내 근무를 설정해 주세요. 설정한 근무가 그대로 담겨요.</div>`;
-  } else {
-    const rows = [];
-    rows.push(`<div class="pmr-row"><span class="pmr-k">패턴</span><span class="pmr-v">${esc(w.name || "내 근무")}${w.team ? ` · ${esc(w.team)}` : ""}</span></div>`);
-    if (w.seq) rows.push(`<div class="pmr-row"><span class="pmr-k">순환</span><span class="pmr-v">${esc(w.seq)} · ${w.days}일</span></div>`);
-    if (w.firstOff) rows.push(`<div class="pmr-row"><span class="pmr-k">첫 휴무일</span><span class="pmr-v">${esc(reportYmdLabel(w.firstOff))}</span></div>`);
-    if (w.overrides.length) rows.push(`<div class="pmr-row"><span class="pmr-k">톡톡 수정</span><span class="pmr-v">${w.overrides.length}일${w.overrideText ? ` (${esc(w.overrideText)}${w.overrides.length > 4 ? " 외" : ""})` : ""}</span></div>`);
-    card.innerHTML = rows.join("");
+/* 톡톡근무 칩 팔레트 + 순환 순서 박스 */
+function renderMyrSeq() {
+  const pal = document.getElementById("myrPalette");
+  if (pal) {
+    pal.innerHTML = myrChipCodes().map(code => {
+      const bg = pmChipColor(code);
+      return `<button class="pm-add" type="button" data-myr-add="${esc(code)}" style="background:${bg};color:${shiftTextColor(bg)}">${esc(code)}</button>`;
+    }).join("");
+    pal.querySelectorAll("[data-myr-add]").forEach(b => {
+      b.onclick = () => { myrSeq.push(b.dataset.myrAdd); renderPmReportPreview(); };
+    });
   }
-  const send = document.getElementById("btnPmReportSend");
-  const req = document.getElementById("myrReq");
+  const box = document.getElementById("myrSeqBox");
+  if (box) {
+    box.classList.toggle("has", myrSeq.length > 0);
+    box.innerHTML = myrSeq.length
+      ? myrSeq.map((code, i) => {
+          const bg = pmChipColor(code);
+          return `<button class="pm-cell" type="button" data-myr-rm="${i}" aria-label="${i + 1}일차 ${esc(code)} 빼기">
+            <span class="pm-d">${i + 1}일</span>
+            <span class="pm-code" style="background:${bg};color:${shiftTextColor(bg)}">${esc(code)}</span>
+          </button>`;
+        }).join("")
+      : `<span class="pm-empty">근무 칩을 눌러 1일차부터 순서를 쌓아 보세요.<br>예: 주 · 주 · 야 · 야 · 비 · 휴 → 6일마다 반복</span>`;
+    box.querySelectorAll("[data-myr-rm]").forEach(b => {
+      b.onclick = () => { myrSeq.splice(Number(b.dataset.myrRm), 1); renderPmReportPreview(); };
+    });
+  }
+  const lenEl = document.getElementById("myrLen");
+  if (lenEl) lenEl.textContent = myrSeq.length ? `${myrSeq.length}일 순환` : "0일";
+  const undo = document.getElementById("btnMyrUndo");
+  if (undo) undo.disabled = !myrSeq.length;
+  const clr = document.getElementById("btnMyrClear");
+  if (clr) clr.disabled = !myrSeq.length;
+}
+/* 버튼 활성 조건: 톡톡근무 1일 이상 + 필수 동의 2개 */
+function renderPmReportPreview() {
+  renderMyrSeq();
+  const d = pmReportDraft();
   const ok = isReportConsented();
-  if (req) req.classList.toggle("hide", ok || !d.ready);
+  const canSend = d.ready && ok;
+  const req = document.getElementById("myrReq");
+  if (req) req.classList.toggle("hide", canSend);
+  const send = document.getElementById("btnPmReportSend");
   if (send) {
-    const same = d.ready && pmReportSentKey === pmReportKey(d);
-    send.disabled = !d.ready || !ok || pmReportSending || same;
+    const same = canSend && pmReportSentKey === pmReportKey(d);
+    send.disabled = !canSend || pmReportSending || same;
     send.textContent = pmReportSending ? "보내는 중…" : (same ? "이미 보낸 제보예요" : "제보 보내기");
   }
 }
@@ -2838,14 +2843,14 @@ function savePmReportPending(d) {
   try {
     localStorage.setItem("pmReportPending", JSON.stringify({
       at: new Date().toISOString(), name: d.name, company: d.company, memo: d.memo,
-      seq: d.seq, days: d.days, text: pmReportText(d)
+      seq: d.seqText, days: d.days, summary: d.summary, text: pmReportText(d)
     }));
   } catch (_) {}
 }
 async function sendPmReport() {
   if (pmReportSending) return;
   const d = pmReportDraft();
-  if (!d.ready) return showToast("먼저 내 근무를 설정해 주세요");
+  if (!d.ready) return showToast("톡톡근무를 1일 이상 쌓아 주세요");
   if (!isReportConsented()) return showToast("필수 동의 2개에 체크해 주세요");
   const key = pmReportKey(d);
   if (pmReportSentKey === key) return showToast("이미 보낸 제보예요");
@@ -2857,8 +2862,8 @@ async function sendPmReport() {
     .filter(Boolean).join(" · ");
   const fd = new FormData();
   fd.append(PM_REPORT_ENTRY.company, d.company);
-  fd.append(PM_REPORT_ENTRY.name, d.name || "내 근무");
-  fd.append(PM_REPORT_ENTRY.seq, d.seq);
+  fd.append(PM_REPORT_ENTRY.name, d.name || "톡톡 제보");
+  fd.append(PM_REPORT_ENTRY.seq, d.seqText);
   fd.append(PM_REPORT_ENTRY.memo, memoWithConsent);
   let ok = false;
   const ctrl = typeof AbortController === "function" ? new AbortController() : null;
@@ -3049,7 +3054,7 @@ function showToast(msg) {
 }
 function refreshAll() {
   computeYearStats(); renderCalendar(); renderMyCalendar(); renderGroupCalendar();
-  /* 제보 패널이 열려 있으면 '내 근무' 요약을 지금 값으로 다시 그린다 */
+  /* 제보 패널이 열려 있으면 톡톡근무 순환 순서와 전송 버튼 상태를 다시 그린다 */
   const repPanel = document.getElementById("myReportPanel");
   if (repPanel && !repPanel.classList.contains("hide") && typeof renderPmReportPreview === "function") renderPmReportPreview();
 }
@@ -3577,6 +3582,9 @@ document.getElementById("btnPmSave").onclick = () => savePatternFromMaker();
 /* 내 근무 제보하기 — 내 근무 화면 카드 */
 document.getElementById("btnMyReport").onclick = () => toggleMyReport();
 document.getElementById("btnPmReportSend").onclick = () => sendPmReport();
+document.getElementById("btnMyrUndo").onclick = () => { if (myrSeq.length) { myrSeq.pop(); renderPmReportPreview(); } };
+document.getElementById("btnMyrClear").onclick = () => { if (myrSeq.length) { myrSeq = []; renderPmReportPreview(); } };
+renderPmReportPreview();
 ["myrCompany", "myrMemo"].forEach(id => {
   const el = document.getElementById(id);
   if (el) el.addEventListener("input", renderPmReportPreview);
