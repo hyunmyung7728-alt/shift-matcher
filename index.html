@@ -879,21 +879,6 @@
   .pm-preview b { font-weight: 800; }
   .pm-save { width: 100%; justify-content: center; margin-top: 10px; padding: 11px 14px; font-size: 13px; }
 
-  /* ── 내 패턴 · 우리 회사 제보하기 (패턴 저장 버튼 아래 보조 동작) ──── */
-  .pm-report { margin-top: 9px; }
-  .pm-report-toggle {
-    width: 100%; display: flex; align-items: center; gap: 7px;
-    padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px;
-    background: var(--surface); color: var(--accent-text);
-    font: inherit; font-size: 12px; font-weight: 700; letter-spacing: -0.02em;
-    text-align: left; cursor: pointer;
-  }
-  .pm-report-toggle:active { background: var(--accent-soft); }
-  .pm-report-toggle .ic { width: 15px; height: 15px; flex: 0 0 auto; color: var(--accent); }
-  .pm-report-toggle .chev { width: 14px; height: 14px; flex: 0 0 auto; margin-left: auto; color: var(--text-3); transition: transform 0.18s; }
-  .pm-report-toggle[aria-expanded="true"] { border-color: #CCFBF1; background: #FBFEFD; }
-  .pm-report-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
-  .pm-report-panel { margin-top: 8px; padding: 12px; border: 1px solid #CCFBF1; border-radius: 14px; background: #FBFEFD; }
   .pmr-desc { margin: 0 0 10px; font-size: 11px; color: var(--text-2); line-height: 1.5; letter-spacing: -0.02em; word-break: keep-all; }
   .pmr-desc b { color: var(--accent-text); font-weight: 800; }
   .pmr-card { padding: 9px 11px; border-radius: 12px; background: var(--accent-soft); }
@@ -925,6 +910,78 @@
     padding: 10px 14px; border: 1px solid var(--accent); border-radius: 12px;
     background: var(--surface); color: var(--accent-text); text-decoration: none;
     font-size: 12px; font-weight: 800; letter-spacing: -0.02em;
+  }
+
+  /* ── 내 근무 제보하기 (내 근무 화면 · '내 근무 저장' 카드 아래) ───── */
+  .myrep-card {
+    margin: 0 0 12px; padding: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    box-shadow: var(--shadow);
+  }
+  .myrep-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+  .myrep-ico {
+    flex: 0 0 auto; width: 26px; height: 26px; border-radius: 9px;
+    background: var(--accent-soft); color: var(--accent); display: grid; place-items: center;
+  }
+  .myrep-ico svg { width: 15px; height: 15px; }
+  .myrep-guide {
+    margin: 0; padding-top: 3px; font-size: 12px; font-weight: 700; color: var(--text-2);
+    line-height: 1.45; letter-spacing: -0.02em; word-break: keep-all;
+  }
+  .myrep-btn {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 11px 14px; border: 1px solid #CCFBF1; border-radius: 12px;
+    background: var(--accent-soft); color: var(--accent-text);
+    font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .myrep-btn:active { transform: scale(0.99); }
+  .myrep-btn .ic { width: 15px; height: 15px; flex: 0 0 auto; color: var(--accent); }
+  .myrep-btn .chev { width: 14px; height: 14px; flex: 0 0 auto; color: var(--accent); transition: transform 0.18s; }
+  .myrep-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .myrep-panel { margin-top: 10px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .pmr-send:disabled { opacity: 0.42; cursor: not-allowed; }
+  .myr-consent {
+    margin-top: 12px; padding: 10px 11px; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--surface-2);
+  }
+  .myr-consent-head {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 4px;
+    font-size: 10.5px; font-weight: 800; color: var(--text-2); letter-spacing: -0.02em;
+  }
+  .myr-consent-tag {
+    background: #FEF2F2; color: var(--danger); border-radius: 6px;
+    padding: 1px 6px; font-size: 9.5px; font-weight: 800; line-height: 1.5;
+  }
+  .myr-check { display: flex; align-items: flex-start; gap: 7px; padding: 7px 0; cursor: pointer; }
+  .myr-check + .myr-check { border-top: 1px solid var(--border); }
+  .myr-check input {
+    flex: 0 0 auto; width: 16px; height: 16px; margin: 1px 0 0;
+    accent-color: var(--accent); cursor: pointer;
+  }
+  .myr-check span {
+    flex: 1; min-width: 0; font-size: 10.5px; font-weight: 600; color: var(--text-2);
+    line-height: 1.55; letter-spacing: -0.02em; word-break: keep-all;
+  }
+  .myr-check span b { color: var(--text); font-weight: 800; }
+  .myr-check span a { color: var(--accent-text); font-weight: 800; text-decoration: underline; }
+  .myr-more {
+    width: 100%; display: flex; align-items: center; gap: 6px; margin-top: 4px;
+    padding: 7px 8px; border: 0; border-radius: 9px; background: transparent;
+    color: var(--accent-text); font: inherit; font-size: 10.5px; font-weight: 800;
+    letter-spacing: -0.02em; text-align: left; cursor: pointer;
+  }
+  .myr-more .chev { width: 12px; height: 12px; margin-left: auto; transition: transform 0.18s; }
+  .myr-more[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .myr-law { margin: 2px 0 0; padding: 0 0 0 15px; display: grid; gap: 4px; }
+  .myr-law li {
+    font-size: 10px; font-weight: 600; color: var(--text-3);
+    line-height: 1.55; letter-spacing: -0.02em; word-break: keep-all;
+  }
+  .myr-law li b { color: var(--text-2); font-weight: 800; }
+  .myr-req {
+    margin: 9px 0 0; font-size: 10px; font-weight: 700; color: var(--text-3);
+    text-align: center; letter-spacing: -0.02em;
   }
 
   /* ── 토스트 ────────────────────────────────────────────────── */
@@ -1011,6 +1068,62 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5h9.6l3.4 3.4v11.6H5.5z"/><path d="M8.8 4.5v4.6h6V4.5"/><path d="M8.8 14.4h6.4"/></svg>
         <span>내 근무 저장</span>
       </button>
+    </div>
+
+    <!-- 내 근무 제보하기 — '내 근무 저장' 카드 바로 아래 -->
+    <div class="myrep-card" id="myReportCard">
+      <div class="myrep-head">
+        <span class="myrep-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.6 13.4"/><path d="M21 3l-6.6 18-3.8-7.6L3 9.6z"/></svg></span>
+        <p class="myrep-guide">내 근무를 설정한 뒤 근무를 제보해 주세요~!</p>
+      </div>
+      <button class="myrep-btn" id="btnMyReport" type="button" aria-expanded="false" aria-controls="myReportPanel">
+        <span>내 근무 제보하기</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="myrep-panel hide" id="myReportPanel">
+        <p class="pmr-desc">지금 설정된 <b>내 근무</b>를 그대로 담아 보냅니다. 검수 후 <b>기업 패턴</b>으로 정리해, 같은 회사 교대 근무자도 바로 쓸 수 있게 할게요.</p>
+        <div class="pmr-card empty" id="pmrCard"></div>
+        <div class="pmr-field">
+          <label for="myrCompany">회사명 / 업종 (선택)</label>
+          <input class="input" type="text" id="myrCompany" placeholder="예: 삼성전자, SK하이닉스, 병원, 철강" autocomplete="off" />
+        </div>
+        <div class="pmr-field">
+          <label for="myrMemo">조 정보 / 추가 메모 (선택)</label>
+          <input class="input" type="text" id="myrMemo" placeholder="예: 4조 3교대 A~D조, 교대 시간" autocomplete="off" />
+        </div>
+        <div class="myr-consent" id="myrConsentBox">
+          <div class="myr-consent-head"><span class="myr-consent-tag">필수</span><span>보내기 전에 꼭 확인해 주세요</span></div>
+          <label class="myr-check" for="myrConsent1">
+            <input type="checkbox" id="myrConsent1" />
+            <span>[필수] 제보하는 근무 패턴은 <b>개인 식별 정보(이름·사번·연락처 등)</b>와 <b>회사의 영업비밀·대외비 원본 자료</b>를 포함하지 않으며, 검수 후 서비스의 <b>'기업 패턴'</b> 목록에 <b>익명으로 반영</b>되는 것에 동의합니다.</span>
+          </label>
+          <label class="myr-check" for="myrConsent2">
+            <input type="checkbox" id="myrConsent2" />
+            <span>[필수] 제보 내용(패턴 이름·순환 순서·회사명·메모)이 <b>Google Forms(Google LLC)</b>로 전송·보관되는 것과 <a href="https://hyunmyung7728-alt.github.io/shift-matcher/privacy-policy.html" target="_blank" rel="noopener">개인정보처리방침</a>의 <b>'패턴 제보(선택)'</b> 항목을 확인했으며 이에 동의합니다.</span>
+          </label>
+          <button class="myr-more" id="btnMyrMore" type="button" aria-expanded="false" aria-controls="myrLawBox">
+            <span>법적으로 문제되지 않게 보내는 법</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <ul class="myr-law hide" id="myrLawBox">
+            <li><b>개인정보</b> — 이름·사번·연락처·주민번호는 적지 마세요. 근무가 어떻게 도는지만 보내면 됩니다.</li>
+            <li><b>영업비밀·대외비</b> — 사내 근무표 원본 파일·사진, 보안 서약 대상 자료는 보내지 마세요.</li>
+            <li><b>익명 반영</b> — 받은 제보는 회사명·순환 순서만 '기업 패턴'으로 정리되고, 보낸 사람은 표시되지 않아요.</li>
+            <li><b>언제든 선택</b> — 제보는 필수가 아니에요. 동의하지 않으면 아무것도 전송되지 않습니다.</li>
+          </ul>
+        </div>
+        <p class="myr-req hide" id="myrReq">필수 동의 2개에 체크하면 제보할 수 있어요</p>
+        <button class="pill-btn primary pmr-send" id="btnPmReportSend" type="button" disabled>제보 보내기</button>
+        <div class="pmr-done hide" id="pmrDone">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg>
+          <span>제보해 주셔서 감사합니다! 검토 후 반영할게요.</span>
+        </div>
+        <div class="pmr-fallback hide" id="pmrFallback">
+          <p>전송이 막혀 <b>제보 내용을 복사</b>해 두었어요. 아래 내용을 그대로 붙여넣어 보내 주세요.</p>
+          <textarea id="pmrFallbackText" readonly aria-label="복사한 제보 내용"></textarea>
+          <button class="pill-btn sm" id="btnPmrCopy" type="button" style="width:100%;justify-content:center;margin-top:7px">다시 복사하기</button>
+        </div>
+      </div>
     </div>
 
     <div class="list-card">
@@ -1226,38 +1339,6 @@
       <div class="pm-preview" id="pmPreview">아직 쌓은 근무가 없어요</div>
       <p class="hint">저장하면 목록 맨 위 '나만의 패턴'에 남고, 저장할 때마다 내 근무에 바로 적용돼요. 적용 뒤에 <strong>첫 휴무일</strong>만 맞추면 1년치 달력이 자동으로 계산돼요.</p>
       <button class="pill-btn primary pm-save" id="btnPmSave" type="button">이 패턴 저장하고 적용</button>
-      <!-- 내 패턴 · 우리 회사 제보하기 — 저장 버튼 바로 아래 보조 동작 -->
-      <div class="pm-report">
-        <button class="pm-report-toggle" id="btnPmReport" type="button" aria-expanded="false" aria-controls="pmReportPanel">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.6 13.4"/><path d="M21 3l-6.6 18-3.8-7.6L3 9.6z"/></svg>
-          <span>내 패턴 · 우리 회사 제보하기</span>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div class="pm-report-panel hide" id="pmReportPanel">
-          <p class="pmr-desc">우리 회사의 교대 순서를 알려 주시면 <b>기업 패턴</b>으로 정리해, 같은 회사 교대 근무자도 바로 쓸 수 있게 할게요.</p>
-          <div class="pmr-card" id="pmrCard"></div>
-          <div class="pmr-field">
-            <label for="pmrCompany">회사명 / 업종 (선택)</label>
-            <input class="input" type="text" id="pmrCompany" placeholder="예: 삼성전자, SK하이닉스, 병원, 철강" autocomplete="off" />
-          </div>
-          <div class="pmr-field">
-            <label for="pmrMemo">조 정보 / 메모 (선택)</label>
-            <input class="input" type="text" id="pmrMemo" placeholder="예: 4조 3교대 A~D조, 교대 시간" autocomplete="off" />
-          </div>
-          <p class="pmr-note">보내주신 패턴은 검토 후 '기업 패턴' 목록에 추가됩니다. 개인정보는 수집하지 않습니다.</p>
-          <button class="pill-btn primary pmr-send" id="btnPmReportSend" type="button">제보 보내기</button>
-          <div class="pmr-done hide" id="pmrDone">
-            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 7"/></svg>
-            <span>제보해 주셔서 감사합니다! 검토 후 반영할게요.</span>
-          </div>
-          <div class="pmr-fallback hide" id="pmrFallback">
-            <p>전송이 막혀 <b>제보 내용을 복사</b>해 두었어요. 아래 내용을 그대로 붙여넣어 보내 주세요.</p>
-            <textarea id="pmrFallbackText" readonly aria-label="복사한 제보 내용"></textarea>
-            <button class="pill-btn sm" id="btnPmrCopy" type="button" style="width:100%;justify-content:center;margin-top:7px">다시 복사하기</button>
-            
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </div>
@@ -2597,8 +2678,9 @@ function savePatternFromMaker() {
     ? `'${name}' 패턴을 저장했어요 · 첫 휴무일을 맞춰보세요`
     : `'${name}' 패턴을 저장하고 적용했어요`);
 }
-/* ── 내 패턴 · 우리 회사 제보하기 ────────────────────────────────
-   패턴 생성 화면에서 지금 쌓은 순환 순서를 그대로 담아 Google Form으로 보낸다.
+/* ── 내 근무 제보하기 (내 근무 화면 · '내 근무 저장' 카드 아래) ─────────
+   지금 달력에 설정된 내 근무(패턴·조·첫 휴무일·톡톡 수정)를 그대로 담아 Google Form으로 보낸다.
+   개인정보·영업비밀 관련 필수 동의 2개를 체크해야만 전송할 수 있다.
    네트워크가 막힌 곳(미니앱 화면·오프라인)에서는 복사 + 채팅 전달로 대체한다. */
 const PM_REPORT_ENDPOINT = "https://docs.google.com/forms/d/e/1FAIpQLSfVjD4c_w65Lbixf7G82kVsTnS4E7vySKOpTqmXMKD5pbAE9w/formResponse";
 const PM_REPORT_ENTRY = {
@@ -2610,17 +2692,53 @@ const PM_REPORT_ENTRY = {
 const PM_REPORT_HAS_CHAT = false;
 let pmReportSending = false;
 let pmReportSentKey = "";
-function pmReportDraft() {
-  const nameEl = document.getElementById("pmName");
-  const companyEl = document.getElementById("pmrCompany");
-  const memoEl = document.getElementById("pmrMemo");
-  const typed = ((nameEl && nameEl.value) || "").trim();
+/* 지금 달력에 설정된 '내 근무' 요약 — 제보 미리보기의 재료 */
+function myWorkSummaryForReport() {
+  const me = (typeof members !== "undefined" && members[0]) || {};
+  const patStr = (me.pat || "").trim();
+  const arr = patStr ? parsePattern(patStr) : [];
+  const overrides = (me.overrides && typeof me.overrides === "object") ? Object.keys(me.overrides).sort() : [];
+  const hasWork = !!((me.companyId || me.companyName) && arr.length);
   return {
-    name: typed || (pmSeq.length ? `나의 패턴 (${runSummaryOf(pmSeq)})` : ""),
-    seq: pmSeq.join("-"),
-    days: pmSeq.length,
+    ready: hasWork,
+    name: (me.companyName || "").trim(),
+    team: (me.team || "").trim(),
+    days: arr.length,
+    seq: arr.length ? runSummaryOf(arr) : "",
+    firstOff: hasWork ? (firstOffYMD(me) || "") : "",
+    overrides: overrides,
+    overrideText: overrides.slice(0, 4).map(k => `${k.slice(5)} ${me.overrides[k]}`).join(", ")
+  };
+}
+/* 2026-12-20 → 2026.12.20(일) */
+function reportYmdLabel(ymd) {
+  if (!ymd) return "";
+  const d = parseYMD(ymd);
+  return `${ymd.replace(/-/g, ".")}(${WD_KO[d.getDay()]})`;
+}
+function isReportConsented() {
+  const a = document.getElementById("myrConsent1");
+  const b = document.getElementById("myrConsent2");
+  return !!(a && a.checked && b && b.checked);
+}
+function pmReportDraft() {
+  const w = myWorkSummaryForReport();
+  const companyEl = document.getElementById("myrCompany");
+  const memoEl = document.getElementById("myrMemo");
+  const seqLines = [];
+  if (w.seq) seqLines.push(`${w.seq} (${w.days}일 순환)`);
+  if (w.team) seqLines.push(`조: ${w.team}`);
+  if (w.firstOff) seqLines.push(`첫 휴무일: ${reportYmdLabel(w.firstOff)}`);
+  if (w.overrides.length) seqLines.push(`톡톡 수정 ${w.overrides.length}일 (${w.overrideText}${w.overrides.length > 4 ? " 외" : ""})`);
+  return {
+    ready: w.ready && !!w.seq,
+    name: w.name,
+    team: w.team,
+    seq: seqLines.join(" / "),
+    days: w.days,
     company: ((companyEl && companyEl.value) || "").trim(),
-    memo: ((memoEl && memoEl.value) || "").trim()
+    memo: ((memoEl && memoEl.value) || "").trim(),
+    work: w
   };
 }
 function pmReportKey(d) {
@@ -2628,42 +2746,54 @@ function pmReportKey(d) {
 }
 function pmReportText(d) {
   const lines = [
-    "[교대일정 매처 · 근무 패턴 제보]",
-    `패턴 이름: ${d.name}`,
-    `근무 순환 순서: ${d.seq} (${d.days}일 순환)`
+    "[교대일정 매처 · 내 근무 제보]",
+    `패턴 이름: ${d.name || "내 근무"}`,
+    `근무 순환 순서: ${d.seq}`
   ];
   if (d.company) lines.push(`회사명 / 업종: ${d.company}`);
   if (d.memo) lines.push(`조 정보 / 메모: ${d.memo}`);
+  lines.push("[동의] 개인정보·영업비밀 미포함 및 익명 '기업 패턴' 반영에 동의함");
   return lines.join("\n");
 }
 function renderPmReportPreview() {
   const card = document.getElementById("pmrCard");
   if (!card) return;
   const d = pmReportDraft();
-  const ready = pmSeq.length > 0;
-  card.classList.toggle("empty", !ready);
-  card.innerHTML = ready
-    ? `<div class="pmr-row"><span class="pmr-k">패턴 이름</span><span class="pmr-v">${esc(d.name)}</span></div>`
-      + `<div class="pmr-row"><span class="pmr-k">순환 순서</span><span class="pmr-v">${esc(d.seq)} (${d.days}일 순환)</span></div>`
-    : `<div class="pmr-warn">먼저 위 근무 칩으로 순환 순서를 1일 이상 쌓아 주세요.</div>`;
+  const w = d.work;
+  card.classList.toggle("empty", !d.ready);
+  if (!d.ready) {
+    card.innerHTML = `<div class="pmr-warn">먼저 달력이나 상단 <b>'근무 패턴'</b>에서 내 근무를 설정해 주세요. 설정한 근무가 그대로 담겨요.</div>`;
+  } else {
+    const rows = [];
+    rows.push(`<div class="pmr-row"><span class="pmr-k">패턴</span><span class="pmr-v">${esc(w.name || "내 근무")}${w.team ? ` · ${esc(w.team)}` : ""}</span></div>`);
+    if (w.seq) rows.push(`<div class="pmr-row"><span class="pmr-k">순환</span><span class="pmr-v">${esc(w.seq)} · ${w.days}일</span></div>`);
+    if (w.firstOff) rows.push(`<div class="pmr-row"><span class="pmr-k">첫 휴무일</span><span class="pmr-v">${esc(reportYmdLabel(w.firstOff))}</span></div>`);
+    if (w.overrides.length) rows.push(`<div class="pmr-row"><span class="pmr-k">톡톡 수정</span><span class="pmr-v">${w.overrides.length}일${w.overrideText ? ` (${esc(w.overrideText)}${w.overrides.length > 4 ? " 외" : ""})` : ""}</span></div>`);
+    card.innerHTML = rows.join("");
+  }
   const send = document.getElementById("btnPmReportSend");
+  const req = document.getElementById("myrReq");
+  const ok = isReportConsented();
+  if (req) req.classList.toggle("hide", ok || !d.ready);
   if (send) {
-    const same = ready && pmReportSentKey === pmReportKey(d);
-    send.disabled = !ready || pmReportSending || same;
+    const same = d.ready && pmReportSentKey === pmReportKey(d);
+    send.disabled = !d.ready || !ok || pmReportSending || same;
     send.textContent = pmReportSending ? "보내는 중…" : (same ? "이미 보낸 제보예요" : "제보 보내기");
   }
 }
-function togglePmReport(force) {
-  const panel = document.getElementById("pmReportPanel");
-  const btn = document.getElementById("btnPmReport");
+function toggleMyReport(force) {
+  const panel = document.getElementById("myReportPanel");
+  const btn = document.getElementById("btnMyReport");
   if (!panel || !btn) return;
   const open = typeof force === "boolean" ? force : panel.classList.contains("hide");
   panel.classList.toggle("hide", !open);
   btn.setAttribute("aria-expanded", open ? "true" : "false");
   if (!open) return;
   renderPmReportPreview();
-  const sheet = document.querySelector("#compModal .modal-sheet");
-  if (sheet) setTimeout(() => { sheet.scrollTop = sheet.scrollHeight; }, 60);
+  const card = document.getElementById("myReportCard");
+  if (card && card.scrollIntoView) {
+    setTimeout(() => { try { card.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }, 90);
+  }
 }
 function savePmReportPending(d) {
   try {
@@ -2675,17 +2805,22 @@ function savePmReportPending(d) {
 }
 async function sendPmReport() {
   if (pmReportSending) return;
-  if (!pmSeq.length) return showToast("먼저 위 근무 칩으로 순환 순서를 1일 이상 쌓아 주세요");
   const d = pmReportDraft();
+  if (!d.ready) return showToast("먼저 내 근무를 설정해 주세요");
+  if (!isReportConsented()) return showToast("필수 동의 2개에 체크해 주세요");
   const key = pmReportKey(d);
   if (pmReportSentKey === key) return showToast("이미 보낸 제보예요");
   pmReportSending = true;
   renderPmReportPreview();
+  const now = new Date();
+  const stamp = `${toYMD(now).replace(/-/g, ".")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const memoWithConsent = [d.memo, `[동의] 개인정보·영업비밀 미포함 · 익명 '기업 패턴' 반영 동의 (${stamp})`]
+    .filter(Boolean).join(" · ");
   const fd = new FormData();
   fd.append(PM_REPORT_ENTRY.company, d.company);
-  fd.append(PM_REPORT_ENTRY.name, d.name);
-  fd.append(PM_REPORT_ENTRY.seq, `${d.seq} (${d.days}일 순환)`);
-  fd.append(PM_REPORT_ENTRY.memo, d.memo);
+  fd.append(PM_REPORT_ENTRY.name, d.name || "내 근무");
+  fd.append(PM_REPORT_ENTRY.seq, d.seq);
+  fd.append(PM_REPORT_ENTRY.memo, memoWithConsent);
   let ok = false;
   const ctrl = typeof AbortController === "function" ? new AbortController() : null;
   const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 10000);
@@ -2875,6 +3010,9 @@ function showToast(msg) {
 }
 function refreshAll() {
   computeYearStats(); renderCalendar(); renderMyCalendar(); renderGroupCalendar();
+  /* 제보 패널이 열려 있으면 '내 근무' 요약을 지금 값으로 다시 그린다 */
+  const repPanel = document.getElementById("myReportPanel");
+  if (repPanel && !repPanel.classList.contains("hide") && typeof renderPmReportPreview === "function") renderPmReportPreview();
 }
 
 let myYear = 2026, myMonth = 11;
@@ -3397,18 +3535,31 @@ document.getElementById("btnPatternBack").onclick = () => { showCompStep(1); ren
 document.getElementById("btnPmUndo").onclick = () => { if (pmSeq.length) { pmSeq.pop(); renderPatternMaker(); } };
 document.getElementById("btnPmClear").onclick = () => { pmSeq = []; renderPatternMaker(); };
 document.getElementById("btnPmSave").onclick = () => savePatternFromMaker();
-/* 내 패턴 · 우리 회사 제보하기 */
-document.getElementById("btnPmReport").onclick = () => togglePmReport();
+/* 내 근무 제보하기 — 내 근무 화면 카드 */
+document.getElementById("btnMyReport").onclick = () => toggleMyReport();
 document.getElementById("btnPmReportSend").onclick = () => sendPmReport();
-document.getElementById("pmName").oninput = () => renderPmReportPreview();
-document.getElementById("pmrCompany").oninput = () => renderPmReportPreview();
-document.getElementById("pmrMemo").oninput = () => renderPmReportPreview();
+["myrCompany", "myrMemo"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("input", renderPmReportPreview);
+});
+["myrConsent1", "myrConsent2"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) { el.addEventListener("change", renderPmReportPreview); el.addEventListener("input", renderPmReportPreview); }
+});
 document.getElementById("btnPmrCopy").onclick = () => {
   const ta = document.getElementById("pmrFallbackText");
   copyTextToClipboard(ta ? ta.value : "");
   showToast("제보 내용을 복사했어요");
 };
 (function () {
+  const more = document.getElementById("btnMyrMore");
+  if (more) more.addEventListener("click", () => {
+    const box = document.getElementById("myrLawBox");
+    if (!box) return;
+    const open = box.classList.contains("hide");
+    box.classList.toggle("hide", !open);
+    more.setAttribute("aria-expanded", open ? "true" : "false");
+  });
   const chat = document.getElementById("pmrChatLink");
   if (chat) chat.addEventListener("click", () => savePmReportPending(pmReportDraft()));
 })();
