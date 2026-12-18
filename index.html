@@ -64,18 +64,27 @@
     margin: 2px 0 0; font-size: 11.5px; color: var(--text-2);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  /* 아래 줄: 액션 버튼 4개(초기화 · 저장 복귀 · 근무 패턴 · 내 링크 복사)가
-     폭을 똑같이 나눠 한 줄에 놓인다 — 390px에서도 줄바꿈·넘침 없음 */
+  /* 아래 줄: 액션 버튼 4개(전체 초기화 · 저장된 근무로 복귀 · 근무 패턴 · 내 링크 복사)가
+     폭을 똑같이 나눠 한 줄에 놓인다 — 320~430px에서도 잘림·넘침 없음
+     '저장된 근무로 복귀'는 두 줄(저장된 근무로 / 복귀)로 접혀 높이를 맞춘다 */
   .appbar-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .act-btn {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
     min-width: 0; white-space: nowrap;
     border: 0; background: transparent; color: var(--text-2);
-    font: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -0.02em;
+    font: inherit; font-size: clamp(10px, 2.95vw, 11.5px); font-weight: 700; letter-spacing: -0.02em;
+    line-height: 1.18;
     padding: 6px 4px; border-radius: 12px; cursor: pointer;
     transition: transform 0.1s ease, opacity 0.15s ease;
   }
-  .act-btn svg { width: 19px; height: 19px; stroke-width: 2; }
+  .act-btn svg { width: 19px; height: 19px; stroke-width: 2; flex: 0 0 auto; }
+  .act-btn > span { display: block; text-align: center; }
+  /* 두 줄 라벨은 띄어쓰기 자리에서만 접힌다 — 좁은 폭에서도 단어가 잘리지 않게 */
+  .act-btn > span.act-lbl-wrap { white-space: normal; word-break: keep-all; }
+  @media (max-width: 340px) {
+    .appbar-actions { gap: 4px; }
+    .act-btn { padding: 6px 2px; }
+  }
   .act-btn:active { transform: scale(0.96); opacity: 0.85; }
   #btnMyResetOverrides { color: #DC2626; background: #FEF2F2; }
   #btnMyRestoreSaved { color: #7C3AED; background: #F5F3FF; }
@@ -688,7 +697,7 @@
     flex: 0 1 auto; text-align: center; font-size: 10.5px; font-weight: 800; line-height: 1.4;
     color: #1D4ED8; letter-spacing: -0.02em; word-break: keep-all;
   }
-  /* ── 초기화 확인 모달 ──────────────────────────────────────── */
+  /* ── 전체 초기화 확인 모달 ─────────────────────────────────── */
   .confirm-sheet { max-width: 360px; padding: 6px 18px calc(18px + var(--safe-bottom)); text-align: center; }
   .cf-ico {
     width: 44px; height: 44px; border-radius: 50%; margin: 8px auto 10px;
@@ -817,7 +826,7 @@
   .switch[aria-checked="true"] { background: var(--accent); }
   .switch[aria-checked="true"]::after { transform: translateX(18px); }
 
-  /* ── 내 근무 저장 (기준 근무를 저장해 두고 초기화 때 되돌린다) ── */
+  /* ── 내 근무 저장 (기준 근무를 저장해 두고 '저장된 근무로 복귀'로 되돌린다) ── */
   .save-strip {
     display: flex; align-items: center; gap: 8px;
     margin: 0 0 12px; padding: 8px 10px 8px 12px;
@@ -1070,7 +1079,7 @@
   /* 긴 안내는 잘리지 않게 두 줄까지 펼친다 */
   .toast.long {
     white-space: normal; text-align: center; border-radius: 14px; line-height: 1.45;
-    max-width: min(320px, calc(100% - 32px));
+    max-width: min(320px, calc(100% - 32px)); word-break: keep-all;
   }
 
   /* ── 하단 고정 탭바 ────────────────────────────────────────── */
@@ -1108,8 +1117,8 @@
       </button>
     </div>
     <div class="appbar-actions" id="appbarActions">
-      <button class="act-btn" id="btnMyResetOverrides" type="button" aria-label="내 근무 초기화" title="저장된 근무와 톡톡 변경을 지우고 고른 패턴 상태로 돌려놓아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5a7.5 7.5 0 1 1 1.9 6.6"/><path d="M4 5.2v5.3h5.3"/></svg><span>초기화</span></button>
-      <button class="act-btn" id="btnMyRestoreSaved" type="button" aria-label="저장된 근무로 복귀" title="마지막에 저장한 내 근무로 복귀해요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4.3h4.3"/><path d="M12 8.2v4.3l2.9 1.7"/></svg><span>저장 복귀</span></button>
+      <button class="act-btn" id="btnMyResetOverrides" type="button" aria-label="전체 초기화" title="저장된 근무·톡톡 변경·주요 일정 메모를 모두 지우고 고른 패턴 상태로 돌려놓아요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5a7.5 7.5 0 1 1 1.9 6.6"/><path d="M4 5.2v5.3h5.3"/></svg><span>전체 초기화</span></button>
+      <button class="act-btn" id="btnMyRestoreSaved" type="button" aria-label="저장된 근무로 복귀" title="마지막에 저장한 내 근무로 복귀해요"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4.3h4.3"/><path d="M12 8.2v4.3l2.9 1.7"/></svg><span class="act-lbl-wrap">저장된 근무로 복귀</span></button>
       <button class="act-btn" id="btnMyPickComp" type="button" aria-label="근무 패턴 선택"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20.5h15"/><path d="M6.5 20.5V5A1.5 1.5 0 0 1 8 3.5h5A1.5 1.5 0 0 1 14.5 5v15.5"/><path d="M14.5 10.5h3A1.5 1.5 0 0 1 19 12v8.5"/><path d="M9.5 7.5h2M9.5 11h2M9.5 14.5h2"/></svg><span>근무 패턴</span></button>
       <button class="act-btn" id="btnShare" type="button" aria-label="내 링크 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 14.4a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14.4 9.6a4 4 0 0 0-5.7 0l-2.3 2.3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg><span>내 링크 복사</span></button>
     </div>
@@ -1502,7 +1511,7 @@
               <span class="ga-way-for">주간직 · 2교대 · 3교대</span>
             </div>
             <p class="ga-way-desc"><b>근무 패턴</b> → <b>기본 패턴</b> 탭에서 주간직·2교대·3교대를 고르고, <b>첫 휴무일</b> 하나만 맞추면 1년치 달력이 자동으로 채워져요.</p>
-            <img class="ga-shot" src="guide-1a.png" width="808" height="1378" alt="근무 패턴 버튼을 누르고 기본 패턴 탭에서 주간직·2교대·3교대를 고른 뒤, 첫 휴무일을 맞추는 화면" loading="lazy" decoding="async" />
+            <img class="ga-shot" src="guide-1a.png" width="808" height="1400" alt="근무 패턴 버튼을 누르고 기본 패턴 탭에서 주간직·2교대·3교대를 고른 뒤, 첫 휴무일을 맞추는 화면" loading="lazy" decoding="async" />
             <p class="ga-way-finish">기본 패턴을 고르셨다면 여기서 끝!</p>
           </div>
 
@@ -1544,12 +1553,12 @@
       <section class="ga" data-ga="3">
         <button class="ga-head" id="gaHead3" type="button" aria-expanded="false" aria-controls="gaBody3">
           <span class="ga-num">4</span>
-          <span class="ga-title">근무 저장 · 초기화</span>
+          <span class="ga-title">근무 저장 · 전체 초기화</span>
           <svg class="ga-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>
         </button>
         <div class="ga-body" id="gaBody3" role="region" aria-labelledby="gaHead3">
-          <p class="ga-desc">근무를 맞추고 메모를 적은 뒤 <b>내 근무 저장</b>을 눌러 두면, 이리저리 바꿔 보다가 상단 <b>저장 복귀</b>로 되돌릴 수 있어요. <b>초기화</b>는 저장된 근무 · 톡톡 변경 · 주요 일정 메모를 모두 지우고 고른 패턴 상태로 돌려놓아요.</p>
-          <img class="ga-shot" src="guide-3.png" width="808" height="600" alt="달력 아래 내 근무 저장 버튼과 저장됨 표시, 상단 저장 복귀 버튼 위치를 표시한 화면" loading="lazy" decoding="async" />
+          <p class="ga-desc">근무를 맞추고 메모를 적은 뒤 <b>내 근무 저장</b>을 눌러 두면, 이리저리 바꿔 보다가 상단 <b>저장된 근무로 복귀</b>로 되돌릴 수 있어요. <b>전체 초기화</b>는 저장된 근무 · 톡톡 변경 · 주요 일정 메모를 모두 지우고 고른 패턴 상태로 돌려놓아요.</p>
+          <img class="ga-shot" src="guide-3.png" width="808" height="622" alt="달력 아래 내 근무 저장 버튼과 저장됨 표시, 상단 저장된 근무로 복귀 버튼 위치를 표시한 화면" loading="lazy" decoding="async" />
         </div>
       </section>
       <section class="ga" data-ga="4">
@@ -1560,7 +1569,7 @@
         </button>
         <div class="ga-body" id="gaBody4" role="region" aria-labelledby="gaHead4">
           <p class="ga-desc"><b>내 링크 복사</b>로 내 근무 링크를 보내고, 받은 링크는 <b>그룹 링크</b> 탭에서 <b>인원 추가</b> → 붙여넣기 → <b>적용</b>이면 끝나요. 링크에는 근무표만 담기고 주요 일정 메모는 담기지 않아요.</p>
-          <img class="ga-shot" src="guide-4.png" width="808" height="1548" alt="내 링크 복사 버튼, 그룹 링크 탭, 인원 추가 버튼, 근무 링크 붙여넣기와 적용 버튼 위치를 표시한 화면" loading="lazy" decoding="async" />
+          <img class="ga-shot" src="guide-4.png" width="808" height="1570" alt="내 링크 복사 버튼, 그룹 링크 탭, 인원 추가 버튼, 근무 링크 붙여넣기와 적용 버튼 위치를 표시한 화면" loading="lazy" decoding="async" />
         </div>
       </section>
       <section class="ga" data-ga="5">
@@ -1622,7 +1631,7 @@
         <span class="dsh-sec-title"><svg class="dsh-memo-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5h3.6l9.3-9.3a2.4 2.4 0 0 0-3.4-3.4L4.7 16.1l-.2 3.4Z"/><path d="m13.6 8.4 2 2"/></svg>주요 일정 메모</span>
         <span class="dsh-sec-hint">이 날짜에만 저장 · 앱 안에만 보관</span>
       </div>
-      <input class="input dsh-memo-input" type="text" id="dayMemoInput" maxlength="60" placeholder="예: 치과 예약, 은우 생일, 야간 근무 후 휴무" autocomplete="off" aria-label="주요 일정 메모" />
+      <input class="input dsh-memo-input" type="text" id="dayMemoInput" maxlength="60" placeholder="예: 치과 예약, 가족 외식, 야간 근무 후 휴무" autocomplete="off" aria-label="주요 일정 메모" />
       <div class="dsh-memo-acts">
         <button class="pill-btn primary dsh-memo-save" id="btnDayMemoSave" type="button">메모 저장</button>
         <button class="pill-btn dsh-memo-del" id="btnDayMemoDelete" type="button" disabled>메모 삭제</button>
@@ -1631,19 +1640,19 @@
   </div>
 </div>
 
-<!-- 초기화 확인 모달 — 되돌릴 수 없는 초기화라 앱 안 확인 창을 먼저 띄운다 -->
+<!-- 전체 초기화 확인 모달 — 되돌릴 수 없는 초기화라 앱 안 확인 창을 먼저 띄운다 -->
 <div class="modal-bg hide" id="resetConfirmModal" role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle" aria-describedby="resetConfirmDesc">
   <div class="modal-sheet confirm-sheet">
     <div class="sheet-grab"></div>
     <div class="cf-body">
       <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5a7.5 7.5 0 1 1 1.9 6.6"/><path d="M4 5.2v5.3h5.3"/></svg></span>
-      <h2 id="resetConfirmTitle">내 근무를 초기화할까요?</h2>
-      <p class="cf-lead">저장된 근무가 모두 사라집니다</p>
+      <h2 id="resetConfirmTitle">전체 초기화할까요?</h2>
+      <p class="cf-lead">저장된 근무와 메모가 모두 사라집니다</p>
       <p class="cf-sub" id="resetConfirmDesc">저장해 둔 내 근무 · 톡톡으로 바꾼 날짜 · 주요 일정 메모가 모두 지워지고,<br />지금 설정된 기본 패턴 · 기업 근무 패턴 상태로 돌아가요.</p>
     </div>
     <div class="cf-acts">
       <button class="pill-btn cf-btn" id="btnResetCancel" type="button">취소</button>
-      <button class="pill-btn cf-btn danger" id="btnResetConfirm" type="button">초기화</button>
+      <button class="pill-btn cf-btn danger" id="btnResetConfirm" type="button">전체 초기화</button>
     </div>
   </div>
 </div>
@@ -3714,9 +3723,9 @@ function setMyTapPanel(open) {
 }
 document.getElementById("btnToggleTapInput").onclick = () => setMyTapPanel(!myTapPanelOpen);
 document.getElementById("btnMyTapClose").onclick = () => setMyTapPanel(false);
-/* ── 내 근무 저장 · 초기화하면 저장한 근무로 복원 ───────────────────
+/* ── 내 근무 저장 · 저장된 근무로 복귀 · 전체 초기화 ───────────────────
    '내 근무 저장'을 누르면 지금 내 근무(회사·조·패턴·기준일·톡톡 변경)를 통째로 저장해 두고,
-   '초기화'를 누르면 그 저장본으로 되돌아간다. 저장본이 없을 때는 예전처럼 톡톡 변경만 지운다. */
+   '저장된 근무로 복귀'를 누르면 그 저장본으로 되돌아간다. */
 function loadSavedMyWork() {
   try {
     const raw = localStorage.getItem(SAVED_MY_WORK_KEY);
@@ -3748,7 +3757,7 @@ function saveMyWork() {
   if (cp) snap.pattern = cp;
   try { localStorage.setItem(SAVED_MY_WORK_KEY, JSON.stringify(snap)); } catch (e) {}
   updateMySaveStatus();
-  showToast("내 근무를 저장했어요! '저장 복귀'로 이 근무에 돌아올 수 있어요");
+  showToast("내 근무를 저장했어요! '저장된 근무로 복귀'로 이 근무에 돌아올 수 있어요");
 }
 function restoreMyWork(snap) {
   const me = members[0];
@@ -3786,7 +3795,7 @@ function updateMySaveStatus() {
   }
   if (!txt) return;
   if (!snap) {
-    txt.innerHTML = `아직 저장한 기준 근무가 없어요<span class="ss-sub">저장해 두면 '저장 복귀'로 되돌릴 수 있어요</span>`;
+    txt.innerHTML = `아직 저장한 기준 근무가 없어요<span class="ss-sub">저장해 두면 '저장된 근무로 복귀'로 되돌릴 수 있어요</span>`;
     return;
   }
   const m = snap.member || {};
@@ -3798,7 +3807,7 @@ function updateMySaveStatus() {
   txt.innerHTML = `저장됨 · ${esc(label)}<span class="ss-sub">${esc(at)}${cnt ? ` · 톡톡 ${cnt}일 포함` : ""}${memoCnt ? ` · 메모 ${memoCnt}일 포함` : ""}</span>`;
 }
 document.getElementById("btnMySaveWork").onclick = () => saveMyWork();
-/* 초기화 — 확인 창에서 '초기화'를 누르면 저장된 근무와 톡톡 변경(overrides)을 모두 지우고,
+/* 전체 초기화 — 확인 창에서 '전체 초기화'를 누르면 저장된 근무와 톡톡 변경(overrides)을 모두 지우고,
    지금 설정된 기본 패턴 · 기업 근무 패턴의 처음 상태(패턴·조·기준일)로 돌아간다. */
 function resetMyWorkToPattern() {
   const me = members[0];
@@ -3835,11 +3844,11 @@ document.getElementById("btnResetCancel").onclick = () => closeResetConfirm();
 document.getElementById("btnResetConfirm").onclick = () => {
   closeResetConfirm();
   resetMyWorkToPattern();
-  showToast("초기화했어요 · 저장된 근무와 메모가 사라지고 고른 패턴 상태로 돌아왔어요");
+  showToast("전체 초기화했어요 · 저장된 근무와 메모가 사라지고 고른 패턴 상태로 돌아왔어요");
 };
 document.getElementById("resetConfirmModal").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeResetConfirm(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeResetConfirm(); });
-/* 저장 복귀 — 가장 마지막에 '내 근무 저장'한 근무로 즉시 되돌린다 */
+/* 저장된 근무로 복귀 — 가장 마지막에 '내 근무 저장'한 근무로 즉시 되돌린다 */
 document.getElementById("btnMyRestoreSaved").onclick = () => {
   const snap = loadSavedMyWork();
   if (!snap) return showToast("저장된 근무가 없어요 · 내 근무 저장을 눌러 먼저 저장해 주세요");
