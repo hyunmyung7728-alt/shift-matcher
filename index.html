@@ -4,20 +4,6 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>교대일정 매처</title>
-<meta name="format-detection" content="telephone=no" />
-<meta name="theme-color" content="#FFFFFF" />
-
-<!-- 아이폰 '홈 화면에 추가' → 전체화면 앱처럼 실행 (PWA) -->
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="교대일정 매처" />
-<meta name="application-name" content="교대일정 매처" />
-<meta name="description" content="교대 근무표를 조합해 두 사람이 같이 쉬는 날을 찾아 주는 앱" />
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
-<link rel="apple-touch-icon" href="icon.png" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-<link rel="manifest" href="manifest.webmanifest" />
 <style>
   :root {
     --bg: #F5F6F8;
@@ -158,7 +144,7 @@
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
   .day {
     display: flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 5px 2px 6px; min-height: 54px; border-radius: 9px;
+    padding: 5px 2px 6px; min-height: 54px; min-width: 0; border-radius: 9px;
     background: transparent; cursor: pointer; position: relative;
   }
   .day:active { background: var(--surface-2); }
@@ -674,6 +660,34 @@
   }
   .ga-foot { margin-top: 12px; }
   .ga-foot .pill-btn { width: 100%; justify-content: center; padding: 11px 12px; font-size: 13px; }
+  /* ── 사용설명서 1번: 방법 A(기본 패턴) / 방법 B(기업 패턴) 구분 박스 ──── */
+  .ga-way { border-radius: 14px; padding: 10px 10px 11px; border: 1px solid var(--border); }
+  .ga-way.way-a { background: #F0FDFA; border-color: #99F6E4; }
+  .ga-way.way-b { background: #EFF6FF; border-color: #BFDBFE; }
+  .ga-way-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 6px; margin-bottom: 6px; }
+  .ga-way-tag {
+    flex: 0 0 auto; display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+    background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: -0.01em;
+  }
+  .way-b .ga-way-tag { background: #2563EB; }
+  .ga-way-name { font-size: 13px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+  .ga-way-for { flex: 1 0 100%; font-size: 10.5px; font-weight: 600; color: var(--text-2); letter-spacing: -0.02em; }
+  .ga-way-desc {
+    margin: 0 0 8px; font-size: 11.5px; line-height: 1.55; color: var(--text-2);
+    letter-spacing: -0.02em; word-break: keep-all;
+  }
+  .ga-way-desc b { color: var(--text); font-weight: 700; }
+  .ga-way-finish {
+    margin: 8px 0 0; padding: 6px 9px; border-radius: 9px; background: #FFFFFF; border: 1px dashed #2DD4BF;
+    font-size: 11.5px; font-weight: 800; color: var(--accent-text); letter-spacing: -0.02em; text-align: center;
+  }
+  .ga-way-finish::before { content: "\2713  "; }
+  .ga-stop { display: flex; align-items: center; gap: 8px; margin: 10px 1px; }
+  .ga-stop::before, .ga-stop::after { content: ""; flex: 1; height: 1px; background: #CBD5E1; }
+  .ga-stop span {
+    flex: 0 1 auto; text-align: center; font-size: 10.5px; font-weight: 800; line-height: 1.4;
+    color: #1D4ED8; letter-spacing: -0.02em; word-break: keep-all;
+  }
   /* ── 초기화 확인 모달 ──────────────────────────────────────── */
   .confirm-sheet { max-width: 360px; padding: 6px 18px calc(18px + var(--safe-bottom)); text-align: center; }
   .cf-ico {
@@ -689,6 +703,51 @@
   .cf-btn { justify-content: center; padding: 11px 12px; font-size: 13.5px; font-weight: 700; border-radius: 12px; }
   .cf-btn.danger { background: #DC2626; border-color: #DC2626; color: #fff; }
   .cf-btn.danger:active { background: #B91C1C; }
+  /* ── 날짜 편집 시트 — 날짜를 누르면 열린다: 톡톡 근무 + 주요 일정 메모 ───── */
+  .day-sheet { max-width: 480px; padding-bottom: calc(20px + var(--safe-bottom)); }
+  .dsh-top { display: flex; align-items: center; gap: 3px; margin: 2px 0 12px; }
+  .dsh-title-wrap { flex: 1; min-width: 0; padding: 0 2px; }
+  .dsh-kicker { display: block; font-size: 10px; font-weight: 700; color: var(--text-3); letter-spacing: -0.01em; line-height: 1.25; }
+  .dsh-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); line-height: 1.25; white-space: nowrap; }
+  .dsh-shift { flex: 0 0 auto; width: auto; max-width: 64px; min-width: 34px; height: 21px; line-height: 21px; padding: 0 7px; font-size: 10.5px; border-radius: 7px; margin-right: 3px; }
+  .dsh-close { flex: 0 0 auto; }
+  .dsh-sec { border: 1px solid var(--border); border-radius: 14px; padding: 11px 11px 12px; background: var(--surface); }
+  .dsh-sec + .dsh-sec { margin-top: 9px; }
+  .dsh-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dsh-sec-title { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+  .dsh-link { border: 0; background: transparent; padding: 2px 0; font: inherit; font-size: 10.5px; font-weight: 700; color: var(--accent-text); cursor: pointer; white-space: nowrap; }
+  .dsh-sec-hint { font-size: 10.5px; font-weight: 600; color: var(--text-3); letter-spacing: -0.02em; white-space: nowrap; }
+  .dsh-sec-desc { margin: 4px 0 0; font-size: 10.8px; line-height: 1.45; color: var(--text-2); letter-spacing: -0.02em; word-break: keep-all; }
+  .dsh-sec-desc b { color: var(--text); font-weight: 700; }
+  .dsh-sec.dsh-memo { background: #FFFBEB; border-color: #FDE68A; }
+  .dsh-memo-ico { width: 14px; height: 14px; color: var(--gold); flex: 0 0 auto; }
+  .dsh-memo-input { width: 100%; margin-top: 8px; font-size: 13.5px; padding: 10px 11px; background: #fff; }
+  .dsh-memo-input::placeholder { color: var(--text-3); }
+  .dsh-memo-acts { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 7px; }
+  .dsh-memo-save { justify-content: center; padding: 9px 12px; font-size: 12.5px; font-weight: 700; border-radius: 10px; }
+  .dsh-memo-del { justify-content: center; padding: 9px 12px; font-size: 12.5px; font-weight: 700; border-radius: 10px; color: #B91C1C; border-color: #FECACA; background: #fff; }
+  .dsh-memo-del:active { background: #FEF2F2; }
+  /* 달력 날짜 셀의 메모 표시 — 점 + 짧은 한 줄 미리보기 */
+  .day.has-memo .day-memo-dot {
+    position: absolute; top: 4px; right: 5px; width: 6px; height: 6px; border-radius: 50%;
+    background: #F59E0B; box-shadow: 0 0 0 1.5px #fff;
+  }
+  .day-memo-prev {
+    display: block; width: 100%; min-width: 0; max-width: 100%; text-align: center; font-size: 8.5px; line-height: 1.15; font-weight: 700;
+    color: #B45309; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  /* 달력 아래 이번 달 주요 일정 메모 목록 */
+  .memo-month { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .memo-month-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+  .memo-month-count { font-size: 10.5px; font-weight: 800; color: var(--gold); }
+  .memo-row {
+    display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 6px; padding: 8px 10px;
+    border: 1px solid #FDE68A; border-radius: 10px; background: #FFFBEB; font: inherit; text-align: left; cursor: pointer;
+  }
+  .memo-row:active { background: #FEF3C7; }
+  .memo-row-date { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: #B45309; letter-spacing: -0.02em; }
+  .memo-row-text { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--text); letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .memo-row-edit { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; color: var(--gold); }
   .search-inp {
     width: 100%; border: 0; background: var(--surface-2); color: var(--text);
     border-radius: 12px; padding: 11px 13px; font: inherit; font-size: 14px; margin-bottom: 4px;
@@ -1058,7 +1117,7 @@
 
   <section id="view-mycal">
     <div class="card">
-      <p class="cal-hint" id="myTapHint"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74a4.5 4.5 0 1 0-9 0c0 1.56.79 2.93 2 3.74Zm9.84 4.63-4.54-2.26a1.2 1.2 0 0 0-.54-.13H13V7.5a1.5 1.5 0 0 0-3 0v10.74l-3.43-.72a1.02 1.02 0 0 0-1.03.3l-.79.8 4.94 4.94c.27.27.65.43 1.06.43h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27a1.5 1.5 0 0 0-.89-1.57Z"/></svg>달력을 터치해서 근무를 수정해보아요~!</p>
+      <p class="cal-hint" id="myTapHint"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74a4.5 4.5 0 1 0-9 0c0 1.56.79 2.93 2 3.74Zm9.84 4.63-4.54-2.26a1.2 1.2 0 0 0-.54-.13H13V7.5a1.5 1.5 0 0 0-3 0v10.74l-3.43-.72a1.02 1.02 0 0 0-1.03.3l-.79.8 4.94 4.94c.27.27.65.43 1.06.43h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27a1.5 1.5 0 0 0-.89-1.57Z"/></svg>날짜를 톡 누르면 근무·일정 메모를 남길 수 있어요!</p>
       <div class="cal-head">
         <div class="cal-nav">
           <button class="nav-btn" id="myPrevM" type="button" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg></button>
@@ -1072,6 +1131,13 @@
         <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
       </div>
       <div class="cal-grid" id="myCalGrid"></div>
+      <div class="memo-month hide" id="myMemoMonth">
+        <div class="memo-month-head">
+          <span>이번 달 주요 일정 메모</span>
+          <span class="memo-month-count" id="myMemoMonthCount"></span>
+        </div>
+        <div class="memo-month-list" id="myMemoMonthList"></div>
+      </div>
     </div>
 
     <div class="save-strip" id="mySaveStrip">
@@ -1148,6 +1214,7 @@
           <p>전송이 막혀 <b>제보 내용을 복사</b>해 두었어요. 아래 내용을 그대로 붙여넣어 보내 주세요.</p>
           <textarea id="pmrFallbackText" readonly aria-label="복사한 제보 내용"></textarea>
           <button class="pill-btn sm" id="btnPmrCopy" type="button" style="width:100%;justify-content:center;margin-top:7px">다시 복사하기</button>
+          <a class="pmr-chat" id="pmrChatLink" href="prompt:교대매처에 내 근무 패턴 제보할게. 방금 보낸 제보 내용 확인해서 '기업 패턴'에 추가해 줘."><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.6 13.4"/><path d="M21 3l-6.6 18-3.8-7.6L3 9.6z"/></svg><span>채팅으로 보내기</span></a>
         </div>
         <div class="myr-legal">
           <p>본 서비스는 표기된 기업과 <b>무관한 비공식 서비스</b>이며, 기업 로고 없이 텍스트로만 안내합니다.</p>
@@ -1190,15 +1257,7 @@
             <button class="pill-btn primary" id="btnMyAddShiftType" type="button">추가</button>
           </div>
         </div>
-        <p class="hint">달력에서 날짜를 한 번 누른 뒤 버튼을 누르면 <strong>자동으로 다음 날로 넘어가며</strong> 저장돼요.</p>
-      </div>
-      <!-- 네이티브 전용: 매일 밤 8시 '내일 근무' 로컬 알림 -->
-      <div class="notif-row hide" id="notifRow">
-        <div>
-          <div class="notif-txt">내일 근무 알림</div>
-          <div class="notif-sub" id="notifSub">매일 20:00에 내일 근무·휴무를 알려드려요</div>
-        </div>
-        <button class="switch" id="notifToggle" type="button" role="switch" aria-checked="false" aria-label="내일 근무 알림 켜기"></button>
+        <p class="hint">근무 버튼을 누르면 선택한 날짜에 저장되고 <strong>다음 날로 넘어가요</strong>. 근무형태는 여기서 추가·삭제할 수 있어요.</p>
       </div>
     </div>
 
@@ -1430,12 +1489,34 @@
       <section class="ga" data-ga="0">
         <button class="ga-head" id="gaHead0" type="button" aria-expanded="false" aria-controls="gaBody0">
           <span class="ga-num">1</span>
-          <span class="ga-title">내 근무 · 기업 근무 설정</span>
+          <span class="ga-title">내 근무 설정 — 기본 패턴 / 기업 패턴</span>
           <svg class="ga-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>
         </button>
         <div class="ga-body" id="gaBody0" role="region" aria-labelledby="gaHead0">
-          <p class="ga-desc">처음 한 번만 하면 돼요. <b>근무 패턴</b>에서 <b>기본 패턴</b>을 고르고 <b>첫 휴무일</b>을 맞추면 1년치 달력이 자동으로 채워져요. 회사 실제 근무표가 있으면 마지막 <b>기업 패턴</b>에서 골라요.</p>
-          <img class="ga-shot" src="guide-1.png" width="808" height="1786" alt="내 근무 화면에서 근무 패턴 버튼을 누르고, 기본 패턴에서 주간직이나 교대 패턴을 고른 뒤 첫 휴무일을 맞추고, 마지막으로 기업 패턴 탭에서 삼성전자 등 실제 근무표를 고르는 화면" loading="lazy" decoding="async" />
+          <p class="ga-desc">처음 한 번만 하면 돼요. <b>방법 A</b>와 <b>방법 B</b> 중 내게 맞는 <b>한 가지</b>만 고르면 돼요.</p>
+
+          <div class="ga-way way-a">
+            <div class="ga-way-head">
+              <span class="ga-way-tag">방법 A</span>
+              <span class="ga-way-name">기본 패턴으로 설정하기</span>
+              <span class="ga-way-for">주간직 · 2교대 · 3교대</span>
+            </div>
+            <p class="ga-way-desc"><b>근무 패턴</b> → <b>기본 패턴</b> 탭에서 주간직·2교대·3교대를 고르고, <b>첫 휴무일</b> 하나만 맞추면 1년치 달력이 자동으로 채워져요.</p>
+            <img class="ga-shot" src="guide-1a.png" width="808" height="1378" alt="근무 패턴 버튼을 누르고 기본 패턴 탭에서 주간직·2교대·3교대를 고른 뒤, 첫 휴무일을 맞추는 화면" loading="lazy" decoding="async" />
+            <p class="ga-way-finish">기본 패턴을 고르셨다면 여기서 끝!</p>
+          </div>
+
+          <div class="ga-stop"><span>기업 패턴은 해당 회사 직원분만 고르시면 됩니다</span></div>
+
+          <div class="ga-way way-b">
+            <div class="ga-way-head">
+              <span class="ga-way-tag">방법 B</span>
+              <span class="ga-way-name">우리 회사(기업 패턴)로 설정하기</span>
+              <span class="ga-way-for">삼성전자 · SK하이닉스 · CJ제일제당 등</span>
+            </div>
+            <p class="ga-way-desc"><b>기업 패턴</b> 탭에서 우리 회사를 고르고 <b>조</b>만 선택하면 실제 근무표가 바로 적용돼요.</p>
+            <img class="ga-shot" src="guide-1b.png" width="808" height="1164" alt="근무 패턴 창의 기업 패턴 탭에서 삼성전자 등 회사를 고르고 조를 선택하는 화면" loading="lazy" decoding="async" />
+          </div>
         </div>
       </section>
       <section class="ga" data-ga="1">
@@ -1452,43 +1533,54 @@
       <section class="ga" data-ga="2">
         <button class="ga-head" id="gaHead2" type="button" aria-expanded="false" aria-controls="gaBody2">
           <span class="ga-num">3</span>
-          <span class="ga-title">근무 저장 · 초기화</span>
+          <span class="ga-title">톡톡근무 수정 · 주요 일정 메모</span>
           <svg class="ga-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>
         </button>
         <div class="ga-body" id="gaBody2" role="region" aria-labelledby="gaHead2">
-          <p class="ga-desc">근무를 맞춘 뒤 <b>내 근무 저장</b>을 눌러 두면, 이리저리 바꿔 보다가 상단 <b>저장 복귀</b>로 되돌릴 수 있어요. <b>초기화</b>는 저장된 근무와 톡톡 변경을 모두 지우고 고른 패턴 상태로 돌려놓아요.</p>
-          <img class="ga-shot" src="guide-3.png" width="808" height="600" alt="달력 아래 내 근무 저장 버튼과 저장됨 표시, 상단 저장 복귀 버튼 위치를 표시한 화면" loading="lazy" decoding="async" />
+          <p class="ga-desc">달력에서 날짜를 톡 누르면 <b>날짜 편집</b> 창이 열려요. 그날 근무를 바꾸려면 <b>톡톡 근무</b> 칩을 누르고(누르면 다음 날로 넘어가요), 그날 일정은 <b>주요 일정 메모</b>에 적고 <b>메모 저장</b>을 눌러요. 메모가 있는 날은 달력에 바로 보이고, 지우려면 같은 날짜를 눌러 <b>메모 삭제</b>를 눌러요.</p>
+          <img class="ga-shot" src="guide-7.png" width="808" height="2214" alt="달력에서 날짜를 눌러 열린 날짜 편집 창에서 톡톡 근무 칩을 고르고 주요 일정 메모를 입력해 저장하면, 달력과 이번 달 메모 목록에 표시되는 화면" loading="lazy" decoding="async" />
         </div>
       </section>
       <section class="ga" data-ga="3">
         <button class="ga-head" id="gaHead3" type="button" aria-expanded="false" aria-controls="gaBody3">
           <span class="ga-num">4</span>
-          <span class="ga-title">내 근무 링크 주고받기 · 구성원 추가</span>
+          <span class="ga-title">근무 저장 · 초기화</span>
           <svg class="ga-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>
         </button>
         <div class="ga-body" id="gaBody3" role="region" aria-labelledby="gaHead3">
-          <p class="ga-desc"><b>내 링크 복사</b>로 내 근무 링크를 보내고, 받은 링크는 <b>그룹 링크</b> 탭에서 <b>인원 추가</b> → 붙여넣기 → <b>적용</b>이면 끝나요.</p>
-          <img class="ga-shot" src="guide-4.png" width="808" height="1548" alt="내 링크 복사 버튼, 그룹 링크 탭, 인원 추가 버튼, 근무 링크 붙여넣기와 적용 버튼 위치를 표시한 화면" loading="lazy" decoding="async" />
+          <p class="ga-desc">근무를 맞추고 메모를 적은 뒤 <b>내 근무 저장</b>을 눌러 두면, 이리저리 바꿔 보다가 상단 <b>저장 복귀</b>로 되돌릴 수 있어요. <b>초기화</b>는 저장된 근무 · 톡톡 변경 · 주요 일정 메모를 모두 지우고 고른 패턴 상태로 돌려놓아요.</p>
+          <img class="ga-shot" src="guide-3.png" width="808" height="600" alt="달력 아래 내 근무 저장 버튼과 저장됨 표시, 상단 저장 복귀 버튼 위치를 표시한 화면" loading="lazy" decoding="async" />
         </div>
       </section>
       <section class="ga" data-ga="4">
         <button class="ga-head" id="gaHead4" type="button" aria-expanded="false" aria-controls="gaBody4">
           <span class="ga-num">5</span>
-          <span class="ga-title">그룹 근무 비교</span>
+          <span class="ga-title">내 근무 링크 주고받기 · 구성원 추가</span>
           <svg class="ga-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>
         </button>
         <div class="ga-body" id="gaBody4" role="region" aria-labelledby="gaHead4">
-          <p class="ga-desc"><b>그룹표</b> 탭을 열면 구성원 근무가 한 달력에 나란히 놓여요. 모두 쉬는 날은 민트색 <b>전원 휴무</b>로 표시돼요.</p>
-          <img class="ga-shot" src="guide-5.png" width="808" height="1018" alt="그룹표 탭과 구성원별 근무가 나란히 놓인 달력에서 전원 휴무 날짜를 표시한 화면" loading="lazy" decoding="async" />
+          <p class="ga-desc"><b>내 링크 복사</b>로 내 근무 링크를 보내고, 받은 링크는 <b>그룹 링크</b> 탭에서 <b>인원 추가</b> → 붙여넣기 → <b>적용</b>이면 끝나요. 링크에는 근무표만 담기고 주요 일정 메모는 담기지 않아요.</p>
+          <img class="ga-shot" src="guide-4.png" width="808" height="1548" alt="내 링크 복사 버튼, 그룹 링크 탭, 인원 추가 버튼, 근무 링크 붙여넣기와 적용 버튼 위치를 표시한 화면" loading="lazy" decoding="async" />
         </div>
       </section>
       <section class="ga" data-ga="5">
         <button class="ga-head" id="gaHead5" type="button" aria-expanded="false" aria-controls="gaBody5">
           <span class="ga-num">6</span>
-          <span class="ga-title">여행 일정 추천 확인</span>
+          <span class="ga-title">그룹 근무 비교</span>
           <svg class="ga-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>
         </button>
         <div class="ga-body" id="gaBody5" role="region" aria-labelledby="gaHead5">
+          <p class="ga-desc"><b>그룹표</b> 탭을 열면 구성원 근무가 한 달력에 나란히 놓여요. 모두 쉬는 날은 민트색 <b>전원 휴무</b>로 표시돼요.</p>
+          <img class="ga-shot" src="guide-5.png" width="808" height="1018" alt="그룹표 탭과 구성원별 근무가 나란히 놓인 달력에서 전원 휴무 날짜를 표시한 화면" loading="lazy" decoding="async" />
+        </div>
+      </section>
+      <section class="ga" data-ga="6">
+        <button class="ga-head" id="gaHead6" type="button" aria-expanded="false" aria-controls="gaBody6">
+          <span class="ga-num">7</span>
+          <span class="ga-title">여행 일정 추천 확인</span>
+          <svg class="ga-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>
+        </button>
+        <div class="ga-body" id="gaBody6" role="region" aria-labelledby="gaHead6">
           <p class="ga-desc"><b>여행 추천</b> 탭에서 전원휴무 날짜와 1명만 연차 내면 되는 날을 확인하고, <b>날짜 설정</b>으로 기간을 바꿔 몇 박 며칠 여행이 가능한지 정해요.</p>
           <img class="ga-shot" src="guide-6.png" width="808" height="1530" alt="여행 추천 탭의 전원휴무 날짜·1명만 연차 버튼, 날짜 설정, 이어진 휴무가 2일 연속으로 표시된 목록 화면" loading="lazy" decoding="async" />
         </div>
@@ -1501,6 +1593,44 @@
   </div>
 </div>
 
+<!-- 날짜 편집 시트 — 달력에서 날짜를 누르면 열린다. 위: 톡톡 근무 칩 / 아래: 주요 일정 메모 -->
+<div class="modal-bg hide" id="daySheetModal" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle">
+  <div class="modal-sheet day-sheet">
+    <div class="sheet-grab"></div>
+    <div class="dsh-top">
+      <button class="nav-btn" id="btnDayPrev" type="button" aria-label="이전 날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg></button>
+      <div class="dsh-title-wrap">
+        <span class="dsh-kicker">날짜 편집</span>
+        <h2 class="dsh-title" id="daySheetTitle">12월 18일 (금)</h2>
+      </div>
+      <span class="day-pill dsh-shift" id="daySheetShift">휴</span>
+      <button class="nav-btn" id="btnDayNext" type="button" aria-label="다음 날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg></button>
+      <button class="pill-btn sm dsh-close" id="btnDaySheetClose" type="button">닫기</button>
+    </div>
+
+    <div class="dsh-sec">
+      <div class="dsh-sec-head">
+        <span class="dsh-sec-title">톡톡 근무</span>
+        <button class="dsh-link" id="btnDayShiftTypes" type="button">근무형태 추가 · 관리 ›</button>
+      </div>
+      <p class="dsh-sec-desc">바꿀 근무를 누르면 이 날짜에 저장되고 <b>다음 날로 넘어가요</b>. '지우기'는 원래 패턴대로 돌려요.</p>
+      <div class="shift-chip-grid" id="daySheetChips"></div>
+    </div>
+
+    <div class="dsh-sec dsh-memo">
+      <div class="dsh-sec-head">
+        <span class="dsh-sec-title"><svg class="dsh-memo-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5h3.6l9.3-9.3a2.4 2.4 0 0 0-3.4-3.4L4.7 16.1l-.2 3.4Z"/><path d="m13.6 8.4 2 2"/></svg>주요 일정 메모</span>
+        <span class="dsh-sec-hint">이 날짜에만 저장 · 앱 안에만 보관</span>
+      </div>
+      <input class="input dsh-memo-input" type="text" id="dayMemoInput" maxlength="60" placeholder="예: 치과 예약, 은우 생일, 야간 근무 후 휴무" autocomplete="off" aria-label="주요 일정 메모" />
+      <div class="dsh-memo-acts">
+        <button class="pill-btn primary dsh-memo-save" id="btnDayMemoSave" type="button">메모 저장</button>
+        <button class="pill-btn dsh-memo-del" id="btnDayMemoDelete" type="button" disabled>메모 삭제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- 초기화 확인 모달 — 되돌릴 수 없는 초기화라 앱 안 확인 창을 먼저 띄운다 -->
 <div class="modal-bg hide" id="resetConfirmModal" role="dialog" aria-modal="true" aria-labelledby="resetConfirmTitle" aria-describedby="resetConfirmDesc">
   <div class="modal-sheet confirm-sheet">
@@ -1509,7 +1639,7 @@
       <span class="cf-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5a7.5 7.5 0 1 1 1.9 6.6"/><path d="M4 5.2v5.3h5.3"/></svg></span>
       <h2 id="resetConfirmTitle">내 근무를 초기화할까요?</h2>
       <p class="cf-lead">저장된 근무가 모두 사라집니다</p>
-      <p class="cf-sub" id="resetConfirmDesc">저장해 둔 내 근무와 톡톡으로 바꾼 날짜가 지워지고,<br />지금 설정된 기본 패턴 · 기업 근무 패턴 상태로 돌아가요.</p>
+      <p class="cf-sub" id="resetConfirmDesc">저장해 둔 내 근무 · 톡톡으로 바꾼 날짜 · 주요 일정 메모가 모두 지워지고,<br />지금 설정된 기본 패턴 · 기업 근무 패턴 상태로 돌아가요.</p>
     </div>
     <div class="cf-acts">
       <button class="pill-btn cf-btn" id="btnResetCancel" type="button">취소</button>
@@ -1676,6 +1806,7 @@ const BASE_EPOCH = "2026-12-01";
    화면에서만 '나만의 패턴' 묶음으로 구분한다(group). */
 const CUSTOM_PAT_KEY = "shift_matcher_custom_patterns_v1";
 const SAVED_MY_WORK_KEY = "shift_matcher_saved_my_work_v1";
+const DAY_MEMO_KEY = "shift_matcher_day_memos_v1";  /* 날짜별 주요 일정 메모 — 공유 링크엔 담지 않는다 */
 let customPatterns = loadCustomPatterns();
 function loadCustomPatterns() {
   try {
@@ -2728,7 +2859,7 @@ const PM_REPORT_ENTRY = {
   seq: "entry.2082446638",
   memo: "entry.1552908987"
 };
-const PM_REPORT_HAS_CHAT = false;
+const PM_REPORT_HAS_CHAT = true;
 /* 제보 패널의 '톡톡근무' 칩 — '+ 패턴 생성' 모달과 같은 칩을 쓴다 (사용자가 추가한 근무형태 포함) */
 const MYR_BASE_CHIPS = ["오전","오후","야간","주간","석간","주","야","비","휴","근","당","교","연차","당직","D","S","G","E","N"];
 let myrSeq = [];
@@ -3088,6 +3219,150 @@ document.getElementById("btnMyAddShiftType").onclick = () => {
   showToast(`'${name}' 추가되었어요!`);
 };
 
+/* ── 주요 일정 메모 — 날짜별 localStorage 저장 ──────────────────────
+   개인 일정이라 '내 링크 복사' 공유 URL에는 담지 않고, '내 근무 저장'에 함께 백업된다. */
+let dayMemos = loadDayMemos();
+let daySheetYMD = "";
+function loadDayMemos() {
+  try {
+    const raw = localStorage.getItem(DAY_MEMO_KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && typeof o === "object" && !Array.isArray(o)) return o;
+    }
+  } catch (e) {}
+  return {};
+}
+function saveDayMemos() {
+  try { localStorage.setItem(DAY_MEMO_KEY, JSON.stringify(dayMemos || {})); } catch (e) {}
+}
+function getDayMemo(ymd) { return String((dayMemos && dayMemos[ymd]) || "").trim(); }
+function countDayMemos() {
+  return Object.keys(dayMemos || {}).filter(k => String(dayMemos[k] || "").trim()).length;
+}
+function ymdKoLabel(ymd) {
+  const dt = parseYMD(ymd);
+  return `${dt.getMonth() + 1}월 ${dt.getDate()}일 (${WD_KO[dt.getDay()]})`;
+}
+function shortYmdLabel(ymd) {
+  const dt = parseYMD(ymd);
+  return `${dt.getMonth() + 1}/${dt.getDate()} (${WD_KO[dt.getDay()]})`;
+}
+const _daySheet = document.getElementById("daySheetModal");
+function isDaySheetOpen() { return !!_daySheet && !_daySheet.classList.contains("hide"); }
+function openDaySheet(ymd) {
+  if (!ymd) return;
+  const dt = parseYMD(ymd);
+  daySheetYMD = ymd;
+  myCursorYMD = ymd;
+  myYear = dt.getFullYear(); myMonth = dt.getMonth();
+  setMyTapPanel(false);
+  renderMyCalendar();
+  renderDaySheet();
+  if (_daySheet) _daySheet.classList.remove("hide");
+}
+/* 입력칸에 적어 둔 메모가 저장된 내용과 다르면 함께 저장한다 (근무 칩·날짜 이동·닫기 때 호출) */
+function commitDayMemoDraft() {
+  const inp = document.getElementById("dayMemoInput");
+  if (!inp || !daySheetYMD) return false;
+  const val = (inp.value || "").trim().slice(0, 60);
+  if (!val || val === getDayMemo(daySheetYMD)) return false;
+  dayMemos[daySheetYMD] = val;
+  saveDayMemos();
+  return true;
+}
+function closeDaySheet(skipCommit) {
+  if (!skipCommit && commitDayMemoDraft()) refreshAll();
+  if (_daySheet) _daySheet.classList.add("hide");
+}
+function moveDaySheet(nextYMD) {
+  commitDayMemoDraft();
+  const nd = parseYMD(nextYMD);
+  daySheetYMD = nextYMD;
+  myCursorYMD = nextYMD;
+  myYear = nd.getFullYear(); myMonth = nd.getMonth();
+  refreshAll();
+  renderDaySheet();
+}
+function renderDaySheet() {
+  if (!daySheetYMD) return;
+  const me = members[0];
+  if (!me) return;
+  const dt = parseYMD(daySheetYMD);
+  document.getElementById("daySheetTitle").textContent = ymdKoLabel(daySheetYMD);
+  const s = getShiftFor(me, dt);
+  const meta = getShiftTypeMeta(s.code);
+  const pillBg = meta ? meta.color : (s.off ? "#e11d48" : "#334155");
+  const pill = document.getElementById("daySheetShift");
+  pill.textContent = s.code;
+  pill.style.background = pillBg;
+  pill.style.color = shiftTextColor(pillBg);
+  const chips = document.getElementById("daySheetChips");
+  chips.innerHTML = shiftTypes.map(t =>
+    `<button class="shift-btn" type="button" data-daysheet-stamp="${esc(t.code)}" style="background:${t.color};color:${shiftTextColor(t.color)}">${esc(t.code)}</button>`
+  ).join("") + `<button class="shift-btn" type="button" data-daysheet-stamp="__clear__" style="background:#374151;color:#fff">지우기</button>`;
+  chips.querySelectorAll("[data-daysheet-stamp]").forEach(btn => {
+    btn.onclick = () => {
+      const ymd = daySheetYMD;
+      commitDayMemoDraft();
+      if (!me.overrides) me.overrides = {};
+      const val = btn.dataset.daysheetStamp;
+      if (val === "__clear__") delete me.overrides[ymd]; else me.overrides[ymd] = val;
+      saveMembers();
+      /* 톡톡 누르면 다음 날로 넘어간다 — 연달아 근무를 바꿔 넣을 수 있다 */
+      moveDaySheet(addDaysYMD(ymd, 1));
+    };
+  });
+  const memo = getDayMemo(daySheetYMD);
+  const inp = document.getElementById("dayMemoInput");
+  if (inp && document.activeElement !== inp) inp.value = memo;
+  const del = document.getElementById("btnDayMemoDelete");
+  if (del) del.disabled = !memo;
+}
+document.getElementById("btnDayPrev").onclick = () => { if (daySheetYMD) { commitDayMemoDraft(); moveDaySheet(addDaysYMD(daySheetYMD, -1)); } };
+document.getElementById("btnDayNext").onclick = () => { if (daySheetYMD) { commitDayMemoDraft(); moveDaySheet(addDaysYMD(daySheetYMD, 1)); } };
+document.getElementById("btnDaySheetClose").onclick = () => closeDaySheet();
+document.getElementById("btnDayMemoSave").onclick = () => {
+  if (!daySheetYMD) return;
+  const inp = document.getElementById("dayMemoInput");
+  const val = (inp.value || "").trim().slice(0, 60);
+  if (!val) { showToast("메모 내용을 먼저 입력해 주세요"); try { inp.focus(); } catch (e) {} return; }
+  const ymd = daySheetYMD;
+  dayMemos[ymd] = val;
+  saveDayMemos();
+  closeDaySheet(true);
+  refreshAll();
+  showToast(`${shortYmdLabel(ymd)} 주요 일정 메모를 저장했어요`);
+};
+document.getElementById("btnDayMemoDelete").onclick = () => {
+  if (!daySheetYMD) return;
+  if (!getDayMemo(daySheetYMD)) return;
+  const ymd = daySheetYMD;
+  delete dayMemos[ymd];
+  saveDayMemos();
+  const inp = document.getElementById("dayMemoInput");
+  if (inp) inp.value = "";
+  const del = document.getElementById("btnDayMemoDelete");
+  if (del) del.disabled = true;
+  refreshAll();
+  showToast(`${shortYmdLabel(ymd)} 주요 일정 메모를 삭제했어요`);
+};
+document.getElementById("btnDayShiftTypes").onclick = () => {
+  const ymd = daySheetYMD;
+  if (_daySheet) _daySheet.classList.add("hide");
+  myCursorYMD = ymd || myCursorYMD;
+  setMyTapPanel(true);
+  renderMyCalendar();
+  if (!myEditMode) document.getElementById("btnMyToggleEditTypes").click();
+  const w = document.getElementById("myTapInputWrap");
+  if (w && w.scrollIntoView) { try { w.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} }
+};
+document.getElementById("dayMemoInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); document.getElementById("btnDayMemoSave").click(); }
+});
+if (_daySheet) _daySheet.addEventListener("click", (e) => { if (e.target === _daySheet) closeDaySheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isDaySheetOpen()) closeDaySheet(); });
+
 function renderMyCalendar() {
   const me = members[0];
   if (!me) return;
@@ -3159,18 +3434,12 @@ function renderMyCalendar() {
     if (dt.getDay() === 0) cell.classList.add("sun");
     if (dt.getDay() === 6) cell.classList.add("sat");
     if (ymd === myCursorYMD) cell.classList.add("cursor");
-    cell.innerHTML = `<span class="dnum">${d}</span><span class="day-pill" style="background:${pillBg};color:${shiftTextColor(pillBg)}">${esc(s.code)}</span>`;
-    cell.onclick = () => {
-      const wasOpen = myTapPanelOpen;
-      myCursorYMD = ymd;
-      setMyTapPanel(true);
-      renderMyCalendar();
-      /* 처음 열 때는 열린 패널이 화면 아래에 숨어 있지 않도록 부드럽게 끌어올린다 */
-      if (!wasOpen) {
-        const w = document.getElementById("myTapInputWrap");
-        if (w && w.scrollIntoView) { try { w.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} }
-      }
-    };
+    const memo = getDayMemo(ymd);
+    if (memo) cell.classList.add("has-memo");
+    cell.innerHTML = `<span class="dnum">${d}</span><span class="day-pill" style="background:${pillBg};color:${shiftTextColor(pillBg)}">${esc(s.code)}</span>` +
+      (memo ? `<span class="day-memo-dot" aria-hidden="true"></span><span class="day-memo-prev">${esc(memo)}</span>` : "");
+    if (memo) { cell.title = `주요 일정 메모: ${memo}`; cell.setAttribute("aria-label", `${d}일 ${s.code} · 메모 ${memo}`); }
+    cell.onclick = () => openDaySheet(ymd);
     grid.appendChild(cell);
   }
 
@@ -3202,6 +3471,24 @@ function renderMyCalendar() {
       refreshAll();
     };
   });
+
+  /* 이번 달 주요 일정 메모 목록 — 메모가 있는 날만 보여 주고, 누르면 그 날짜 편집 시트가 열린다 */
+  const mmEl = document.getElementById("myMemoMonth");
+  const mmList = document.getElementById("myMemoMonthList");
+  const mmCount = document.getElementById("myMemoMonthCount");
+  if (mmEl && mmList) {
+    const prefix = `${myYear}-${String(myMonth + 1).padStart(2, "0")}-`;
+    const keys = Object.keys(dayMemos || {}).filter(k => k.indexOf(prefix) === 0 && getDayMemo(k)).sort();
+    mmEl.classList.toggle("hide", keys.length === 0);
+    if (mmCount) mmCount.textContent = `${keys.length}일`;
+    mmList.innerHTML = keys.map(k =>
+      `<button class="memo-row" type="button" data-memo-open="${esc(k)}">
+        <span class="memo-row-date">${esc(shortYmdLabel(k))}</span>
+        <span class="memo-row-text">${esc(getDayMemo(k))}</span>
+        <span class="memo-row-edit">수정</span>
+      </button>`).join("");
+    mmList.querySelectorAll("[data-memo-open]").forEach(b => { b.onclick = () => openDaySheet(b.dataset.memoOpen); });
+  }
 }
 
 function parseShiftSharePayload(rawInput) {
@@ -3262,11 +3549,7 @@ function encodeOneMember(m) {
   return `https://shiftmatcher.app/s/#${b64}`;
 }
 function copyTextToClipboard(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
-  } else {
-    fallbackCopyText(text);
-  }
+  fallbackCopyText(text);
 }
 function fallbackCopyText(text) {
   const ta = document.createElement("textarea");
@@ -3457,7 +3740,8 @@ function saveMyWork() {
       pat: me.pat || "",
       start: me.start || "",
       overrides: JSON.parse(JSON.stringify(me.overrides || {}))
-    }
+    },
+    memos: JSON.parse(JSON.stringify(dayMemos || {}))
   };
   /* 나만의 패턴이면 패턴 정의도 같이 저장 — 나중에 패턴을 지웠어도 복원할 수 있다 */
   const cp = customPatterns.find(p => p.id === me.companyId);
@@ -3482,6 +3766,8 @@ function restoreMyWork(snap) {
   me.pat = src.pat || me.pat;
   me.start = src.start || me.start;
   me.overrides = JSON.parse(JSON.stringify(src.overrides || {}));
+  dayMemos = JSON.parse(JSON.stringify(snap.memos || {}));
+  saveDayMemos();
   saveMembers();
   renderMembers();
   refreshAll();
@@ -3508,7 +3794,8 @@ function updateMySaveStatus() {
   const at = (snap.savedAt || "").slice(0, 10).replace(/-/g, ".");
   const label = `${nm}${m.team ? " " + m.team : ""}`;
   const cnt = m.overrides ? Object.keys(m.overrides).length : 0;
-  txt.innerHTML = `저장됨 · ${esc(label)}<span class="ss-sub">${esc(at)}${cnt ? ` · 톡톡 ${cnt}일 포함` : ""}</span>`;
+  const memoCnt = snap.memos ? Object.keys(snap.memos).filter(k => String(snap.memos[k] || "").trim()).length : 0;
+  txt.innerHTML = `저장됨 · ${esc(label)}<span class="ss-sub">${esc(at)}${cnt ? ` · 톡톡 ${cnt}일 포함` : ""}${memoCnt ? ` · 메모 ${memoCnt}일 포함` : ""}</span>`;
 }
 document.getElementById("btnMySaveWork").onclick = () => saveMyWork();
 /* 초기화 — 확인 창에서 '초기화'를 누르면 저장된 근무와 톡톡 변경(overrides)을 모두 지우고,
@@ -3517,6 +3804,9 @@ function resetMyWorkToPattern() {
   const me = members[0];
   if (!me) return;
   try { localStorage.removeItem(SAVED_MY_WORK_KEY); } catch (e) {}
+  dayMemos = {};
+  try { localStorage.removeItem(DAY_MEMO_KEY); } catch (e) {}
+  if (isDaySheetOpen()) closeDaySheet(true);
   me.overrides = {};
   const comp = COMPANY_DB.find(c => c.id === me.companyId);
   if (comp) {
@@ -3545,7 +3835,7 @@ document.getElementById("btnResetCancel").onclick = () => closeResetConfirm();
 document.getElementById("btnResetConfirm").onclick = () => {
   closeResetConfirm();
   resetMyWorkToPattern();
-  showToast("초기화했어요 · 저장된 근무가 사라지고 고른 패턴 상태로 돌아왔어요");
+  showToast("초기화했어요 · 저장된 근무와 메모가 사라지고 고른 패턴 상태로 돌아왔어요");
 };
 document.getElementById("resetConfirmModal").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeResetConfirm(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeResetConfirm(); });
@@ -3757,8 +4047,5 @@ renderMembers();
 refreshAll();
 renderTripPanel();
 updateMySaveStatus();
-</script>
-<!-- 네이티브 브리지: 광고·알림·공유·햅틱·딥링크 (웹에서는 아무것도 하지 않는다) -->
-<script src="native-bridge.js" defer></script>
-</body>
+</script></body>
 </html>
