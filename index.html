@@ -4,6 +4,20 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>교대일정 매처</title>
+<meta name="format-detection" content="telephone=no" />
+<meta name="theme-color" content="#FFFFFF" />
+
+<!-- 아이폰 '홈 화면에 추가' → 전체화면 앱처럼 실행 (PWA) -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="교대일정 매처" />
+<meta name="application-name" content="교대일정 매처" />
+<meta name="description" content="교대 근무표를 조합해 두 사람이 같이 쉬는 날을 찾아 주는 앱" />
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+<link rel="apple-touch-icon" href="icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
 <style>
   :root {
     --bg: #F5F6F8;
@@ -460,8 +474,9 @@
   }
   .me-head { display: flex; align-items: center; gap: 8px; }
   .me-id { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .me-id strong { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
+  .me-id strong { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; min-width: 0; overflow-wrap: anywhere; }
   .me-badge {
+    flex: 0 0 auto;
     font-size: 9.5px; font-weight: 700; letter-spacing: -0.02em; color: #fff;
     background: var(--accent); border-radius: 6px; padding: 2px 5px; line-height: 1.2;
   }
@@ -471,6 +486,20 @@
     border-radius: 999px; padding: 5px 9px; cursor: pointer; white-space: nowrap;
   }
   .me-go:active { background: #fff; }
+  /* 내 이름 수정 — '그룹 링크' 탭 '나' 카드 이름 옆 연필 버튼과 접이식 편집칸 */
+  .me-name-edit-btn {
+    border: 0; background: transparent; color: var(--text-3); padding: 3px;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    border-radius: 8px; flex: 0 0 auto;
+  }
+  .me-name-edit-btn svg { width: 13px; height: 13px; }
+  .me-name-edit-btn:active { background: var(--accent-soft); color: var(--accent-text); }
+  .me-name-panel { margin-top: 8px; }
+  .me-name-panel .me-name-lbl { display: block; font-size: 10.5px; font-weight: 700; color: var(--text-2); margin-bottom: 4px; }
+  .me-name-panel .input { width: 100%; padding: 8px 9px; font-size: 12.5px; border-radius: 9px; }
+  .me-name-acts { display: flex; gap: 5px; margin-top: 5px; }
+  .me-name-acts .pill-btn { flex: 1 1 0; justify-content: center; padding: 6px 8px; font-size: 11px; }
+  .me-name-hint { margin: 5px 0 0; font-size: 10px; color: var(--text-2); line-height: 1.4; word-break: keep-all; }
   .me-company {
     margin-top: 7px; font-size: 12px; font-weight: 600; color: var(--text);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -1223,7 +1252,6 @@
           <p>전송이 막혀 <b>제보 내용을 복사</b>해 두었어요. 아래 내용을 그대로 붙여넣어 보내 주세요.</p>
           <textarea id="pmrFallbackText" readonly aria-label="복사한 제보 내용"></textarea>
           <button class="pill-btn sm" id="btnPmrCopy" type="button" style="width:100%;justify-content:center;margin-top:7px">다시 복사하기</button>
-          <a class="pmr-chat" id="pmrChatLink" href="prompt:교대매처에 내 근무 패턴 제보할게. 방금 보낸 제보 내용 확인해서 '기업 패턴'에 추가해 줘."><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.6 13.4"/><path d="M21 3l-6.6 18-3.8-7.6L3 9.6z"/></svg><span>채팅으로 보내기</span></a>
         </div>
         <div class="myr-legal">
           <p>본 서비스는 표기된 기업과 <b>무관한 비공식 서비스</b>이며, 기업 로고 없이 텍스트로만 안내합니다.</p>
@@ -1267,6 +1295,14 @@
           </div>
         </div>
         <p class="hint">근무 버튼을 누르면 선택한 날짜에 저장되고 <strong>다음 날로 넘어가요</strong>. 근무형태는 여기서 추가·삭제할 수 있어요.</p>
+      </div>
+      <!-- 네이티브 전용: 매일 밤 8시 '내일 근무' 로컬 알림 -->
+      <div class="notif-row hide" id="notifRow">
+        <div>
+          <div class="notif-txt">내일 근무 알림</div>
+          <div class="notif-sub" id="notifSub">매일 20:00에 내일 근무·휴무를 알려드려요</div>
+        </div>
+        <button class="switch" id="notifToggle" type="button" role="switch" aria-checked="false" aria-label="내일 근무 알림 켜기"></button>
       </div>
     </div>
 
@@ -1370,7 +1406,8 @@
       </div>
       <div id="membersList" class="mem-grid"></div>
       <p class="hint">
-        친구에게 받은 <strong>근무 링크</strong>를 붙여넣고 적용하면 그 사람의 근무표가 카드에 바로 들어와요.
+        친구에게 받은 <strong>근무 링크</strong>를 붙여넣고 적용하면 그 사람의 근무표가 카드에 바로 들어와요. 받은 링크를 눌러 열어도 바로 불러와져요.<br />
+        내 이름은 위 <strong>'나' 카드</strong>의 이름 옆 연필 아이콘을 눌러 바꿀 수 있어요.
       </p>
     </div>
   </section>
@@ -1568,7 +1605,7 @@
           <svg class="ga-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>
         </button>
         <div class="ga-body" id="gaBody4" role="region" aria-labelledby="gaHead4">
-          <p class="ga-desc"><b>내 링크 복사</b>로 내 근무 링크를 보내고, 받은 링크는 <b>그룹 링크</b> 탭에서 <b>인원 추가</b> → 붙여넣기 → <b>적용</b>이면 끝나요. 링크에는 근무표만 담기고 주요 일정 메모는 담기지 않아요.</p>
+          <p class="ga-desc"><b>내 링크 복사</b>로 내 근무 링크를 보내면, 받은 사람은 링크를 누르는 것만으로 근무표가 바로 불러와져요. <b>그룹 링크</b> 탭에서 <b>인원 추가</b> → 붙여넣기 → <b>적용</b>으로도 넣을 수 있어요. 링크에는 근무표만 담기고 주요 일정 메모는 담기지 않아요. 내 이름은 <b>그룹 링크</b> 탭 <b>'나' 카드</b>에서 바꿀 수 있어요.</p>
           <img class="ga-shot" src="guide-4.png" width="808" height="1570" alt="내 링크 복사 버튼, 그룹 링크 탭, 인원 추가 버튼, 근무 링크 붙여넣기와 적용 버튼 위치를 표시한 화면" loading="lazy" decoding="async" />
         </div>
       </section>
@@ -2395,20 +2432,57 @@ function patChipsHtml(m) {
   const more = runs.length > 7 ? `<span class="me-chip-more">+${runs.length - 7}</span>` : "";
   return `<div class="me-pat">${shown}${more}</div><div class="me-cycle">${len}일 주기 반복</div>`;
 }
+/* 내 이름 수정 — '그룹 링크' 탭 '나' 카드의 연필 버튼으로 편집칸을 연다.
+   저장하면 내 근무·그룹표·내 링크 복사에 모두 같은 이름이 쓰인다. */
+let editingMyName = false;
+const MY_NAME_MAX = 12;
 function renderMeSummary() {
   const me = members[0];
   if (!me) return "";
   const initial = esc(((me.name || "?").trim() || "?").slice(0, 1));
+  const nameEdit = editingMyName ? `
+    <div class="me-name-panel" id="meNamePanel">
+      <label class="me-name-lbl" for="meNameInput">내 이름</label>
+      <input class="input" type="text" id="meNameInput" value="${esc(me.name)}" maxlength="${MY_NAME_MAX}" placeholder="이름 입력 (최대 ${MY_NAME_MAX}자)" autocomplete="off" enterkeyhint="done" aria-label="내 이름" />
+      <div class="me-name-acts">
+        <button class="pill-btn primary sm" id="btnSaveMyName" type="button" data-save-myname>저장</button>
+        <button class="pill-btn sm" id="btnCancelMyName" type="button" data-cancel-myname>취소</button>
+      </div>
+      <p class="me-name-hint">그룹표와 내 근무 링크에 이 이름이 표시돼요.</p>
+    </div>` : "";
   return `
   <div class="me-card">
     <div class="me-head">
       <span class="avatar">${initial}</span>
-      <div class="me-id"><strong>${esc(me.name)}</strong><span class="me-badge">나</span></div>
+      <div class="me-id"><strong>${esc(me.name)}</strong><span class="me-badge">나</span><button class="me-name-edit-btn" type="button" data-edit-myname aria-label="내 이름 수정" title="내 이름 수정">${ICON.pencil}</button></div>
       <button class="me-go" type="button" data-go-mycal>내 근무 탭에서 수정</button>
     </div>
+    ${nameEdit}
     <div class="me-company">${esc(memberSubLabel(me))}</div>
     ${patChipsHtml(me)}
   </div>`;
+}
+function saveMyName() {
+  const me = members[0];
+  const inp = document.getElementById("meNameInput");
+  if (!me || !inp) return;
+  const name = (inp.value || "").replace(/\s+/g, " ").trim().slice(0, MY_NAME_MAX);
+  if (!name) {
+    showToast("이름을 입력해 주세요");
+    try { inp.focus(); } catch (e) {}
+    return;
+  }
+  const changed = name !== String(me.name || "").trim();
+  me.name = name;
+  editingMyName = false;
+  saveMembers();
+  renderMembers();
+  refreshAll();
+  /* '내 링크' 박스가 열려 있으면 바뀐 이름으로 다시 만든다 */
+  const wrap = document.getElementById("myLinkBoxWrap");
+  const out = document.getElementById("myLinkOut");
+  if (wrap && out && !wrap.classList.contains("hide")) out.value = encodeOneMember(me);
+  showToast(changed ? `이름을 '${name}'으로 저장했어요` : "이름이 그대로예요");
 }
 
 function renderMembers() {
@@ -2533,6 +2607,22 @@ function renderMembers() {
   box.querySelectorAll("[data-go-mycal]").forEach(btn => {
     btn.onclick = () => switchTab("mycal");
   });
+  /* 내 이름 수정 — 연필 버튼 → 편집칸 → 저장/취소 */
+  const editMyNameBtn = box.querySelector("[data-edit-myname]");
+  if (editMyNameBtn) editMyNameBtn.onclick = () => {
+    editingMyName = true;
+    renderMembers();
+    const inp = document.getElementById("meNameInput");
+    if (inp) { try { inp.focus(); inp.select(); } catch (e) {} }
+  };
+  const myNameInp = document.getElementById("meNameInput");
+  if (myNameInp) myNameInp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); saveMyName(); }
+  });
+  const saveMyNameBtn = box.querySelector("[data-save-myname]");
+  if (saveMyNameBtn) saveMyNameBtn.onclick = () => saveMyName();
+  const cancelMyNameBtn = box.querySelector("[data-cancel-myname]");
+  if (cancelMyNameBtn) cancelMyNameBtn.onclick = () => { editingMyName = false; renderMembers(); };
   box.querySelectorAll(".del-btn").forEach(btn => {
     btn.onclick = () => {
       members.splice(Number(btn.dataset.del), 1);
@@ -2868,7 +2958,7 @@ const PM_REPORT_ENTRY = {
   seq: "entry.2082446638",
   memo: "entry.1552908987"
 };
-const PM_REPORT_HAS_CHAT = true;
+const PM_REPORT_HAS_CHAT = false;
 /* 제보 패널의 '톡톡근무' 칩 — '+ 패턴 생성' 모달과 같은 칩을 쓴다 (사용자가 추가한 근무형태 포함) */
 const MYR_BASE_CHIPS = ["오전","오후","야간","주간","석간","주","야","비","휴","근","당","교","연차","당직","D","S","G","E","N"];
 let myrSeq = [];
@@ -3555,10 +3645,18 @@ function encodeOneMember(m) {
   if (cp) inc.customPattern = { id: cp.id, name: cp.name, pat: cp.pat, desc: cp.desc || "", baseDate: cp.baseDate || "" };
   const payload = { v: 1, m: inc };
   const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  return `https://shiftmatcher.app/s/#${b64}`;
+  return `${SHARE_LINK_BASE}#${b64}`;
 }
+/* 공유 링크는 지금 바로 열리는 GitHub Pages 주소를 쓴다.
+   (아직 연결 전인 shiftmatcher.app/s/... 대신. 예전에 복사된 shiftmatcher.app 링크도
+    '#' 뒤 payload가 같아 붙여넣으면 parseShiftSharePayload가 그대로 읽는다.) */
+const SHARE_LINK_BASE = "https://hyunmyung7728-alt.github.io/shift-matcher/";
 function copyTextToClipboard(text) {
-  fallbackCopyText(text);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+  } else {
+    fallbackCopyText(text);
+  }
 }
 function fallbackCopyText(text) {
   const ta = document.createElement("textarea");
@@ -3584,6 +3682,86 @@ function showMemberShareLink(idx) {
   copyTextToClipboard(link);
   showToast("링크가 복사되었습니다");
 }
+/* ── 공유 링크로 앱을 열었을 때(#payload) 근무표 불러오기 ──────────────
+   예: https://hyunmyung7728-alt.github.io/shift-matcher/#<payload>
+   예전 형식 https://shiftmatcher.app/s/#<payload> 도 '#' 뒤가 같아 그대로 읽힌다.
+   앱(Capacitor)에서는 native-bridge.js의 딥링크가 같은 함수(importSharedLinkFromUrl)를 부른다. */
+function applySharedMemberPayload(parsed) {
+  if (!parsed || parsed.v !== 1 || !parsed.m) return null;
+  const inc = parsed.m;
+  if (typeof inc.pat !== "string" || !inc.pat.trim()) return null;
+  const name = String(inc.name || "").replace(/\s+/g, " ").trim().slice(0, MY_NAME_MAX) || "공유된 근무";
+  const next = {
+    companyId: inc.companyId || "basic_4_2",
+    companyName: inc.companyName || "직접 입력",
+    team: inc.team || "",
+    start: inc.start || "2026-12-01",
+    pat: inc.pat,
+    overrides: (inc.overrides && typeof inc.overrides === "object" && !Array.isArray(inc.overrides)) ? inc.overrides : {}
+  };
+  const sameSchedule = (m) => !!m && m.companyId === next.companyId && String(m.team || "") === next.team &&
+    m.start === next.start && m.pat === next.pat;
+  /* 1) 이미 같은 이름·같은 근무표가 있으면(내 링크를 내가 연 경우 포함) 그대로 둔다 */
+  let idx = -1;
+  for (let i = 0; i < members.length; i++) {
+    if (members[i] && String(members[i].name || "").trim() === name && sameSchedule(members[i])) { idx = i; break; }
+  }
+  if (idx >= 0) return { idx, name, unchanged: true };
+  /* 2) 같은 이름의 구성원 카드가 있으면 그 카드에 최신 근무표로 적용 (내 근무 자리인 0번은 건드리지 않는다) */
+  for (let i = 1; i < members.length; i++) {
+    if (members[i] && String(members[i].name || "").trim() === name) { idx = i; break; }
+  }
+  /* 3) 근무 링크를 기다리던 빈 구성원 카드가 있으면 그 자리에 적용 */
+  if (idx < 0) {
+    for (let i = 1; i < members.length; i++) {
+      if (members[i] && members[i].pendingLink) { idx = i; break; }
+    }
+  }
+  /* 4) 새 구성원으로 추가 (최대 10명 — 가득 차면 덮어쓰지 않고 안내만 한다) */
+  if (idx < 0) {
+    if (members.length >= MAX_MEMBERS) return { full: true };
+    members.push({ id: "m" + Date.now(), name, ...next });
+    idx = members.length - 1;
+  } else {
+    Object.assign(members[idx], { name, ...next });
+    delete members[idx].pendingLink;
+  }
+  migrateLegacyMember(members[idx]);
+  registerSharedPattern(inc.customPattern);
+  saveMembers();
+  renderMembers();
+  refreshAll();
+  return { idx, name };
+}
+function importSharedLinkFromUrl(url) {
+  let parsed = null;
+  try { parsed = parseShiftSharePayload(url); } catch (e) { parsed = null; }
+  if (!parsed) return false;
+  const res = applySharedMemberPayload(parsed);
+  if (!res) return false;
+  if (res.full) {
+    showToast(`최대 ${MAX_MEMBERS}명이라 불러오지 못했어요 · 한 명을 지우고 다시 열어 주세요`);
+    return false;
+  }
+  switchTab("group");
+  showToast(res.unchanged ? "이미 같은 근무표가 들어 있어요" : `'${res.name}' 님의 근무표를 불러왔어요!`);
+  return true;
+}
+function consumeShareHash() {
+  let hash = "";
+  try { hash = location.hash || ""; } catch (e) { hash = ""; }
+  const raw = hash.replace(/^#/, "").trim();
+  if (!raw || raw.length < 8) return false;
+  let parsed = null;
+  try { parsed = parseShiftSharePayload(raw); } catch (e) { parsed = null; }
+  if (!parsed) return false;   /* 근무 링크 해시가 아니면 아무 것도 하지 않는다 */
+  let ok = false;
+  try { ok = importSharedLinkFromUrl(raw); } catch (e) { ok = false; }
+  /* 한 번 처리한 링크는 주소에서 지워 새로고침해도 같은 사람이 또 추가되지 않게 한다 */
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  return ok;
+}
+window.addEventListener("hashchange", consumeShareHash);
 
 document.getElementById("myPrevM").onclick = () => { myMonth--; if (myMonth < 0) { myMonth = 11; myYear--; } renderMyCalendar(); };
 document.getElementById("myNextM").onclick = () => { myMonth++; if (myMonth > 11) { myMonth = 0; myYear++; } renderMyCalendar(); };
@@ -4056,5 +4234,9 @@ renderMembers();
 refreshAll();
 renderTripPanel();
 updateMySaveStatus();
-</script></body>
+consumeShareHash();   /* 공유 링크(.../#payload)로 열었으면 근무표를 불러온다 */
+</script>
+<!-- 네이티브 브리지: 광고·알림·공유·햅틱·딥링크 (웹에서는 아무것도 하지 않는다) -->
+<script src="native-bridge.js" defer></script>
+</body>
 </html>

@@ -337,7 +337,7 @@
       out.value = link;
     }
 
-    var message = (me.name || "내") + " 님의 근무표예요.\n아래 링크를 누르면 교대일정 매처 앱에서 바로 적용됩니다.\n" + link;
+    var message = (me.name || "내") + " 님의 근무표예요.\n아래 링크를 누르면 교대일정 매처에서 바로 적용됩니다.\n" + link;
 
     if (Share && Share.share) {
       Share.share({
@@ -386,11 +386,16 @@
   /* ======================================================================
      ⑤ 딥링크 — 공유 링크로 앱이 열리면 상대 근무표를 자동으로 넣는다
         지원 형식:
-          https://shiftmatcher.app/s/#<payload>
+          https://hyunmyung7728-alt.github.io/shift-matcher/#<payload>  (앱 밖에서는 웹앱이 직접 불러온다)
+          https://shiftmatcher.app/s/#<payload>  (예전에 복사된 링크 — 하위 호환)
           shiftmatcher://s/#<payload>
      ====================================================================== */
   function importMemberFromUrl(url) {
     if (!url) return false;
+    /* 웹앱(index.html)과 같은 규칙의 함수를 먼저 쓴다 — 같은 이름은 갱신, 없으면 새 구성원으로 추가, 내 근무(0번)는 건드리지 않는다 */
+    try {
+      if (typeof importSharedLinkFromUrl === "function") return importSharedLinkFromUrl(url);
+    } catch (e) {}
     var parsed = appParseLink(url);
     if (!parsed || parsed.v !== 1 || !parsed.m) return false;
 
