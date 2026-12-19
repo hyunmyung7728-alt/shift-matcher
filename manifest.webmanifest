@@ -1,6 +1,6 @@
 {
-  "name": "교대일정 매처",
-  "short_name": "교대일정 매처",
+  "name": "교대일정 매칭",
+  "short_name": "교대일정 매칭",
   "description": "교대 근무표를 조합해 두 사람이 같이 쉬는 날을 찾아 주는 앱",
   "lang": "ko",
   "start_url": "./",

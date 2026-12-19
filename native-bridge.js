@@ -1,5 +1,5 @@
 /* ============================================================================
-   교대일정 매처 (ShiftMatcher) — 네이티브 브리지
+   교대일정 매칭 (ShiftMatcher) — 네이티브 브리지
    ----------------------------------------------------------------------------
    이 파일은 앱(Android/iOS, Capacitor)에서만 동작합니다.
    브라우저에서 열면 Capacitor 객체가 없으므로 조용히 아무것도 하지 않습니다.
@@ -205,7 +205,7 @@
         title: "🌙 내일 근무 알림",
         body: bodyForTomorrow(tomorrow),
         largeBody: bodyForTomorrow(tomorrow),
-        summaryText: "교대일정 매처",
+        summaryText: "교대일정 매칭",
         // 정확 알람(AlarmManager.setExact)을 쓰지 않는다.
         // Android 12+ 에서는 '알람 및 리마인더' 시스템 설정 화면을 띄우고,
         // 거부되면 예약이 흔들리기 때문. 일반 알림으로 몇 분 안에 도착한다.
@@ -337,11 +337,11 @@
       out.value = link;
     }
 
-    var message = (me.name || "내") + " 님의 근무표예요.\n아래 링크를 누르면 교대일정 매처에서 바로 적용됩니다.\n" + link;
+    var message = (me.name || "내") + " 님의 근무표예요.\n아래 링크를 누르면 교대일정 매칭에서 바로 적용됩니다.\n" + link;
 
     if (Share && Share.share) {
       Share.share({
-        title: "교대일정 매처 · 내 근무 링크",
+        title: "교대일정 매칭 · 내 근무 링크",
         text: message,
         url: link,
         dialogTitle: "내 근무 링크 공유"
