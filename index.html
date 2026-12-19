@@ -395,12 +395,9 @@
   .grp-dnum.dim { opacity: 0.3; }
   .grp-dnum.sel span { background: #111827; color: #fff; border-radius: 8px; padding: 2px 7px; }
   .grp-name {
-    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
-    min-width: 0; font-size: 11px; font-weight: 600; color: var(--text-2); line-height: 1.2;
-    padding-right: 6px;
+    font-size: 11px; font-weight: 600; color: var(--text-2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px;
   }
-  .grp-name-txt { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .grp-name.is-sample .grp-name-txt { color: #9A3412; }
   .grp-cell { display: flex; align-items: center; justify-content: center; padding: 3px 0; border-radius: 9px; cursor: pointer; }
   .grp-cell.dim { opacity: 0.3; }
   .grp-cell.all-off { background: var(--accent-soft); }
@@ -1133,47 +1130,7 @@
   .tab span { display: block; line-height: 1.1; }
   .tab.active { color: var(--accent); }
   .tab:active { background: rgba(17, 24, 39, 0.03); }
-  /* ── 예시(샘플) 구성원 표시 ─────────────────────────────────── */
-  .sample-badge {
-    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
-    font-size: 9.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2;
-    color: #fff; background: #C2410C; border: 1px solid #C2410C;
-    border-radius: 999px; padding: 2px 7px; white-space: nowrap;
-  }
-  .sample-badge.xs { font-size: 8px; padding: 1px 5px; }
-  .sample-badge.result { font-size: 10.5px; padding: 3px 9px; letter-spacing: -0.02em; }
-  .sample-banner {
-    display: flex; flex-direction: column; gap: 7px;
-    margin: 0 0 11px; padding: 10px 11px;
-    background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 13px;
-  }
-  .sample-banner-head { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
-  .sample-banner-head .sample-badge { margin-top: 1px; }
-  .sample-banner-txt {
-    margin: 0; min-width: 0; font-size: 11px; font-weight: 600; line-height: 1.45;
-    color: #9A3412; letter-spacing: -0.02em; word-break: keep-all;
-  }
-  .sample-banner.compact { flex-direction: row; align-items: center; gap: 8px; padding: 8px 10px; }
-  .sample-banner.compact .sample-banner-head { flex: 1 1 auto; flex-direction: row; align-items: flex-start; gap: 6px; }
-  .sample-banner.compact .sample-banner-txt { font-size: 10.5px; }
-  .sample-clear-btn {
-    flex: 0 0 auto; width: 100%; display: inline-flex; align-items: center; justify-content: center;
-    border: 1px solid #C2410C; background: #C2410C; color: #fff;
-    border-radius: 10px; padding: 8px 10px;
-    font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em;
-    cursor: pointer; white-space: nowrap;
-  }
-  .sample-clear-btn:active { background: #9A3412; }
-  .sample-banner.compact .sample-clear-btn { width: auto; padding: 7px 11px; font-size: 11px; }
-  .mem-count-note {
-    margin: -2px 0 10px; font-size: 11px; font-weight: 700; color: var(--text-2);
-    letter-spacing: -0.02em;
-  }
-  .mem-count-note.has-sample { color: #9A3412; }
-  .mem-grid .member-card.sample { border-color: #FDBA74; background: #FFFBF5; }
-  .sample-card-flag { display: flex; align-items: center; gap: 5px; margin: 0 0 7px; min-width: 0; }
-  .sample-flag-txt { font-size: 10px; font-weight: 700; color: #9A3412; letter-spacing: -0.02em; line-height: 1.3; word-break: keep-all; min-width: 0; }
-  .dm-chip .sample-badge { font-size: 7.5px; padding: 1px 4px; }
+  /* ── 구성원이 '나' 1명뿐일 때 빈 상태 안내 ─────────────────── */
   .empty-state {
     display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
     padding: 26px 16px 22px;
@@ -1374,13 +1331,6 @@
 
   <section id="view-group" class="hide">
     <div class="card">
-      <div class="sample-banner compact hide" id="sampleBannerGroup">
-        <div class="sample-banner-head">
-          <span class="sample-badge">예시</span>
-          <p class="sample-banner-txt">예시 구성원 포함 · 실제 구성원만 보려면 '예시 지우기'</p>
-        </div>
-        <button class="sample-clear-btn" type="button" data-clear-samples aria-label="예시 구성원 지우기">예시 지우기</button>
-      </div>
       <div id="groupCalWrap">
         <div class="cal-head">
           <div class="cal-nav">
@@ -1407,13 +1357,6 @@
   </section>
 
   <section id="view-trips" class="hide">
-    <div class="sample-banner hide" id="sampleBannerTrips">
-      <div class="sample-banner-head">
-        <span class="sample-badge result">예시 포함 결과</span>
-        <p class="sample-banner-txt" id="sampleBannerTripsTxt">예시 구성원 2명을 포함해 계산한 결과예요.</p>
-      </div>
-      <button class="sample-clear-btn" type="button" data-clear-samples aria-label="예시 구성원 지우기">예시 지우기</button>
-    </div>
     <div class="trip-toggles" id="statBar" role="group" aria-label="날짜 목록 펼치기">
       <button class="tt tt-trip" id="tgAllOff" type="button" data-list="alloff" aria-expanded="false" aria-controls="tripPanel">
         <span class="tt-num" id="stAllOff">0</span>
@@ -1488,16 +1431,8 @@
   <section id="view-members" class="hide">
     <div class="card">
       <div class="card-head">
-        <h2>가족 · 동료 근무표<span class="mem-count" id="memberCount">3/10명</span></h2>
+        <h2>가족 · 동료 근무표<span class="mem-count" id="memberCount">1/10명</span></h2>
         <button class="pill-btn primary sm" id="btnAddMember" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5v13M5.5 12h13"/></svg><span>인원 추가</span></button>
-      </div>
-      <div class="mem-count-note" id="memberCountNote">실제 1명 · 예시 2명 (최대 10명)</div>
-      <div class="sample-banner hide" id="sampleBannerMembers">
-        <div class="sample-banner-head">
-          <span class="sample-badge">예시</span>
-          <p class="sample-banner-txt" id="sampleBannerMembersTxt">예시 구성원 2명이 포함돼 있어요. 실제 링크를 추가하거나 아래 버튼으로 지울 수 있어요.</p>
-        </div>
-        <button class="sample-clear-btn" type="button" data-clear-samples aria-label="예시 구성원 지우기">예시 지우기</button>
       </div>
       <div id="membersList" class="mem-grid"></div>
       <p class="hint">
@@ -1982,11 +1917,9 @@ const ICON = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>'
 };
 
+/* 처음 열었을 때는 '나' 한 사람만 있다. 가족·동료는 직접 추가한다. */
 const DEFAULT_MEMBERS = [
-  { id: "m1", name: "나 (예시)", companyId: "basic_4_3_20", companyName: "기본 4조 3교대 (5근2휴 · 20일)", team: "A조", start: "2026-12-12", pat: "오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,휴,야간,야간,야간,야간,야간,휴,휴" },
-  /* members[1]·members[2] 는 처음 열었을 때 보여 주는 '예시' 구성원 — isSample: true */
-  { id: "m2", name: "가족/친구 A", companyId: "basic_4_2", companyName: "기본 4조 2교대 (주주야야휴휴휴휴)", team: "A조", start: "2026-12-02", pat: "주,주,야,야,휴,휴,휴,휴", isSample: true },
-  { id: "m3", name: "배우자/친구 B", companyId: "basic_5d", companyName: "주간직 (주5일 · 월~금)", team: "기본", start: "2026-12-07", pat: "근,근,근,근,근,휴,휴", isSample: true }
+  { id: "m1", name: "나", companyId: "basic_4_3_20", companyName: "기본 4조 3교대 (5근2휴 · 20일)", team: "A조", start: "2026-12-12", pat: "오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,휴,야간,야간,야간,야간,야간,휴,휴" }
 ];
 
 /** 옛 표기(주·야, D·S·G)로 저장된 3교대 패턴을 오전·오후·야간으로 옮긴다 */
@@ -2015,6 +1948,14 @@ function migrateLegacyMember(m) {
   return changed;
 }
 
+/** 예전 버전 기본 시드에 들어 있던 '예시' 구성원 2명(가족/친구 A · 배우자/친구 B).
+    저장 데이터에 이 둘이 손대지 않은 그대로 남아 있을 때만 조용히 걸러 낸다. */
+const LEGACY_SAMPLE_SEEDS = [
+  { id: "m2", name: "가족/친구 A", companyId: "basic_4_2", team: "A조", start: "2026-12-02", pat: "주,주,야,야,휴,휴,휴,휴" },
+  { id: "m3", name: "배우자/친구 B", companyId: "basic_5d", team: "기본", start: "2026-12-07", pat: "근,근,근,근,근,휴,휴" }
+];
+const LEGACY_DEFAULT_ME_NAME = "나 (예시)";
+
 /** '나'를 포함해 최대 10명까지 함께 볼 수 있다 */
 const MAX_MEMBERS = 10;
 const STORE_KEY = "shift_matcher_members_v1";
@@ -2024,11 +1965,9 @@ let filterRange = "365";
 let pickingMemberIdx = null;
 let teamStepCompanyId = null;   // 2단계 '조 선택'에 떠 있는 회사
 
-/** 기본 시드 예시 카드(가족/친구 A · 배우자/친구 B)가 손대지 않은 그대로인지 판별.
-    isSample 플래그가 없던 옛 localStorage 데이터를 예시/실제로 구분할 때 쓴다. */
 function isSeedSampleMember(m) {
   if (!m) return false;
-  const seed = DEFAULT_MEMBERS.find(s => s.isSample && s.id === m.id);
+  const seed = LEGACY_SAMPLE_SEEDS.find(s => s.id === m.id);
   if (!seed) return false;
   const noOverrides = !m.overrides || Object.keys(m.overrides).length === 0;
   return String(m.name || "").trim() === seed.name &&
@@ -2043,63 +1982,33 @@ function loadMembers() {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length) {
         let migrated = false;
-        parsed.forEach(m => {
-          if (migrateLegacyMember(m)) migrated = true;
-          /* 옛 저장 데이터에 예시 여부 플래그가 없으면 시드와 똑같을 때만 예시로 표시 */
-          if (typeof m.isSample !== "boolean") {
-            m.isSample = isSeedSampleMember(m);
-            migrated = true;
-          } else if (m.isSample && !isSeedSampleMember(m)) {
-            /* 이름·근무표가 바뀐 카드는 예시에서 빼고 실제 구성원으로 본다 */
-            m.isSample = false;
+        parsed.forEach(m => { if (migrateLegacyMember(m)) migrated = true; });
+        /* 손대지 않은 옛 시드 '예시' 구성원만 조용히 정리한다.
+           이름·패턴·링크·조·톡톡 입력 등 하나라도 바뀐 실제 구성원은 그대로 둔다. */
+        const kept = parsed.filter(m => {
+          const drop = isSeedSampleMember(m);
+          if (drop) migrated = true;
+          return !drop;
+        });
+        /* 예전 기본 이름 '나 (예시)'는 '나'로 */
+        kept.forEach(m => {
+          if (m && m.id === "m1" && String(m.name || "").trim() === LEGACY_DEFAULT_ME_NAME) {
+            m.name = "나";
             migrated = true;
           }
         });
-        if (migrated) { try { localStorage.setItem(STORE_KEY, JSON.stringify(parsed)); } catch (e) {} }
-        return parsed;
+        if (kept.length) {
+          if (migrated) { try { localStorage.setItem(STORE_KEY, JSON.stringify(kept)); } catch (e) {} }
+          return kept;
+        }
       }
     }
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
 }
-function sampleMemberCount() { return members.filter(m => m && m.isSample === true).length; }
-/* 예시 구성원을 한 번에 지운다 — 확인 모달 없이 바로 */
-function clearSampleMembers() {
-  const n = sampleMemberCount();
-  if (!n) return;
-  members = members.filter(m => !(m && m.isSample === true));
-  saveMembers();
-  renderMembers();
-  refreshAll();
-  showToast(`예시 구성원 ${n}명을 지웠어요`);
-}
-/* 예시 배지·안내 배너·빈 상태(나 1명만 남았을 때)를 탭마다 갱신 */
-function renderSampleUI() {
-  const sc = sampleMemberCount();
-  const rc = members.length - sc;
+/* '나' 1명뿐일 때는 그룹표·여행 추천 달력 대신 친절한 빈 상태 안내를 보여 준다 */
+function renderEmptyStateUI() {
   const alone = members.length <= 1;
-
-  const note = document.getElementById("memberCountNote");
-  if (note) {
-    note.textContent = sc > 0
-      ? `실제 ${rc}명 · 예시 ${sc}명 (최대 ${MAX_MEMBERS}명)`
-      : `실제 ${rc}명 (최대 ${MAX_MEMBERS}명)`;
-    note.classList.toggle("has-sample", sc > 0);
-  }
-  const bM = document.getElementById("sampleBannerMembers");
-  if (bM) {
-    bM.classList.toggle("hide", sc === 0);
-    const t = document.getElementById("sampleBannerMembersTxt");
-    if (t && sc > 0) t.textContent = `예시 구성원 ${sc}명이 포함돼 있어요. 실제 링크를 추가하거나 아래 버튼으로 지울 수 있어요.`;
-  }
-  const bG = document.getElementById("sampleBannerGroup");
-  if (bG) bG.classList.toggle("hide", sc === 0);
-  const bT = document.getElementById("sampleBannerTrips");
-  if (bT) {
-    bT.classList.toggle("hide", sc === 0);
-    const t = document.getElementById("sampleBannerTripsTxt");
-    if (t && sc > 0) t.textContent = `예시 구성원 ${sc}명을 포함해 계산한 결과예요.`;
-  }
   const gWrap = document.getElementById("groupCalWrap");
   if (gWrap) gWrap.classList.toggle("hide", alone);
   const gEmpty = document.getElementById("groupEmpty");
@@ -2267,7 +2176,6 @@ function applyFirstOff(memberIdx, dateStr) {
   const offIdx = offAnchorIdx(m.pat);
   if (offIdx < 0) return showToast("이 패턴엔 휴무일이 없어요. 패턴을 먼저 확인해 주세요");
   m.start = addDaysYMD(dateStr, -offIdx);
-  m.isSample = false;
   saveMembers();
   setMyFirstOffCue(false);
   const dt = parseYMD(dateStr);
@@ -2575,7 +2483,6 @@ function renderDayMini() {
     const bg = meta ? meta.color : (s.off ? "#e11d48" : "#334155");
     const nm = (m.name || "?").trim() || "?";
     return `<span class="dm-chip ${s.off ? "off" : ""}">
-        ${m.isSample ? `<span class="sample-badge xs">예시</span>` : ""}
         <span class="dm-nm">${esc(nm)}</span>
         <span class="dm-code" style="background:${bg};color:${shiftTextColor(bg)}">${esc(s.code || "-")}</span>
       </span>`;
@@ -2613,6 +2520,8 @@ function renderMeSummary() {
   const me = members[0];
   if (!me) return "";
   const initial = esc(((me.name || "?").trim() || "?").slice(0, 1));
+  /* 이름이 이미 '나'면 옆의 '나' 배지를 겹쳐 보여 주지 않는다 */
+  const meBadge = String(me.name || "").trim() === "나" ? "" : `<span class="me-badge">나</span>`;
   const nameEdit = editingMyName ? `
     <div class="me-name-panel" id="meNamePanel">
       <label class="me-name-lbl" for="meNameInput">내 이름</label>
@@ -2627,7 +2536,7 @@ function renderMeSummary() {
   <div class="me-card">
     <div class="me-head">
       <span class="avatar">${initial}</span>
-      <div class="me-id"><strong>${esc(me.name)}</strong><span class="me-badge">나</span><button class="me-name-edit-btn" type="button" data-edit-myname aria-label="내 이름 수정" title="내 이름 수정">${ICON.pencil}</button></div>
+      <div class="me-id"><strong>${esc(me.name)}</strong>${meBadge}<button class="me-name-edit-btn" type="button" data-edit-myname aria-label="내 이름 수정" title="내 이름 수정">${ICON.pencil}</button></div>
       <button class="me-go" type="button" data-go-mycal>내 근무 탭에서 수정</button>
     </div>
     ${nameEdit}
@@ -2662,7 +2571,7 @@ function renderMembers() {
   const box = document.getElementById("membersList");
   const countEl = document.getElementById("memberCount");
   if (countEl) countEl.textContent = `${members.length}/${MAX_MEMBERS}명`;
-  renderSampleUI();
+  renderEmptyStateUI();
   box.innerHTML = renderMeSummary() + members.map((m, idx) => {
     if (idx === 0) return "";   // 내 근무는 '내 근무' 탭에서만 수정 (여기선 읽기 전용 요약)
     const comp = COMPANY_DB.find(c => c.id === m.companyId);
@@ -2702,12 +2611,8 @@ function renderMembers() {
       </div>
     </div>`;
     }
-    const sampleFlag = m.isSample
-      ? `<div class="sample-card-flag"><span class="sample-badge">예시</span><span class="sample-flag-txt">실제 사람이 아니에요</span></div>`
-      : "";
     return `
-    <div class="member-card${m.isSample ? " sample" : ""}">
-      ${sampleFlag}
+    <div class="member-card">
       <div class="member-top">
         <span class="avatar">${initial}</span>
         <input type="text" value="${esc(m.name)}" data-idx="${idx}" data-field="name" placeholder="이름" aria-label="이름" />
@@ -2734,18 +2639,8 @@ function renderMembers() {
   box.querySelectorAll("input[data-field]").forEach(inp => {
     inp.onchange = () => {
       const i = Number(inp.dataset.idx);
-      const field = inp.dataset.field;
-      const prev = String(members[i][field] ?? "");
-      members[i][field] = inp.value;
-      /* 예시 카드의 이름을 직접 바꾸면 실제 구성원으로 등록한다 */
-      let becameReal = false;
-      if (field === "name" && members[i].isSample && inp.value.trim() !== prev.trim()) {
-        members[i].isSample = false;
-        becameReal = true;
-      }
-      saveMembers();
-      if (becameReal) { renderMembers(); showToast("이름을 바꿔 실제 구성원으로 등록했어요"); }
-      refreshAll();
+      members[i][inp.dataset.field] = inp.value;
+      saveMembers(); refreshAll();
     };
   });
   box.querySelectorAll("[data-tap-cal]").forEach(btn => {
@@ -2788,7 +2683,6 @@ function renderMembers() {
       members[i].team = comp.teams[ti];
       members[i].start = addDaysYMD(comp.baseDate || BASE_EPOCH, comp.offsets[ti] || 0);
       members[i].pat = comp.pat;
-      members[i].isSample = false;
       saveMembers(); renderMembers(); refreshAll();
       showToast(`${comp.name} ${comp.teams[ti]} 적용!`);
     };
@@ -2888,7 +2782,6 @@ function applyCompanyPick(c, ti) {
   m.team = c.teams[idx];
   m.pat = c.pat;
   m.start = companyTeamStart(c, idx);
-  m.isSample = false;
   delete m.pendingLink;   /* 회사·조를 직접 골랐어도 링크를 받은 것과 같다 */
   saveMembers();
   document.getElementById("compModal").classList.add("hide");
@@ -3411,10 +3304,7 @@ function renderShiftPalette() {
       const val = btn.dataset.stamp;
       if (val === "__clear__") delete m.overrides[tapCursorYMD];
       else m.overrides[tapCursorYMD] = val;
-      const wasSample = m.isSample === true;
-      if (wasSample) m.isSample = false;
       saveMembers();
-      if (wasSample) renderMembers();
       // Auto-advance cursor by 1 day!
       const nextYMD = addDaysYMD(tapCursorYMD, 1);
       tapCursorYMD = nextYMD;
@@ -3468,7 +3358,7 @@ function switchTab(name) {
   if (name === "trips") renderCalendar();
   if (name === "mycal") renderMyCalendar();
   if (name === "group") renderGroupCalendar();
-  renderSampleUI();
+  renderEmptyStateUI();
 }
 function esc(s) {
   return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -3483,7 +3373,7 @@ function showToast(msg) {
 }
 function refreshAll() {
   computeYearStats(); renderCalendar(); renderMyCalendar(); renderGroupCalendar();
-  renderSampleUI();
+  renderEmptyStateUI();
   /* 제보 패널이 열려 있으면 톡톡근무 순환 순서와 전송 버튼 상태를 다시 그린다 */
   const repPanel = document.getElementById("myReportPanel");
   if (repPanel && !repPanel.classList.contains("hide") && typeof renderPmReportPreview === "function") renderPmReportPreview();
@@ -3814,7 +3704,6 @@ function applyMemberLink(idx, rawInput, silentOnEmpty) {
         overrides: inc.overrides || {}
       };
       migrateLegacyMember(members[idx]);  /* 옛 표기(주·야, D·S·G) 링크는 오전·오후·야간으로 */
-      members[idx].isSample = false;
       registerSharedPattern(inc.customPattern);
       delete members[idx].pendingLink;   /* 링크가 들어왔으니 이제 회사·조 등 전체 옵션을 연다 */
       saveMembers(); renderMembers(); refreshAll();
@@ -3916,13 +3805,12 @@ function applySharedMemberPayload(parsed) {
   /* 4) 새 구성원으로 추가 (최대 10명 — 가득 차면 덮어쓰지 않고 안내만 한다) */
   if (idx < 0) {
     if (members.length >= MAX_MEMBERS) return { full: true };
-    members.push({ id: "m" + Date.now(), name, ...next, isSample: false });
+    members.push({ id: "m" + Date.now(), name, ...next });
     idx = members.length - 1;
   } else {
     Object.assign(members[idx], { name, ...next });
     delete members[idx].pendingLink;
   }
-  members[idx].isSample = false;
   migrateLegacyMember(members[idx]);
   registerSharedPattern(inc.customPattern);
   saveMembers();
@@ -4017,8 +3905,7 @@ function renderGroupCalendar() {
     for (const m of members) {
       const mRow = document.createElement("div");
       mRow.className = "grp-row";
-      const sBadge = m.isSample ? `<span class="sample-badge xs">예시</span>` : "";
-      let mHtml = `<div class="grp-name${m.isSample ? " is-sample" : ""}" title="${esc(m.name)}${m.isSample ? " (예시)" : ""}"><span class="grp-name-txt">${esc(m.name)}</span>${sBadge}</div>`;
+      let mHtml = `<div class="grp-name" title="${esc(m.name)}">${esc(m.name)}</div>`;
       for (const dt of daysInWeek) {
         const ymd = toYMD(dt);
         const isCurM = dt.getMonth() === grpMonth;
@@ -4253,7 +4140,7 @@ document.getElementById("prevM").onclick = () => { curMonth--; if (curMonth < 0)
 document.getElementById("nextM").onclick = () => { curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; } renderTripsMonthNav(); };
 function addMember() {
   if (members.length >= MAX_MEMBERS) return showToast(`최대 ${MAX_MEMBERS}명까지 가능해요`);
-  members.push({ id: "m" + Date.now(), name: `구성원 ${members.length + 1}`, companyId: "basic_4_2", companyName: "기본 4조 2교대 (주주야야비휴)", team: "A조", start: "2026-12-01", pat: "주,주,야,야,비,휴", pendingLink: true, isSample: false });
+  members.push({ id: "m" + Date.now(), name: `구성원 ${members.length + 1}`, companyId: "basic_4_2", companyName: "기본 4조 2교대 (주주야야비휴)", team: "A조", start: "2026-12-01", pat: "주,주,야,야,비,휴", pendingLink: true });
   saveMembers(); renderMembers(); refreshAll();
   /* 새 카드의 이름 칸에 바로 입력할 수 있게 포커스(글자는 전체 선택) */
   const nameInp = document.querySelector(`#membersList input[data-field="name"][data-idx="${members.length - 1}"]`);
@@ -4420,11 +4307,10 @@ document.addEventListener("keydown", function (e) {
   if (e.key === "Escape" && _guideModal && !_guideModal.classList.contains("hide")) closeGuideModal();
 });
 
-/* 예시 지우기 · 빈 상태의 '그룹 링크에서 추가하기' — 여러 탭의 버튼을 위임으로 처리 */
+/* 빈 상태의 '그룹 링크에서 추가하기' — 여러 탭의 버튼을 위임으로 처리 */
 document.addEventListener("click", (e) => {
   const t = e.target;
   if (!t || !t.closest) return;
-  if (t.closest("[data-clear-samples]")) { e.preventDefault(); clearSampleMembers(); return; }
   if (t.closest("[data-go-members]")) { e.preventDefault(); switchTab("members"); }
 });
 document.getElementById("myFirstOffDate").value = firstOffYMD(members[0]) || toYMD(new Date());
