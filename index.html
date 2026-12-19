@@ -2246,7 +2246,7 @@ function renderLeaveList() {
       return `<div class="mo${open ? " open" : ""}">
         <button class="mo-row" type="button" data-mo="${m.key}" aria-expanded="${open}" aria-controls="mo-${m.key}">
           <span class="mo-lbl">${m.label}</span>
-          <span class="mo-count">${m.count}일</span>
+          <span class="mo-count">총 ${m.count}일</span>
           <svg class="mo-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="mo-body${open ? "" : " hide"}" id="mo-${m.key}">${rows}</div>
