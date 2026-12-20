@@ -1270,7 +1270,7 @@
           <button class="pill-btn sm" id="btnPmrCopy" type="button" style="width:100%;justify-content:center;margin-top:7px">다시 복사하기</button>
         </div>
         <div class="myr-legal">
-          <p>본 서비스는 표기된 기업과 <b>무관한 비공식 서비스</b>이며, 기업 로고 없이 텍스트로만 안내합니다.</p>
+          <p>본 서비스는 표기된 기업과 <b>무관한 비공식 서비스</b>이며, 기업 로고 없이 텍스트로만 안내합니다. 표시된 패턴은 참고용이며 실제 사내 일정과 다를 수 있습니다.</p>
           <p>기업·개인의 권리 침해 또는 패턴 삭제 요청: <a href="mailto:hyunmyung7728@gmail.com">hyunmyung7728@gmail.com</a> <b>(요청 시 즉시 삭제)</b></p>
         </div>
       </div>
@@ -1590,7 +1590,7 @@
               <span class="ga-way-name">우리 회사(기업 패턴)로 설정하기</span>
               <span class="ga-way-for">삼성전자 · SK하이닉스 · CJ제일제당 등</span>
             </div>
-            <p class="ga-way-desc"><b>기업 패턴</b> 탭에서 우리 회사를 고르고 <b>조</b>만 선택하면 실제 근무표가 바로 적용돼요.</p>
+            <p class="ga-way-desc"><b>기업 패턴</b> 탭에서 우리 회사를 고르고 <b>조</b>만 선택하면 참고용 교대 패턴이 바로 적용돼요.</p>
             <img class="ga-shot" src="guide-1b.png" width="808" height="1164" alt="근무 패턴 창의 기업 패턴 탭에서 삼성전자 등 회사를 고르고 조를 선택하는 화면" loading="lazy" decoding="async" />
           </div>
         </div>
@@ -1737,8 +1737,8 @@
 
 <script>
 /* @samsung:data:begin */
-/* ── 삼성전자 4조 3교대 — 실제 근무표 (2026-12-01 ~ 2027-12-31) ──────────────
-   사용자가 보낸 사내 근무표 캡처(A·B·C·D조 각 13장)를 날짜별로 그대로 옮겼다.
+/* ── 삼성전자 4조 3교대 — 참고용 교대 패턴 (2026-12-01 ~ 2027-12-31) ──────────
+   참고용 순환 패턴이며 실제 사내 일정과 다를 수 있다.
    월 문자열은 1일부터 말일까지 하루 한 글자: D=오전, S=오후, G=야간, 휴=휴무.
    하루에 네 조가 오전·오후·야간·휴무를 하나씩 맡는지 396일 전수 대조했다.
 */
@@ -1805,7 +1805,7 @@ const SAMSUNG_4_3_EXACT = {
   }
 };
 const SAMSUNG_4_3_WINDOW = ["2026-12-01", "2027-12-31"];
-/* 실제 근무표가 끝난 뒤(2028년~)는 2027년 12월 말 흐름에 이어 20일 순환으로 계산한다 */
+/* 참고용 패턴 기간이 끝난 뒤(2028년~)는 2027년 12월 말 흐름에 이어 20일 순환으로 계산한다 */
 const SAMSUNG_4_3_START_BASE = "2027-12-27";
 const SAMSUNG_4_3_PAT = "오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,휴,야간,야간,야간,야간,야간,휴,휴";
 const SAMSUNG_4_3_MAP = (() => {
@@ -1823,7 +1823,7 @@ const SAMSUNG_4_3_MAP = (() => {
   }
   return out;
 })();
-/* 그 조의 실제 근무표에 있는 날짜면 그 값을, 없으면 null(20일 순환 계산으로 넘김) */
+/* 그 조의 참고용 패턴에 있는 날짜면 그 값을, 없으면 null(20일 순환 계산으로 넘김) */
 function samsungShiftFor(member, ymd) {
   if (!member || member.companyId !== "samsung_elec_4_3") return null;
   const map = SAMSUNG_4_3_MAP[member.team];
@@ -1834,26 +1834,26 @@ function samsungShiftFor(member, ymd) {
 /* @samsung:data:end */
 
 const COMPANY_DB = [
-  /* 기업 전용 — 사내 실제 근무표를 그대로 옮긴 항목 (조를 고르면 날짜별 근무가 확정된다) */
+  /* 기업 전용 — 참고용 순환 패턴 항목 (조를 고르면 날짜별 근무가 표시된다) */
   { cat: "기업 전용", id: "samsung_elec_4_3", name: "삼성전자 (4조 3교대 · 26.12~27.12)",
-    desc: "실제 근무표 기준 · 2026.12~2027.12", pat: SAMSUNG_4_3_PAT,
+    desc: "참고용 패턴 · 2026.12~2027.12 (변동 가능)", pat: SAMSUNG_4_3_PAT,
     teams: ["A조","B조","C조","D조"], baseDate: SAMSUNG_4_3_START_BASE, offsets: [0, 15, 10, 5] },
-  /* SK하이닉스 4조 3교대(5근2휴) — 캡처한 1~4조 2026.12 근무표를 24일 순환으로 옮긴 것
+  /* SK하이닉스 4조 3교대(5근2휴) — 참고용 1~4조 순환 패턴(24일 순환)
      조별 시작일: 1조 12/17 · 2조 12/11 · 3조 12/5 · 4조 11/29 (baseDate에서 6일씩 거슬러) */
   { cat: "기업 전용", id: "sk_hynix_4_3", name: "SK하이닉스 (4조 3교대 · 6근2휴)",
-    desc: "실제 조별 순환 · 오전6·휴2·오후6·휴2·야간6·휴2 (1~4조)",
+    desc: "참고용 조별 순환 · 오전6·휴2·오후6·휴2·야간6·휴2 (1~4조)",
     pat: "오전,오전,오전,오전,오전,오전,휴,휴,오후,오후,오후,오후,오후,오후,휴,휴,야간,야간,야간,야간,야간,야간,휴,휴",
     teams: ["1조","2조","3조","4조"], baseDate: "2026-12-17", offsets: [0, -6, -12, -18] },
-  /* CJ제일제당 부산 4조 3교대 — 사내 근무표(2026년 9~12월 4개월치)를 20일 순환으로 옮긴 것
-     주간5·휴2·야간5·휴2·석간5·휴1 이 정확히 20일마다 반복되고, 네 조가 5일씩 엇갈린다.
+  /* CJ제일제당 부산 4조 3교대 — 참고용 순환 패턴(20일 순환)
+     주간5·휴2·야간5·휴2·석간5·휴1 이 20일마다 반복되고, 네 조가 5일씩 엇갈린다.
      주간 첫날: A조 9/2 · B조 9/7 · C조 9/12 · D조 9/17 */
   { cat: "기업 전용", id: "cj_busan_4_3", name: "CJ제일제당 부산 (4조 3교대)",
-    desc: "실제 조별 순환 · 주간5·휴2·야간5·휴2·석간5·휴1 (A~D조)",
+    desc: "참고용 조별 순환 · 주간5·휴2·야간5·휴2·석간5·휴1 (A~D조)",
     pat: "주간,주간,주간,주간,주간,휴,휴,야간,야간,야간,야간,야간,휴,휴,석간,석간,석간,석간,석간,휴",
     teams: ["A조","B조","C조","D조"], baseDate: "2026-09-02", offsets: [0, 5, 10, 15] },
 
   /* ── 기본 패턴 ─────────────────────────────────────────────────
-     위 '기업 전용'은 사용자가 직접 보낸 사내 근무표를 옮긴 것이고,
+     위 '기업 전용'은 참고용 교대 패턴을 정리한 것이고,
      여기부터는 회사명 없이 패턴만 고른 뒤 아는 '첫 휴무일' 하나로 맞춘다. */
   { cat: "기본 패턴", id: "basic_5d", name: "주간직 (주5일 · 월~금)", desc: "주5일 · 월~금 · 토·일 고정 휴무", pat: "근,근,근,근,근,휴,휴", teams: ["기본"], baseDate: "2026-12-07", offsets: [0] },
   { cat: "기본 패턴", id: "basic_4_2", name: "기본 4조 2교대 (주주야야휴휴휴휴)", desc: "8일 순환 · 12시간 (철강·화학 대표)", pat: "주,주,야,야,휴,휴,휴,휴", teams: ["A조","B조","C조","D조"], offsets: [0,2,4,6] },
@@ -2192,7 +2192,7 @@ function getShiftFor(member, date) {
     const code = member.overrides[ymd];
     return { code, off: isOffCode(code), manual: true };
   }
-  /* 삼성전자 4조 3교대 — 캡처한 실제 근무표가 있으면 그 날짜는 그대로 쓴다 */
+  /* 삼성전자 4조 3교대 — 참고용 패턴에 해당 날짜가 있으면 그 값을 그대로 쓴다 */
   const exact = samsungShiftFor(member, ymd);
   if (exact) return exact;
   if (member.companyId === "basic_5d" || member.companyId === "hyundai_kia") {
@@ -2844,7 +2844,7 @@ function compItemHTML(c) {
           </div>`;
 }
 /* 기업 패턴 목록의 상표권·출처 혼동 방지 안내 */
-const CORP_NOTE = `<p class="corp-note">본 서비스는 표기된 기업과 <b>무관한 비공식 서비스</b>이며, 기업 로고 없이 텍스트로만 안내합니다. 권리 침해·삭제 요청: <a href="mailto:hyunmyung7728@gmail.com">hyunmyung7728@gmail.com</a></p>`;
+const CORP_NOTE = `<p class="corp-note">본 서비스는 표기된 기업과 <b>무관한 비공식 서비스</b>이며, 기업 로고 없이 텍스트로만 안내합니다. 표시된 패턴은 참고용이며 실제 사내 일정과 다를 수 있습니다. 권리 침해·삭제 요청: <a href="mailto:hyunmyung7728@gmail.com">hyunmyung7728@gmail.com</a></p>`;
 function renderCompanyList(q) {
   const el = document.getElementById("compList");
   if (!el) return;
