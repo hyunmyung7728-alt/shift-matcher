@@ -131,7 +131,7 @@
   .card-head h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
 
   /* ── 달력 ──────────────────────────────────────────────────── */
-  .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; margin-bottom: 8px; }
   /* 달력 위 '터치해서 수정' 안내 — 민트 알약 배지 */
   .cal-hint {
     display: flex; align-items: center; justify-content: center; gap: 5px;
@@ -158,6 +158,7 @@
   .cal-month { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
   .card-head .cal-month { font-size: 13.5px; }
   .cal-side { font-size: 10.5px; color: var(--text-3); text-align: right; line-height: 1.3; flex: 0 0 auto; }
+  .ys-range { display: block; margin-top: 1px; font-size: 9.5px; line-height: 1.25; color: var(--text-3); letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .dow {
     display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
     font-size: 11px; font-weight: 600; color: var(--text-2); padding-bottom: 6px;
@@ -284,6 +285,27 @@
     box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.20);
   }
   .tt.tt-trip.on .tt-lbl { color: #7A4E0C; }
+  /* 여행 추천 필터 — '비번 빼고 보기' 칩 */
+  .trip-filter { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: -4px 0 10px; }
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 34px;
+    padding: 4px 12px 4px 9px; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); color: var(--text-2); font: inherit; font-size: 11.5px; font-weight: 700;
+    letter-spacing: -0.02em; cursor: pointer; box-shadow: var(--shadow);
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .filter-chip:active { transform: scale(0.97); }
+  .filter-chip .fc-sw {
+    position: relative; width: 26px; height: 15px; border-radius: 999px; background: #CBD5E1; flex: 0 0 auto;
+    transition: background 0.15s ease;
+  }
+  .filter-chip .fc-sw::after {
+    content: ""; position: absolute; top: 1.5px; left: 1.5px; width: 12px; height: 12px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18); transition: transform 0.15s ease;
+  }
+  .filter-chip[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+  .filter-chip[aria-checked="true"] .fc-sw { background: var(--accent); }
+  .filter-chip[aria-checked="true"] .fc-sw::after { transform: translateX(11px); }
   /* 펼쳐진 날짜 목록 카드 */
   .trip-panel { padding-top: 12px; }
   .trip-panel .hint { word-break: keep-all; }
@@ -1368,6 +1390,12 @@
         <span class="tt-lbl">1명만 연차쓰면 되는날</span>
       </button>
     </div>
+    <div class="trip-filter" id="tripFilterRow">
+      <button class="filter-chip" id="tgNoBi" type="button" role="switch" aria-checked="false" aria-label="비번 빼고 보기">
+        <span class="fc-sw" aria-hidden="true"></span>
+        <span>비번 빼고 보기</span>
+      </button>
+    </div>
     <div class="card trip-panel hide" id="tripPanel">
       <div class="card-head">
         <h2 id="tripPanelTitle">전원휴무 날짜</h2>
@@ -1965,6 +1993,7 @@ const STORE_KEY = "shift_matcher_members_v1";
 let members = loadMembers();
 let curYear = 2026, curMonth = 11;
 let filterRange = "365";
+let hideBiDays = false;   /* 여행 추천 '비번 빼고 보기' — 기본 OFF */
 let pickingMemberIdx = null;
 let teamStepCompanyId = null;   // 2단계 '조 선택'에 떠 있는 회사
 
@@ -2018,6 +2047,8 @@ function renderEmptyStateUI() {
   if (gEmpty) gEmpty.classList.toggle("hide", !alone);
   const sBar = document.getElementById("statBar");
   if (sBar) sBar.classList.toggle("hide", alone);
+  const tFilter = document.getElementById("tripFilterRow");
+  if (tFilter) tFilter.classList.toggle("hide", alone);
   const tCal = document.getElementById("tripsCalCard");
   if (tCal) tCal.classList.toggle("hide", alone);
   const tPanel = document.getElementById("tripPanel");
@@ -2107,6 +2138,12 @@ function isOffCode(code) {
   if (m) return !!m.off;
   const c = (code || "").toUpperCase();
   return c.includes("휴") || c.includes("비") || c.includes("연차") || c.includes("H-DAY") || c.includes("패밀리") || c === "OFF" || c === "O" || c === "X";
+}
+/* 비번(야간 다음 날 쉬는 날) — 휴무와 함께 off로 묶이지만, 여행 날짜로는 고르고 싶지 않을 때가 있어 따로 구분한다 */
+function isBiShiftCode(code) {
+  const meta = getShiftTypeMeta(code);
+  const label = String((meta && meta.code) || code || "").trim().toUpperCase();
+  return label === "비" || label === "비번" || label === "OFF";
 }
 
 /* ── 첫 휴무일 맞춤 ─────────────────────────────────────────────
@@ -2302,44 +2339,51 @@ function computeYearStats() {
     const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
     const statuses = members.map(m => ({ name: m.name, ...getShiftFor(m, d) }));
     const workCount = statuses.filter(s => !s.off).length;
-    days.push({ date: d, ymd: toYMD(d), statuses, workCount });
+    /* '비번 빼고 보기'가 켜져 있으면 한 명이라도 비번인 날은 여행 날짜 후보에서 뺀다 */
+    const biDay = statuses.some(s => isBiShiftCode(s.code));
+    days.push({ ord: i, date: d, ymd: toYMD(d), statuses, workCount, biDay });
   }
+  const pool = hideBiDays ? days.filter(d => !d.biDay) : days;
+  const isNextDay = (a, b) => !!a && !!b && b.ord === a.ord + 1;
 
-  const allOffCount = days.filter(x => x.workCount === 0).length;
+  const allOffCount = pool.filter(x => x.workCount === 0).length;
   const allOffRanges = [];
   let cur = [];
-  for (const d of days) {
-    if (d.workCount === 0) cur.push(d);
-    else {
+  for (const d of pool) {
+    if (d.workCount === 0) {
+      if (cur.length && !isNextDay(cur[cur.length - 1], d)) {
+        if (cur.length >= 2) allOffRanges.push(cur);
+        cur = [];
+      }
+      cur.push(d);
+    } else {
       if (cur.length >= 2) allOffRanges.push(cur);
       cur = [];
     }
   }
   if (cur.length >= 2) allOffRanges.push(cur);
 
-  const singleOffDays = days.filter(d => d.workCount === 0);
+  const singleOffDays = pool.filter(d => d.workCount === 0);
   const leaveRanges = [];
   const shortLeaveDays = [];
-  for (let i = 0; i < days.length; i++) {
-    if (days[i].workCount === 1) {
-      const w = days[i].statuses.find(s => !s.off);
-      shortLeaveDays.push({ ymd: days[i].ymd, date: days[i].date, workerName: w ? w.name : "" });
+  for (let i = 0; i < pool.length; i++) {
+    if (pool[i].workCount === 1) {
+      const w = pool[i].statuses.find(s => !s.off);
+      shortLeaveDays.push({ ymd: pool[i].ymd, date: pool[i].date, workerName: w ? w.name : "" });
     }
-    if (days[i].workCount > 1) continue;
+    if (pool[i].workCount > 1) continue;
     let j = i, workSum = 0, workerName = "";
-    const slice = [];
-    while (j < days.length && days[j].workCount <= 1 && workSum + days[j].workCount <= 1) {
-      if (days[j].workCount === 1) {
-        const w = days[j].statuses.find(s => !s.off);
+    while (j < pool.length && (j === i || isNextDay(pool[j - 1], pool[j])) && pool[j].workCount <= 1 && workSum + pool[j].workCount <= 1) {
+      if (pool[j].workCount === 1) {
+        const w = pool[j].statuses.find(s => !s.off);
         workerName = w ? w.name : "";
       }
-      workSum += days[j].workCount;
-      slice.push(days[j]);
+      workSum += pool[j].workCount;
       j++;
     }
     const len = j - i;
     if (len >= 3 && workSum === 1) {
-      leaveRanges.push({ start: days[i].ymd, end: days[j - 1].ymd, len, workerName });
+      leaveRanges.push({ start: pool[i].ymd, end: pool[j - 1].ymd, len, workerName });
       i = j - 1;
     }
   }
@@ -2351,7 +2395,7 @@ function computeYearStats() {
   /* ① 전원휴무 날짜 — 2일+ 연휴는 기간으로, 하루짜리는 날짜별로 모두 보여준다 */
   const rangeDaySet = new Set();
   allOffRanges.forEach(r => r.forEach(d => rangeDaySet.add(d.ymd)));
-  const oneOffDays = days.filter(d => d.workCount === 0 && !rangeDaySet.has(d.ymd));
+  const oneOffDays = pool.filter(d => d.workCount === 0 && !rangeDaySet.has(d.ymd));
   const dayEl = document.getElementById("allOffDates");
   if (!allOffCount) {
     dayEl.innerHTML = `<p class="hint" style="margin-top:0">선택한 기간엔 전원이 같이 쉬는 날이 없어요. <b>1명만 연차쓰면 되는날</b>을 눌러 연차로 만나는 날을 확인해 보세요.</p>`;
@@ -2385,7 +2429,7 @@ function computeYearStats() {
   /* ③ 1명만 연차쓰면 되는날 — 월별(YYYY년 MM월)로 묶어 아코디언으로 보여준다 */
   const leaveTripLen = new Map();
   leaveRanges.forEach(r => {
-    days.forEach(d => {
+    pool.forEach(d => {
       if (d.ymd >= r.start && d.ymd <= r.end && d.workCount === 1) leaveTripLen.set(d.ymd, r.len);
     });
   });
@@ -2426,15 +2470,19 @@ function renderCalendar() {
     const dow = dt.getDay();
     const statuses = members.map(m => ({ name: m.name, ...getShiftFor(m, dt) }));
     const workCount = statuses.filter(s => !s.off).length;
+    /* '비번 빼고 보기'가 켜져 있으면 비번이 낀 날은 전원휴·연차1 배지를 띄우지 않는다 */
+    const biBlocked = hideBiDays && statuses.some(s => isBiShiftCode(s.code));
+    const showAllOff = workCount === 0 && !biBlocked;
+    const showNearOff = workCount === 1 && members.length >= 2 && !biBlocked;
     const cell = document.createElement("div");
     cell.className = "day";
     if (dow === 0) cell.classList.add("sun");
     if (dow === 6) cell.classList.add("sat");
-    if (workCount === 0) cell.classList.add("all-off");
-    else if (workCount === 1 && members.length >= 2) cell.classList.add("near-off");
+    if (showAllOff) cell.classList.add("all-off");
+    else if (showNearOff) cell.classList.add("near-off");
     const dots = statuses.map(s => `<i class="dot ${s.off ? "off" : ""}"></i>`).join("");
-    const badge = workCount === 0 ? `<span class="badge-mini">전원휴</span>`
-      : (workCount === 1 && members.length >= 2 ? `<span class="badge-mini">연차1</span>` : "");
+    const badge = showAllOff ? `<span class="badge-mini">전원휴</span>`
+      : (showNearOff ? `<span class="badge-mini">연차1</span>` : "");
     cell.innerHTML = `<span class="dnum">${d}</span><div class="dots">${dots}</div>${badge}`;
     cell.dataset.ymd = ymd;
     cell.onclick = () => toggleCalDay(ymd);
@@ -3594,14 +3642,19 @@ function renderMyCalendar() {
     if (foVal) foInp.value = foVal;
   }
 
-  // 1-year stats for me
+  // 1-year stats for me — 오늘 0시부터 365일(오늘 포함) 기준
   const base = new Date(); base.setHours(0,0,0,0);
   let workD = 0, offD = 0;
   for (let i = 0; i < 365; i++) {
     const dt = new Date(base.getTime() + i * 86400000);
     if (getShiftFor(me, dt).off) offD++; else workD++;
   }
-  document.getElementById("myYearStats").textContent = `1년 근무 ${workD}일 · 휴무 ${offD}일`;
+  /* 실제로 더한 기간(시작일 ~ 마지막 날)을 합계 바로 아래에 함께 보여 준다 — 달력에서 12월을 보고 있어도 기준은 오늘부터 1년이다 */
+  const statEnd = new Date(base.getTime() + 364 * 86400000);
+  const statDot = d => `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+  document.getElementById("myYearStats").innerHTML =
+    `<span class="ys-total">1년 근무 ${workD}일 · 휴무 ${offD}일</span>` +
+    `<span class="ys-range" id="myYearStatsRange">${statDot(base)} ~ ${statDot(statEnd)}</span>`;
 
   const first = new Date(myYear, myMonth, 1);
   const last = new Date(myYear, myMonth + 1, 0);
@@ -3687,6 +3740,38 @@ function parseShiftSharePayload(rawInput) {
   while (raw.length % 4) raw += "=";
   return JSON.parse(decodeURIComponent(escape(atob(raw))));
 }
+/* ── 링크로 들어온 이름 처리 ─────────────────────────────────────
+   '내 링크 복사'는 이름을 바꾸지 않은 사람이면 '나'를 그대로 보낸다.
+   받는 쪽에 이미 '나'가 있어 그대로 넣으면 '나' 카드가 둘이 되고,
+   새 카드에 직접 적어 둔 이름도 링크 이름이 덮어썼다.
+   · 카드에 직접 적은 이름이 있으면 링크 이름보다 우선한다.
+   · 링크 이름이 '나'·빈 값·이미 있는 이름이면 '동료 1', '동료 2'…로 바꾼다. */
+function isAutoDefaultMemberName(name) {
+  const n = String(name || "").trim();
+  return !n || n === "나" || /^(?:구성원|동료)\s*\d+$/.test(n);
+}
+function resolveIncomingMemberName(rawLinkName, excludeIdxes) {
+  const excl = new Set(excludeIdxes || []);
+  const taken = new Set();
+  members.forEach((m, i) => {
+    if (excl.has(i)) return;
+    const n = String((m && m.name) || "").trim();
+    if (n) taken.add(n);
+  });
+  const raw = String(rawLinkName || "").replace(/\s+/g, " ").trim().slice(0, MY_NAME_MAX);
+  if (raw && raw !== "나" && !taken.has(raw)) return { name: raw, replaced: false, raw };
+  for (let n = 1; n <= 99; n++) {
+    const cand = `동료 ${n}`;
+    if (!taken.has(cand)) return { name: cand, replaced: true, raw };
+  }
+  return { name: `동료 ${members.length + 1}`, replaced: true, raw };
+}
+function linkNameReplacedMsg(name, rawLinkName) {
+  const raw = String(rawLinkName || "").trim();
+  if (!raw) return `이름 없는 링크라 '${name}' 이름으로 저장했어요 · 카드에서 바로 바꿀 수 있어요`;
+  if (raw === "나") return `링크 이름 '나' 대신 '${name}' 이름으로 저장했어요 · 카드에서 바로 바꿀 수 있어요`;
+  return `'${raw}' 이름이 이미 있어 '${name}' 이름으로 저장했어요 · 카드에서 바로 바꿀 수 있어요`;
+}
 function applyMemberLink(idx, rawInput, silentOnEmpty) {
   try {
     if (!rawInput || !rawInput.trim()) {
@@ -3696,9 +3781,18 @@ function applyMemberLink(idx, rawInput, silentOnEmpty) {
     const parsed = parseShiftSharePayload(rawInput);
     if (parsed && parsed.v === 1 && parsed.m) {
       const inc = parsed.m;
+      /* 이름 칸에 방금 적은 값이 아직 저장 전이어도 먼저 반영한다 */
+      const liveNameInp = document.querySelector(`#membersList input[data-field="name"][data-idx="${idx}"]`);
+      if (liveNameInp) {
+        const liveName = String(liveNameInp.value || "").replace(/\s+/g, " ").trim().slice(0, MY_NAME_MAX);
+        members[idx].name = liveName;
+      }
+      const prevName = String(members[idx].name || "").trim();
+      const typedByUser = !!prevName && !isAutoDefaultMemberName(prevName);
+      const resolved = typedByUser ? { name: prevName, replaced: false, raw: inc.name } : resolveIncomingMemberName(inc.name, [idx]);
       members[idx] = {
         ...members[idx],
-        name: inc.name || members[idx].name,
+        name: resolved.name,
         companyId: inc.companyId || members[idx].companyId,
         companyName: inc.companyName || members[idx].companyName,
         team: inc.team || "",
@@ -3710,7 +3804,7 @@ function applyMemberLink(idx, rawInput, silentOnEmpty) {
       registerSharedPattern(inc.customPattern);
       delete members[idx].pendingLink;   /* 링크가 들어왔으니 이제 회사·조 등 전체 옵션을 연다 */
       saveMembers(); renderMembers(); refreshAll();
-      showToast(`'${members[idx].name}' 님의 근무가 바로 적용됐어요!`);
+      showToast(resolved.replaced ? linkNameReplacedMsg(members[idx].name, resolved.raw) : `'${members[idx].name}' 님의 근무가 바로 적용됐어요!`);
     } else if (!silentOnEmpty) {
       showToast("유효한 1인 근무 링크가 아니에요");
     }
@@ -3727,7 +3821,9 @@ function registerSharedPattern(p) {
   COMPANY_DB.unshift(customPatternEntry(obj));
 }
 function encodeOneMember(m) {
-  const inc = { name: m.name, companyId: m.companyId, companyName: m.companyName, team: m.team, start: m.start, pat: m.pat, overrides: m.overrides || {} };
+  /* 이름을 그대로 둔 '나'면 링크에 이름을 담지 않는다 — 받는 사람 그룹에 이미 '나'가 있어 이름이 겹친다 */
+  const ownName = String(m.name || "").trim();
+  const inc = { name: (ownName && ownName !== "나") ? ownName : "", companyId: m.companyId, companyName: m.companyName, team: m.team, start: m.start, pat: m.pat, overrides: m.overrides || {} };
   /* 나만의 패턴이면 패턴 정의까지 같이 보내 받는 사람 화면에서도 이름·설명이 그대로 보이게 한다 */
   const cp = customPatterns.find(p => p.id === m.companyId);
   if (cp) inc.customPattern = { id: cp.id, name: cp.name, pat: cp.pat, desc: cp.desc || "", baseDate: cp.baseDate || "" };
@@ -3778,7 +3874,8 @@ function applySharedMemberPayload(parsed) {
   if (!parsed || parsed.v !== 1 || !parsed.m) return null;
   const inc = parsed.m;
   if (typeof inc.pat !== "string" || !inc.pat.trim()) return null;
-  const name = String(inc.name || "").replace(/\s+/g, " ").trim().slice(0, MY_NAME_MAX) || "공유된 근무";
+  const rawLinkName = String(inc.name || "").replace(/\s+/g, " ").trim().slice(0, MY_NAME_MAX);
+  const isAutoLikeName = (n) => { const t = String(n || "").trim(); return !t || t === "나" || /^(?:동료|구성원)\s*\d+$/.test(t); };
   const next = {
     companyId: inc.companyId || "basic_4_2",
     companyName: inc.companyName || "직접 입력",
@@ -3789,15 +3886,27 @@ function applySharedMemberPayload(parsed) {
   };
   const sameSchedule = (m) => !!m && m.companyId === next.companyId && String(m.team || "") === next.team &&
     m.start === next.start && m.pat === next.pat;
-  /* 1) 이미 같은 이름·같은 근무표가 있으면(내 링크를 내가 연 경우 포함) 그대로 둔다 */
-  let idx = -1;
-  for (let i = 0; i < members.length; i++) {
-    if (members[i] && String(members[i].name || "").trim() === name && sameSchedule(members[i])) { idx = i; break; }
+  /* 1) 같은 링크를 다시 연 경우 — 같은 근무표가 이미 있으면 그대로 둔다.
+        링크 이름이 '나'·빈 값이면 자동 이름('나'·'동료 N') 카드와 견줘 판정한다 */
+  if (!rawLinkName || rawLinkName === "나") {
+    for (let i = 0; i < members.length; i++) {
+      if (members[i] && isAutoLikeName(members[i].name) && sameSchedule(members[i])) {
+        return { idx: i, name: String(members[i].name || "").trim() || "나", unchanged: true };
+      }
+    }
+  } else {
+    for (let i = 0; i < members.length; i++) {
+      if (members[i] && String(members[i].name || "").trim() === rawLinkName && sameSchedule(members[i])) {
+        return { idx: i, name: rawLinkName, unchanged: true };
+      }
+    }
   }
-  if (idx >= 0) return { idx, name, unchanged: true };
   /* 2) 같은 이름의 구성원 카드가 있으면 그 카드에 최신 근무표로 적용 (내 근무 자리인 0번은 건드리지 않는다) */
-  for (let i = 1; i < members.length; i++) {
-    if (members[i] && String(members[i].name || "").trim() === name) { idx = i; break; }
+  let idx = -1;
+  if (rawLinkName && rawLinkName !== "나") {
+    for (let i = 1; i < members.length; i++) {
+      if (members[i] && String(members[i].name || "").trim() === rawLinkName) { idx = i; break; }
+    }
   }
   /* 3) 근무 링크를 기다리던 빈 구성원 카드가 있으면 그 자리에 적용 */
   if (idx < 0) {
@@ -3805,6 +3914,11 @@ function applySharedMemberPayload(parsed) {
       if (members[i] && members[i].pendingLink) { idx = i; break; }
     }
   }
+  /* 이름: 그 자리의 카드에 사용자가 직접 적은 이름이 있으면 우선, 아니면 링크 이름(겹치면 '동료 N') */
+  const prevName = idx >= 0 && members[idx] ? String(members[idx].name || "").trim() : "";
+  const typedByUser = idx > 0 && !!prevName && !isAutoDefaultMemberName(prevName);
+  const resolved = typedByUser ? { name: prevName, replaced: false, raw: rawLinkName } : resolveIncomingMemberName(rawLinkName, idx >= 0 ? [idx] : []);
+  const name = resolved.name;
   /* 4) 새 구성원으로 추가 (최대 10명 — 가득 차면 덮어쓰지 않고 안내만 한다) */
   if (idx < 0) {
     if (members.length >= MAX_MEMBERS) return { full: true };
@@ -3819,7 +3933,7 @@ function applySharedMemberPayload(parsed) {
   saveMembers();
   renderMembers();
   refreshAll();
-  return { idx, name };
+  return { idx, name, replaced: resolved.replaced, raw: rawLinkName };
 }
 function importSharedLinkFromUrl(url) {
   let parsed = null;
@@ -3832,7 +3946,9 @@ function importSharedLinkFromUrl(url) {
     return false;
   }
   switchTab("group");
-  showToast(res.unchanged ? "이미 같은 근무표가 들어 있어요" : `'${res.name}' 님의 근무표를 불러왔어요!`);
+  showToast(res.unchanged ? "이미 같은 근무표가 들어 있어요"
+    : res.replaced ? linkNameReplacedMsg(res.name, res.raw)
+    : `'${res.name}' 님의 근무표를 불러왔어요!`);
   return true;
 }
 function consumeShareHash() {
@@ -4242,6 +4358,16 @@ function toggleTripList(key) {
 }
 document.querySelectorAll("#statBar .tt").forEach(b => { b.onclick = () => toggleTripList(b.dataset.list); });
 document.getElementById("btnCloseTripPanel").onclick = () => { tripListOpen = null; renderTripPanel(); };
+/* 여행 추천 '비번 빼고 보기' — 켜면 비번이 낀 날을 빼고 카운트·목록·달력 배지를 다시 계산한다 */
+const tgNoBiBtn = document.getElementById("tgNoBi");
+if (tgNoBiBtn) {
+  tgNoBiBtn.onclick = () => {
+    hideBiDays = !hideBiDays;
+    tgNoBiBtn.setAttribute("aria-checked", hideBiDays ? "true" : "false");
+    computeYearStats();
+    renderCalendar();
+  };
+}
 
 document.querySelectorAll("#rangePresets .pre").forEach(b => {
   b.onclick = () => {
