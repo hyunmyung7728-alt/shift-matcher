@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>교대일정 매칭</title>
 <meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#FFFFFF" />
@@ -40,6 +40,9 @@
     --shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* 더블탭 확대 방지 — pan(스크롤)·pinch는 그대로 허용하고 더블탭 확대만 끈다.
+     iOS Safari·홈 화면 웹앱·Android WebView·Pickle 미니앱 공통. touch-action은 상속되지 않아 전체 요소에 적용. */
+  *, *::before, *::after { touch-action: manipulation; }
   svg { display: block; flex: 0 0 auto; }
   html { background: var(--bg); }
   body {
@@ -4601,6 +4604,12 @@ refreshAll();
 renderTripPanel();
 updateMySaveStatus();
 consumeShareHash();   /* 공유 링크(.../#payload)로 열었으면 근무표를 불러온다 */
+
+/* 확대 방지 — 더블탭 확대는 CSS touch-action: manipulation이 막는다(터치 종료 preventDefault 없음 → 연속 탭 클릭이 씹히지 않음).
+   iOS Safari는 viewport의 user-scalable=no를 무시하므로, 핀치(두 손가락) 확대 제스처만 여기서 막는다. */
+["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) {
+  document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
+});
 </script>
 <!-- 네이티브 브리지: 광고·알림·공유·햅틱·딥링크 (웹에서는 아무것도 하지 않는다) -->
 <script src="native-bridge.js" defer></script>
