@@ -181,6 +181,15 @@
   }
   .day.sun .dnum { color: #EF4444; }
   .day.sat .dnum { color: #3B82F6; }
+  /* 대한민국 법정 공휴일 — 날짜 숫자를 빨갛게, 셀 아래 아주 작은 이름 한 줄.
+     이름 칸은 공휴일이 아닌 셀에도 빈 채로 두어 줄 높이가 달라지지 않게 한다. */
+  .day.holiday:not(.cursor) .dnum { color: #e11d48; font-weight: 800; }
+  .day-hol {
+    display: block; width: 100%; max-width: 100%; height: 12px; line-height: 12px;
+    margin-top: -2px; padding: 0 1px; box-sizing: border-box;
+    font-size: 8.5px; font-weight: 800; letter-spacing: -0.04em; text-align: center;
+    color: #e11d48; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .day.cursor .dnum { background: #111827; color: #fff; }
   /* 여행 추천 탭의 매칭 달력 — 날짜를 누르면 그날 구성원 근무가 달력 아래에 작게 뜬다 */
   #calGrid .day { cursor: pointer; }
@@ -409,13 +418,24 @@
   }
   .grp-week:last-child { margin-bottom: 4px; }
   .grp-dnum {
+    display: flex; flex-direction: column; align-items: center; min-width: 0;
     text-align: center; font-size: 12px; font-weight: 600; color: var(--text-2);
-    font-variant-numeric: tabular-nums; padding: 2px 0; cursor: pointer;
+    font-variant-numeric: tabular-nums; padding: 2px 0 0; cursor: pointer;
   }
+  .grp-dnum > .gdn { display: inline-block; line-height: 1.35; border-radius: 8px; padding: 0 4px; }
   .grp-dnum.sun { color: #EF4444; }
   .grp-dnum.sat { color: #3B82F6; }
   .grp-dnum.dim { opacity: 0.3; }
-  .grp-dnum.sel span { background: #111827; color: #fff; border-radius: 8px; padding: 2px 7px; }
+  /* 대한민국 법정 공휴일 — 날짜를 빨갛게, 숫자 아래 아주 작은 이름 한 줄 (빈 칸도 같은 높이) */
+  .grp-dnum.holiday { color: #e11d48; }
+  .grp-dnum.holiday > .gdn { font-weight: 800; }
+  .grp-dnum.sel > .gdn { background: #111827; color: #fff; border-radius: 8px; padding: 2px 7px; }
+  .grp-hol {
+    display: block; width: 100%; max-width: 100%; height: 11px; line-height: 11px;
+    padding: 0 1px; box-sizing: border-box; font-size: 7.5px; font-weight: 800;
+    letter-spacing: -0.04em; color: #e11d48; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .grp-name {
     font-size: 11px; font-weight: 600; color: var(--text-2);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px;
@@ -769,6 +789,12 @@
   .dsh-title-wrap { flex: 1; min-width: 0; padding: 0 2px; }
   .dsh-kicker { display: block; font-size: 10px; font-weight: 700; color: var(--text-3); letter-spacing: -0.01em; line-height: 1.25; }
   .dsh-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); line-height: 1.25; white-space: nowrap; }
+  .dsh-holiday {
+    display: inline-flex; align-items: center; max-width: 100%; margin-top: 3px; padding: 1px 7px;
+    border-radius: 999px; background: #FFF1F2; border: 1px solid #FECDD3;
+    font-size: 10px; font-weight: 800; color: #e11d48; letter-spacing: -0.02em; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .dsh-shift { flex: 0 0 auto; width: auto; max-width: 64px; min-width: 34px; height: 21px; line-height: 21px; padding: 0 7px; font-size: 10.5px; border-radius: 7px; margin-right: 3px; }
   .dsh-close { flex: 0 0 auto; }
   .dsh-sec { border: 1px solid var(--border); border-radius: 14px; padding: 11px 11px 12px; background: var(--surface); }
@@ -1709,6 +1735,7 @@
       <div class="dsh-title-wrap">
         <span class="dsh-kicker">날짜 편집</span>
         <h2 class="dsh-title" id="daySheetTitle">12월 18일 (금)</h2>
+        <span class="dsh-holiday hide" id="daySheetHoliday"></span>
       </div>
       <span class="day-pill dsh-shift" id="daySheetShift">휴</span>
       <button class="nav-btn" id="btnDayNext" type="button" aria-label="다음 날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg></button>
@@ -1906,6 +1933,111 @@ const COMPANY_DB = [
 ];
 
 const BASE_EPOCH = "2026-12-01";
+
+/* ── 대한민국 법정 공휴일 · 대체공휴일 (시각 표시 전용) ────────────────────
+   [날짜]: [정식 이름, 달력 셀에 넣는 짧은 이름]
+   · 2026년: 우주항공청 「2026년 월력요항」 + 「관공서의 공휴일에 관한 규정」 개정
+     (대통령령 제36290호, 2026-04-30 공포 / 2026-05-01 시행 — 노동절 5.1 · 제헌절 7.17이
+      2026년부터 공휴일, 토·일요일과 겹치면 대체공휴일). 2026년 추가 임시공휴일 없음.
+   · 2027년: 우주항공청 「2027년 월력요항」 (2026-06-29 발표). 임기만료 선거일·임시공휴일 없음.
+   · 2028년: 한국천문연구원 2028년 달력자료(2026-06-30 생성, 월력요항 발표 전 잠정) —
+     제23대 국회의원선거일 4.12 포함.
+   · 2025년: 지난 날짜를 달력에서 되돌려 볼 때를 위해 공휴일 규정과 정부 공고 기준으로 정리.
+   임시공휴일이 새로 지정되면 이 목록에 날짜를 한 줄 더한다. */
+const KR_HOLIDAYS = {
+  /* 2025 */
+  "2025-01-01": ["1월 1일", "신정"],
+  "2025-01-27": ["임시공휴일(설 연휴)", "임시"],
+  "2025-01-28": ["설날 연휴", "설연휴"],
+  "2025-01-29": ["설날", "설날"],
+  "2025-01-30": ["설날 연휴", "설연휴"],
+  "2025-03-01": ["삼일절", "삼일절"],
+  "2025-03-03": ["대체공휴일(삼일절)", "대체"],
+  "2025-05-05": ["어린이날 · 부처님오신날", "어린이날"],
+  "2025-05-06": ["대체공휴일(부처님오신날)", "대체"],
+  "2025-06-03": ["제21대 대통령선거", "대선"],
+  "2025-06-06": ["현충일", "현충일"],
+  "2025-08-15": ["광복절", "광복절"],
+  "2025-10-03": ["개천절", "개천절"],
+  "2025-10-05": ["추석 연휴", "추석"],
+  "2025-10-06": ["추석", "추석"],
+  "2025-10-07": ["추석 연휴", "추석"],
+  "2025-10-08": ["대체공휴일(추석)", "대체"],
+  "2025-10-09": ["한글날", "한글날"],
+  "2025-12-25": ["성탄절", "성탄절"],
+  /* 2026 */
+  "2026-01-01": ["1월 1일", "신정"],
+  "2026-02-16": ["설날 연휴", "설연휴"],
+  "2026-02-17": ["설날", "설날"],
+  "2026-02-18": ["설날 연휴", "설연휴"],
+  "2026-03-01": ["삼일절", "삼일절"],
+  "2026-03-02": ["대체공휴일(삼일절)", "대체"],
+  "2026-05-01": ["노동절", "노동절"],
+  "2026-05-05": ["어린이날", "어린이날"],
+  "2026-05-24": ["부처님오신날", "부처님"],
+  "2026-05-25": ["대체공휴일(부처님오신날)", "대체"],
+  "2026-06-03": ["전국동시지방선거", "지방선거"],
+  "2026-06-06": ["현충일", "현충일"],
+  "2026-07-17": ["제헌절", "제헌절"],
+  "2026-08-15": ["광복절", "광복절"],
+  "2026-08-17": ["대체공휴일(광복절)", "대체"],
+  "2026-09-24": ["추석 연휴", "추석"],
+  "2026-09-25": ["추석", "추석"],
+  "2026-09-26": ["추석 연휴", "추석"],
+  "2026-10-03": ["개천절", "개천절"],
+  "2026-10-05": ["대체공휴일(개천절)", "대체"],
+  "2026-10-09": ["한글날", "한글날"],
+  "2026-12-25": ["성탄절", "성탄절"],
+  /* 2027 */
+  "2027-01-01": ["1월 1일", "신정"],
+  "2027-02-06": ["설날 연휴", "설연휴"],
+  "2027-02-07": ["설날", "설날"],
+  "2027-02-08": ["설날 연휴", "설연휴"],
+  "2027-02-09": ["대체공휴일(설날)", "대체"],
+  "2027-03-01": ["삼일절", "삼일절"],
+  "2027-05-01": ["노동절", "노동절"],
+  "2027-05-03": ["대체공휴일(노동절)", "대체"],
+  "2027-05-05": ["어린이날", "어린이날"],
+  "2027-05-13": ["부처님오신날", "부처님"],
+  "2027-06-06": ["현충일", "현충일"],
+  "2027-07-17": ["제헌절", "제헌절"],
+  "2027-07-19": ["대체공휴일(제헌절)", "대체"],
+  "2027-08-15": ["광복절", "광복절"],
+  "2027-08-16": ["대체공휴일(광복절)", "대체"],
+  "2027-09-14": ["추석 연휴", "추석"],
+  "2027-09-15": ["추석", "추석"],
+  "2027-09-16": ["추석 연휴", "추석"],
+  "2027-10-03": ["개천절", "개천절"],
+  "2027-10-04": ["대체공휴일(개천절)", "대체"],
+  "2027-10-09": ["한글날", "한글날"],
+  "2027-10-11": ["대체공휴일(한글날)", "대체"],
+  "2027-12-25": ["성탄절", "성탄절"],
+  "2027-12-27": ["대체공휴일(성탄절)", "대체"],
+  /* 2028 (한국천문연구원 달력자료 · 잠정) */
+  "2028-01-01": ["1월 1일", "신정"],
+  "2028-01-26": ["설날 연휴", "설연휴"],
+  "2028-01-27": ["설날", "설날"],
+  "2028-01-28": ["설날 연휴", "설연휴"],
+  "2028-03-01": ["삼일절", "삼일절"],
+  "2028-04-12": ["제23대 국회의원선거", "총선"],
+  "2028-05-01": ["노동절", "노동절"],
+  "2028-05-02": ["부처님오신날", "부처님"],
+  "2028-05-05": ["어린이날", "어린이날"],
+  "2028-06-06": ["현충일", "현충일"],
+  "2028-07-17": ["제헌절", "제헌절"],
+  "2028-08-15": ["광복절", "광복절"],
+  "2028-10-02": ["추석 연휴", "추석"],
+  "2028-10-03": ["추석 · 개천절", "추석"],
+  "2028-10-04": ["추석 연휴", "추석"],
+  "2028-10-05": ["대체공휴일(추석·개천절)", "대체"],
+  "2028-10-09": ["한글날", "한글날"],
+  "2028-12-25": ["성탄절", "성탄절"]
+};
+function getKrHoliday(ymd) {
+  const h = KR_HOLIDAYS[ymd];
+  if (!h) return null;
+  return { name: h[0], short: h[1] || h[0] };
+}
 
 /* ── 나만의 패턴 (사용자가 직접 만든 근무 순서) ────────────────────
    COMPANY_DB와 별도로 localStorage에 저장해 두고, 시작할 때 목록 맨 위에 붙인다.
@@ -2483,7 +2615,9 @@ function renderCalendar() {
     const dots = statuses.map(s => `<i class="dot ${s.off ? "off" : ""}"></i>`).join("");
     const badge = showAllOff ? `<span class="badge-mini">전원휴</span>`
       : (showNearOff ? `<span class="badge-mini">연차1</span>` : "");
-    cell.innerHTML = `<span class="dnum">${d}</span><div class="dots">${dots}</div>${badge}`;
+    const hol = getKrHoliday(ymd);
+    if (hol) { cell.classList.add("holiday"); cell.title = `공휴일 ${hol.name}`; }
+    cell.innerHTML = `<span class="dnum">${d}</span><div class="dots">${dots}</div>${badge}<span class="day-hol">${hol ? esc(hol.short) : ""}</span>`;
     cell.dataset.ymd = ymd;
     cell.onclick = () => toggleCalDay(ymd);
     grid.appendChild(cell);
@@ -3525,6 +3659,12 @@ function renderDaySheet() {
   if (!me) return;
   const dt = parseYMD(daySheetYMD);
   document.getElementById("daySheetTitle").textContent = ymdKoLabel(daySheetYMD);
+  const hol = getKrHoliday(daySheetYMD);
+  const holEl = document.getElementById("daySheetHoliday");
+  if (holEl) {
+    holEl.textContent = hol ? hol.name : "";
+    holEl.classList.toggle("hide", !hol);
+  }
   const s = getShiftFor(me, dt);
   const meta = getShiftTypeMeta(s.code);
   const pillBg = meta ? meta.color : (s.off ? "#e11d48" : "#334155");
@@ -3676,9 +3816,13 @@ function renderMyCalendar() {
     if (ymd === myCursorYMD) cell.classList.add("cursor");
     const memo = getDayMemo(ymd);
     if (memo) cell.classList.add("has-memo");
-    cell.innerHTML = `<span class="dnum">${d}</span><span class="day-pill" style="background:${pillBg};color:${shiftTextColor(pillBg)}">${esc(s.code)}</span>` +
+    const hol = getKrHoliday(ymd);
+    if (hol) cell.classList.add("holiday");
+    cell.innerHTML = `<span class="dnum">${d}</span><span class="day-pill" style="background:${pillBg};color:${shiftTextColor(pillBg)}">${esc(s.code)}</span><span class="day-hol">${hol ? esc(hol.short) : ""}</span>` +
       (memo ? `<span class="day-memo-dot" aria-hidden="true"></span><span class="day-memo-prev">${esc(memo)}</span>` : "");
-    if (memo) { cell.title = `주요 일정 메모: ${memo}`; cell.setAttribute("aria-label", `${d}일 ${s.code} · 메모 ${memo}`); }
+    const titleBits = [hol ? `공휴일 ${hol.name}` : "", memo ? `주요 일정 메모: ${memo}` : ""].filter(Boolean);
+    if (titleBits.length) cell.title = titleBits.join(" · ");
+    if (hol || memo) cell.setAttribute("aria-label", `${d}일 ${s.code}${hol ? ` · 공휴일 ${hol.name}` : ""}${memo ? ` · 메모 ${memo}` : ""}`);
     cell.onclick = () => openDaySheet(ymd);
     grid.appendChild(cell);
   }
@@ -4014,8 +4158,10 @@ function renderGroupCalendar() {
       if (!isCurM) cls += " dim";
       if (dow === 0) cls += " sun";
       if (dow === 6) cls += " sat";
+      const hol = getKrHoliday(ymd);
+      if (hol) cls += " holiday";
       if (ymd === grpSelectedYMD) cls += " sel";
-      dnumHtml += `<div class="${cls}" data-grp-jump="${ymd}"><span>${dt.getDate()}</span></div>`;
+      dnumHtml += `<div class="${cls}" data-grp-jump="${ymd}"${hol ? ` title="공휴일 ${esc(hol.name)}"` : ""}><span class="gdn">${dt.getDate()}</span><span class="grp-hol">${hol ? esc(hol.short) : ""}</span></div>`;
     }
     dnumRow.innerHTML = dnumHtml;
     weekDiv.appendChild(dnumRow);
